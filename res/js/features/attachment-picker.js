@@ -2284,12 +2284,6 @@ vkify.bindOnce('pickerButtons', () => {
         }
     };
 
-    // VK's grid sorter never mutates the DOM mid-drag: slot geometry is frozen
-    // at activation, the target slot is determined from the frozen grid, and
-    // siblings transition directly via left/top/width/height to their preview
-    // positions. The actual DOM insertBefore happens once after the drop glide
-    // finishes — avoiding both reflow feedback loops and transform/left-top
-    // transition conflicts on release.
     const processDragMove = (s) => {
         const x = s.lastX, y = s.lastY;
         const item = s.item;
@@ -2394,7 +2388,7 @@ vkify.bindOnce('pickerButtons', () => {
         }
 
         // Glide the dragged tile into its target slot via left/top/width/height
-        // before mutating DOM order (mirrors VK GridSorter._onMouseUp), then
+        // before mutating DOM order, then
         // commit insertBefore once the 150ms transition finishes.
         if (s.targetBoxes && s.targetTile) {
             applyComposerTileBox(s.targetBoxes, s.targetTile);

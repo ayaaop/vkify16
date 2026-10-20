@@ -351,7 +351,7 @@ export async function installFastChatsRenderer({ html, render, commonMod, messag
     const origToggleChat = FastChatsClass.prototype.toggleChat;
     const origToggleOnline = FastChatsClass.prototype.toggleOnlineWindow;
 
-    // Give newly opened chats fixed docking to the right dock by default, like VK 2016
+    // Give newly opened chats fixed docking to the right dock by default
     FastChatsClass.prototype.openChat = async function vkifyOpenChat(peerId, isMinimized = false, save = true, position = null, zIndex = null) {
         const existing = this.openedChats.find((c) => Number(c.peerId) === Number(peerId));
         const hadPos = Boolean(position);
