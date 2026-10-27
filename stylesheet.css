@@ -2278,7 +2278,6 @@ body:not(.body_im) .post-upload::before {
     display: block !important;
 }
 
-/* VK ThumbsEdit / Makima composer attachment grid */
 .post-horizontal.vkify_makima_composer {
     position: relative;
     user-select: none;
@@ -5545,7 +5544,7 @@ body.banned {
     }
 }
 /* ==========================================================================
-   Emoji picker — VK .emoji_tt_wrap / .emoji_tabs / .emoji_cat_title
+   Emoji picker
    ========================================================================== */
 
 .tippy-box[data-theme~="emoji"] {

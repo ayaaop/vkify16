@@ -175,7 +175,7 @@ export async function installMessengerRenderer() {
     const PinnedMessageBar = createPinnedMessageBar({ html, tr });
     const VkActionsBar = createActionsBar({ html, tr });
 
-    // VK empty state: icon over a muted hint, plus a cancel button when forwarding.
+    // Empty state: icon over a muted hint, plus a cancel button when forwarding.
     const VkEmptyConversation = ({ isForward = false, onCancel = null }) => html`
         <div class="im-empty-conversation ${isForward ? 'is-forward' : ''}">
             <div class="im-empty-conversation--content">

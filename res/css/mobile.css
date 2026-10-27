@@ -3465,7 +3465,6 @@
         height: var(--header-height);
     }
 
-    /* input bar styled after the VKUI WriteBar */
     body.body_im .messenger-app-end {
         border-radius: 0;
         box-shadow: none;

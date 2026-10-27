@@ -138,7 +138,7 @@ export function installPeerWindow({ h, preactMod, commonMod }) {
         }
     };
 
-    // VK renders the invite link as a clickable row in the peer list.
+    // The invite link renders as a clickable row in the peer list.
     const buildInviteRow = (peer) => {
         const tr = window.tr || ((k) => k);
         const st = inviteState(peer);

@@ -1,5 +1,5 @@
 // Port of OpenVK's PHP Makima layout (\openvk\Web\Util\Makima\Makima::computeMasonryLayout)
-// and VK's ThumbsEdit.processThumbs. Used by features/attachment-picker.js
+// Used by features/attachment-picker.js
 // (composer media grid) and features/makima-attachments.js (mobile wall/comment
 // media reflow) so client-side grids match server-rendered post layouts.
 
@@ -338,7 +338,7 @@ export function computeMakimaGrid(visualItems, options = {}) {
         };
     }
 
-    // ── 5+ Items (Makima.php / ThumbsEdit.processThumbs default branch) ──
+    // ── 5+ Items (Makima.php default branch) ──
     const ratiosCropped = avgRatio > 1.1
         ? ratios.map(r => Math.max(r, 1.0))
         : ratios.map(r => Math.min(r, 1.0));
