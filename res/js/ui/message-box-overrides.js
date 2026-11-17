@@ -217,6 +217,7 @@ vkify.bindOnce('messageBoxOverrides', () => {
                 if (!body) return;
                 const action = el.querySelector('.ovk-diag-action');
                 let ro, mo, scrollEndTimer = null;
+                let scrollNode = body;
                 const isScrollable = () => body.scrollHeight - body.clientHeight > 1;
                 const clearScrolled = () => el.classList.remove('ovk-diag-scrolled');
                 const update = () => {
@@ -225,8 +226,13 @@ vkify.bindOnce('messageBoxOverrides', () => {
                         mo?.disconnect();
                         return;
                     }
-                    const remaining = body.scrollHeight - body.clientHeight - body.scrollTop;
+                    const panel = body.querySelector('[role="tabpanel"]:not([hidden])');
+                    const node = panel && panel.scrollHeight - panel.clientHeight > 1 ? panel
+                        : scrollNode.isConnected && !scrollNode.closest('[hidden]') ? scrollNode : body;
+                    const remaining = node.scrollHeight - node.clientHeight - node.scrollTop;
                     el.classList.toggle('ovk-diag-can-scroll', remaining > 1);
+                    el.classList.toggle('ovk-diag-top-shadow', node.scrollTop > 1);
+                    el.classList.toggle('ovk-diag-bottom-shadow', remaining > 1);
                     if (!isScrollable() || body.scrollTop <= 1) {
                         clearScrolled();
                     }
@@ -235,7 +241,8 @@ vkify.bindOnce('messageBoxOverrides', () => {
                     }
                 };
                 // head divider shows only during an active scroll
-                const onBodyScroll = () => {
+                const onBodyScroll = (e) => {
+                    if (e.target instanceof Element && body.contains(e.target)) scrollNode = e.target;
                     update();
                     if (!isScrollable() || body.scrollTop <= 1) {
                         clearScrolled();
@@ -250,7 +257,7 @@ vkify.bindOnce('messageBoxOverrides', () => {
                 ro.observe(body);
                 if (action) ro.observe(action);
                 mo.observe(body, { childList: true, subtree: true, characterData: true });
-                body.addEventListener('scroll', onBodyScroll, { passive: true });
+                body.addEventListener('scroll', onBodyScroll, { capture: true, passive: true });
                 update();
             };
 
