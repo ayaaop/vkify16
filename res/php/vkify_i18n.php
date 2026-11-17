@@ -154,6 +154,7 @@ if (!function_exists('vkifyGetStrings')) {
                     'pe_delete_sticker' => 'Delete sticker',
                     'pe_drawing_undo' => 'Undo last action',
                     'pe_text_placeholder' => 'Enter text...',
+                    'or' => 'or'
                 ],
                 'ru' => [
                     'add_tracks' => 'Добавить аудиозаписи',
@@ -301,6 +302,7 @@ if (!function_exists('vkifyGetStrings')) {
                     'pe_delete_sticker' => 'Удалить стикер',
                     'pe_drawing_undo' => 'Отменить последнее действие',
                     'pe_text_placeholder' => 'Введите текст...',
+                    'or' => 'или'
                 ],
                 'uk' => [
                     'add_tracks' => 'Додати аудіозаписи',
@@ -448,6 +450,7 @@ if (!function_exists('vkifyGetStrings')) {
                     'pe_delete_sticker' => 'Видалити стікер',
                     'pe_drawing_undo' => 'Скасувати останню дію',
                     'pe_text_placeholder' => 'Введіть текст...',
+                    'or' => 'або'
                 ],
                 'kk' => [
                     'add_tracks' => 'Әндерді қосу',
@@ -577,6 +580,7 @@ if (!function_exists('vkifyGetStrings')) {
                     'pe_delete_sticker' => 'Стикерді өшіру',
                     'pe_drawing_undo' => 'Соңғы әрекетті болдырмау',
                     'pe_text_placeholder' => 'Мәтінді енгізіңіз...',
+                    'or' => 'немесе'
                 ],
             ];
         }

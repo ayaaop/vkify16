@@ -267,7 +267,7 @@
 								</div>
 							</div>
 						{elseif $canEdit}
-							<a href="/videos/upload?gid={$club->getId()}" onclick="showFastVideoUpload(null, event, {$club->getId()}); return false;" class="page_module_upload">
+							<a href="/videos/upload?gid={$club->getId()}" onclick="return !window.openVideoUploadDialog || !openVideoUploadDialog(null, event, {$club->getId()}, 'select-file');" class="page_module_upload">
 								<div class="page_upload_label page_videos_upload"></div>{_upload_video}</a>
 						{/if}
 					</div>

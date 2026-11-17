@@ -45,6 +45,7 @@ const modules = [
     'ui/action-menu.js',
 
     'features/attachment-picker.js',
+    'features/video-upload.js',
     'features/post-count.js',
     'features/wall.js',
     'features/makima-attachments.js',

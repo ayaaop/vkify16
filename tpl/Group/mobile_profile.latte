@@ -137,7 +137,7 @@
             {elseif $canEdit}
                 <div class="module clear video_module mobile-scroll-card">
                     {include '../components/module_header.latte', href => '/videos' . $club->getRealId(), label => tr('videos')}
-                    <a href="/videos/upload?gid={$club->getId()}" onclick="showFastVideoUpload(null, event, {$club->getId()}); return false;" class="module_body msm-placeholder">
+                    <a href="/videos/upload?gid={$club->getId()}" onclick="return !window.openVideoUploadDialog || !openVideoUploadDialog(null, event, {$club->getId()}, 'select-file');" class="module_body msm-placeholder">
                         <svg width="28" height="28" fill="currentColor" viewBox="0 0 28 28"><use href="#video-28"></use></svg>
                         <span class="msm-placeholder-label">{_upload_video}</span>
                     </a>

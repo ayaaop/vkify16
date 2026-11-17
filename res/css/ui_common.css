@@ -1117,6 +1117,10 @@ h2.page_block_h2 {
 .page_block_header_extra {
     flex-shrink: 0;
 }
+.video_upload_list_actions {
+    display: inline-flex;
+    gap: 8px;
+}
 
 .page_block_header .button {
     margin: 0;

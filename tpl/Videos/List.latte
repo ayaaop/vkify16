@@ -4,13 +4,14 @@
 {var $page        = $paginatorConf->page}
 {var $canUpload   = isset($thisUser) && !\OPENVK_ROOT_CONF['openvk']['preferences']['videos']['disableUploading'] && ($user->getRealId() > 0 ? $user->getId() === $thisUser->getId() : $user->canUploadVideo($thisUser))}
 {var $uploadClubId = $user->getRealId() < 0 ? $user->getId() : 0}
+{var $uploadUrl = $uploadClubId ? '/videos/upload?gid=' . $uploadClubId : '/videos/upload'}
 
 {block title}{_videos} {$user->getCanonicalName()}{/block}
 
 {block appbar_extra}
-<div n:if="$canUpload" class="mobileonly" id="group_appbar_extra">
-    <a class="appbar-extra-btn" href="javascript:showFastVideoUpload(null, null, {$uploadClubId})" aria-label="{_upload_video}">
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><use href="#add-outline-24"></use></svg>
+<div n:if="$canUpload" class="mobileonly appbar-extra-btn-wrap" id="group_appbar_extra">
+    <a class="appbar-extra-btn" href="{$uploadUrl}" onclick="return !window.openVideoUploadDialog || !openVideoUploadDialog(null, event, {$uploadClubId}, 'select-file');" aria-label="{_video_file_upload}">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><use href="#upload-24"></use></svg>
     </a>
 </div>
 {/block}
@@ -20,7 +21,10 @@
         {include "../components/page_crumb_header.latte", crumbs: [
             ['href' => $user->getURL(), 'title' => $user->getCanonicalName()],
             ['title' => tr("videos"), 'count' => $count]
-        ], extra => $canUpload ? '<a class="button nomobile" href="javascript:showFastVideoUpload(null, null, ' . $uploadClubId . ')">'.tr("upload_video").'</a>' : ''
+        ], extra => $canUpload ? '<span class="video_upload_list_actions nomobile">'
+            . '<a class="button button_gray" href="' . $uploadUrl . '" onclick="return !window.openVideoUploadDialog || !openVideoUploadDialog(null, event, ' . $uploadClubId . ', &quot;youtube&quot;);">' . tr("video_youtube_upload") . '</a>'
+             . '<a class="button" href="' . $uploadUrl . '" onclick="return !window.openVideoUploadDialog || !openVideoUploadDialog(null, event, ' . $uploadClubId . ', &quot;select-file&quot;);">' . tr("video_file_upload") . '</a>'
+            . '</span>' : ''
         }
         {include "../components/search_bar.latte",
             id => 'videos_search_header',
