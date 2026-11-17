@@ -628,6 +628,7 @@ body.dimmed > .dimmer {
     height: 100%;
     background-color: var(--dimmer-background-color);
     opacity: 0.5;
+    top: 0;
 }
 body.dimmed > .dimmer #clickable {
     pointer-events: none;

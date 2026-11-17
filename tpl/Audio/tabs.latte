@@ -6,7 +6,6 @@
     {var $tabMenuItems[] = [
         'url'       => '/audios' . $thisUser->getId(),
         'title'     => 'my_music',
-        'count'     => $audiosCount ?? 0,
         'active'    => $mode === 'list' && $isMy,
         'id'        => $mode === 'list' && $isMy ? 'mymussel' : null,
         'extraItem' => [
