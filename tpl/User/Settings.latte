@@ -589,6 +589,12 @@
                                     </div>
                                 </div>
                                 <div class="form_field">
+                                    <div class="form_label">{_ui_settings_sidebar}</div>
+                                    <div class="form_data">
+                                        <a href="#" data-left-menu-editor>{_edit}</a>
+                                    </div>
+                                </div>
+                                <div class="form_field">
                                     <div class="form_label">{_ui_settings_window}</div>
                                     <div class="form_data">
                                         <label class="checkbox">
@@ -666,34 +672,6 @@
                                     <a onClick="saveTimezoneSettings()" class="button">{_save}</a>
                                 </div>
                             </div>
-                        </div>
-                    </div>
-                    <div class="page_block">
-                        {include "../components/page_block_header.latte", title => "ui_settings_sidebar"}
-                        <div class="settings_block_msg">{=vkifyTr('sidebar_note')|noescape}</div>
-                        <div class="form_group clear_fix settings_padding">
-                            <form action="/settings?act=lMenu" method="POST" enctype="multipart/form-data" data-autosave="true">
-                                <div class="form_field">
-                                    <div class="form_label"></div>
-                                    <div class="form_data" dir="auto">
-                                        <label class="checkbox"><input type="checkbox" name="menu_bildoj" n:attr="checked => $user->getLeftMenuItemStatus('photos')"><span>{_my_photos}</span></label>
-                                        <label class="checkbox"><input type="checkbox" name="menu_filmetoj" n:attr="checked => $user->getLeftMenuItemStatus('videos')"><span>{_my_videos}</span></label>
-                                        <label class="checkbox"><input type="checkbox" name="menu_muziko" n:attr="checked => $user->getLeftMenuItemStatus('audios')"><span>{_my_audios}</span></label>
-                                        <label class="checkbox"><input type="checkbox" name="menu_mesagoj" n:attr="checked => $user->getLeftMenuItemStatus('messages')"><span>{_my_messages}</span></label>
-                                        <label class="checkbox"><input type="checkbox" name="menu_notatoj" n:attr="checked => $user->getLeftMenuItemStatus('notes')"><span>{_my_notes}</span></label>
-                                        <label class="checkbox"><input type="checkbox" name="menu_grupoj" n:attr="checked => $user->getLeftMenuItemStatus('groups')"><span>{_my_groups}</span></label>
-                                        <label class="checkbox"><input type="checkbox" name="menu_eventoj" n:attr="checked => $user->getLeftMenuItemStatus('events')"><span>{_my_events}</span></label>
-                                        <label class="checkbox"><input type="checkbox" name="menu_novajoj" n:attr="checked => $user->getLeftMenuItemStatus('news')"><span>{_my_feed}</span></label>
-                                        <label class="checkbox"><input type="checkbox" name="menu_aplikoj" n:attr="checked => $user->getLeftMenuItemStatus('apps')"><span>{_my_apps}</span></label>
-                                        <label class="checkbox"><input type="checkbox" name="menu_stickers" n:attr="checked => $user->getLeftMenuItemStatus('stickers')"><span>{_stickers_store}</span></label>
-                                        <label class="checkbox"><input type="checkbox" name="menu_doxc" n:attr="checked => $user->getLeftMenuItemStatus('docs')"><span>{_my_documents}</span></label>
-                                        <label class="checkbox"><input type="checkbox" name="menu_feva" n:attr="checked => $user->getLeftMenuItemStatus('fave')"><span>{_bookmarks_tab}</span></label>
-                                        <label n:if="sizeof(\OPENVK_ROOT_CONF['openvk']['preferences']['menu']['links']) > 0" class="checkbox"><input type="checkbox" name="menu_ligiloj" n:attr="checked => $user->getLeftMenuItemStatus('links')"><span>{_additional_links}</span></label>
-                                        <label n:if="\OPENVK_ROOT_CONF['openvk']['preferences']['adPoster']['enable']" class="checkbox"><input type="checkbox" name="menu_standardo" n:attr="checked => $user->getLeftMenuItemStatus('poster')"><span>{_ad_poster}</span></label>
-                                    </div>
-                                </div>
-                                <input type="hidden" name="hash" value="{$csrfToken}" />
-                            </form>
                         </div>
                     </div>
                     {elseif $isBl}

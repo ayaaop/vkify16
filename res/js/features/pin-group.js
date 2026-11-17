@@ -35,31 +35,34 @@ vkify.bindOnce('pinGroupHandler', () => {
             }
 
             const listNode = list.nodes[0];
-            if (listNode.children.length === 0) {
-                listNode.append(u('<div class="menu_divider"></div>').first());
-            }
-
             if (thisButton.html().trim() === tr('remove_from_left_menu')) {
                 thisButton.html(tr('add_to_left_menu'));
-                for (let i = 0; i < listNode.children.length; i++) {
-                    const element = listNode.children[i];
-                    if (element.pathname === groupUrl) {
-                        element.remove();
-                    }
+                const existing = [...listNode.querySelectorAll('.pinned_club')].find(item =>
+                    item.getAttribute('href') === groupUrl || item.pathname === groupUrl);
+                if (existing?.parentElement.classList.contains('left_menu_row')) {
+                    existing.parentElement.remove();
+                } else {
+                    existing?.remove();
                 }
             } else {
                 thisButton.html(tr('remove_from_left_menu'));
                 const newLink = u(`
-                    <a href="${groupUrl}" class="link group_link pinned_club">
+                    <a class="link group_link pinned_club">
                         <svg class="link_icon" viewBox="0 0 16 11" style="--icon-w:16px;--icon-h:11px"><use href="#menu-my-groups"/></svg>
-                        <span>${groupName}</span>
+                        <span></span>
                     </a>
                 `).first();
+                newLink.href = groupUrl;
+                newLink.dataset.clubId = new URL(link, location.href).searchParams.get('club');
+                newLink.querySelector('span').textContent = groupName;
                 listNode.append(newLink);
             }
 
-            if (listNode.children[0]?.className !== 'menu_divider' || listNode.children.length === 1) {
-                listNode.children[0]?.remove();
+            const divider = listNode.querySelector(':scope > .menu_divider');
+            if (listNode.querySelector('.pinned_club')) {
+                if (!divider) listNode.prepend(u('<div class="menu_divider"></div>').first());
+            } else {
+                divider?.remove();
             }
         } catch (err) {
             NewNotification(tr('error'), tr('error_1'), null);

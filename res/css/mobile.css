@@ -441,6 +441,9 @@
         margin-top: 1px;
         max-width: calc(100% - 3.5rem);
     }
+    .sidebar_inner .left_menu_row .left_settings {
+        display: none;
+    }
     .sidebar .sidebar_inner .link object[type="internal/link"] {
         right: 1rem;
         margin-top: .75rem;
@@ -1349,6 +1352,38 @@
         padding: 8px 16px;
         white-space: nowrap;
     }
+    .ovk-msg-sheet.settings_menu_box_layer .ovk-diag-body {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        padding: 0 !important;
+    }
+    .ovk-msg-sheet .settings_menu_box {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-height: 0;
+    }
+    .ovk-msg-sheet .settings_menu_box .ui_tabs {
+        overflow-x: auto;
+        flex-shrink: 0;
+    }
+    .ovk-msg-sheet .settings_menu_box .settings_menu_rows {
+        flex: 1;
+        min-height: 0;
+        max-height: none;
+        overscroll-behavior: contain;
+    }
+    .ovk-msg-sheet.settings_menu_box_layer .ovk-diag-action {
+        align-items: center;
+        justify-content: end;
+    }
+    .ovk-msg-sheet.settings_menu_box_layer .settings_menu_box_counter {
+        min-width: 0;
+        padding: 0;
+        flex: 1 0 0;
+        text-align: left;
+    }
 
     /* attachment sheets */
     .ovk-msg-sheet .audio_attachment_header,
@@ -1379,6 +1414,11 @@
         margin: 0;
         box-sizing: border-box;
         text-align: center;
+    }
+    .ovk-msg-sheet.settings_menu_box_layer .ovk-diag-action > .ovk-msg-btn {
+        flex: 0 0 auto;
+        width: auto;
+        min-width: 64px;
     }
     .ovk-msg-sheet .ovk-diag-action > .picker-bottom-cancel {
         display: none;

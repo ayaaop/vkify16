@@ -53,6 +53,7 @@ const modules = [
     'features/status-editor.js',
     'features/friends.js',
     'features/pin-group.js',
+    'features/left-menu-editor.js',
     'features/statistics-graphs.js',
     'features/sticker-editor.js',
     'features/profile.js',

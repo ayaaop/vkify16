@@ -1422,6 +1422,51 @@ body.scrolled .toTop:hover #wrap {
     position: relative;
 }
 
+#side_bar_menu {
+    position: relative;
+}
+.left_menu_row {
+    position: relative;
+}
+.left_menu_row .left_settings {
+    position: absolute;
+    top: 0;
+    left: -21px;
+    width: 22px;
+    height: 28px;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    opacity: 0;
+    z-index: 4;
+    transition: opacity 0.15s;
+    transition-delay: 0.7s;
+}
+.left_menu_row:hover .left_settings,
+.left_menu_row .left_settings:focus-visible {
+    opacity: 1;
+}
+.left_menu_row .left_settings:hover {
+    transition-delay: 0s;
+}
+.left_menu_row .left_settings_inner {
+    display: block;
+    width: 14px;
+    height: 14px;
+    margin: auto;
+    opacity: 0.5;
+    background: url(../resource/icons/common.png) no-repeat 0 -60px;
+}
+.left_menu_row .left_settings:hover .left_settings_inner {
+    opacity: 1;
+}
+@media (min-resolution: 192dpi) {
+    .left_menu_row .left_settings_inner {
+        background-image: url(../resource/icons/common_2x.png?6);
+        background-size: 32px 232px;
+    }
+}
+
 .sidebar_inner .link {
     display: block;
     padding: 0;

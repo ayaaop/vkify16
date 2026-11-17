@@ -1,0 +1,187 @@
+.settings_menu_box_layer .ovk-diag-body {
+    padding: 0 !important;
+}
+.settings_menu_box .ui_tabs {
+    display: flex;
+    flex: none;
+}
+.settings_menu_box .ui_search[hidden] {
+    display: none;
+}
+.settings_menu_box .ui_search {
+    flex: none;
+}
+.settings_menu_box .ui_search_reset {
+    border: 0;
+}
+.settings_menu_box .ui_tab {
+    border: 0;
+    border-bottom: 2px solid transparent;
+    padding-bottom: 13px;
+    font: inherit;
+    background: transparent;
+}
+.settings_menu_box .ui_tab:hover {
+    border-bottom-color: var(--border-color--quaternary);
+}
+.settings_menu_box .ui_tab_sel,
+.settings_menu_box .ui_tab_sel:hover {
+    border-bottom-color: var(--accent-color--tertiary);
+}
+.settings_menu_box .ui_tabs_sliding .ui_tab_sel,
+.settings_menu_box .ui_tabs_sliding .ui_tab_sel:hover {
+    border-bottom-color: transparent;
+}
+.settings_menu_box .settings_menu_rows {
+    min-height: min(300px, 45vh);
+    max-height: min(385px, 50vh);
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+}
+.settings_menu_box .settings_menu_rows[hidden] {
+    display: none;
+}
+.settings_menu_box_layer.ovk-diag-top-shadow .ovk-diag-body {
+    box-shadow: none;
+}
+.settings_menu_box_layer.ovk-diag-top-shadow .settings_menu_rows:not([hidden]) {
+    box-shadow: inset 0 3px 4px -2px var(--shadow-outline-color);
+}
+.settings_menu_box .olist_item_wrap,
+.settings_menu_box label.olist_item_wrap {
+    display: block;
+    position: relative;
+    margin: 0 15px;
+    padding: 0;
+    border-bottom: 1px solid var(--border-color);
+    cursor: pointer;
+    user-select: none;
+}
+.settings_menu_box .olist_item_wrap:hover {
+    background: var(--page-header-background-color);
+}
+.settings_menu_box .olist_item_wrap_focus,
+.settings_menu_box .olist_item_wrap_focus:hover {
+    background: var(--button-background-color);
+}
+.settings_menu_box .olist_item_wrap[hidden] {
+    display: none;
+}
+.settings_menu_box .olist_item {
+    display: block;
+    height: 34px;
+    padding: 12px 0;
+}
+.settings_menu_box .olist_item_photo_wrap {
+    float: left;
+}
+.settings_menu_box .olist_item_photo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    overflow: hidden;
+    border-radius: var(--tooltip-border-radius);
+    background: var(--page-background-color--secondary);
+    color: var(--post-attach-icon-color);
+}
+.settings_menu_box .olist_item_photo_icon {
+    width: 16px;
+    height: 16px;
+}
+.settings_menu_box .olist_item_photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.settings_menu_box .olist_item_name {
+    display: block;
+    float: left;
+    width: calc(100% - 90px);
+    margin: 0 10px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    line-height: 33px;
+    font-weight: 500;
+    color: var(--link-color);
+}
+.settings_menu_box .olist_item_name a {
+    color: inherit;
+}
+.settings_menu_box .olist_checkbox {
+    display: flex;
+    float: right;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 22px;
+    height: 22px;
+    margin: 6px 0 0 0;
+    padding: 0;
+    border: 1px solid var(--border-color--secondary);
+    border-radius: 50%;
+    background: var(--page-background-color);
+    cursor: pointer;
+}
+.settings_menu_box .olist_item_wrap_on .olist_checkbox {
+    border-color: var(--accent-color--secondary);
+    background: var(--accent-color--secondary);
+}
+.settings_menu_box .olist_checkbox svg {
+    display: none;
+    width: 16px;
+    height: 16px;
+    color: var(--accent-text-color);
+}
+.settings_menu_box .olist_item_wrap_on .olist_checkbox svg {
+    display: block;
+}
+.settings_menu_box .olist_item_wrap input {
+    position: absolute;
+    right: 5px;
+    top: 17px;
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+.settings_menu_box .olist_item_wrap:has(input:focus-visible) .olist_checkbox,
+.settings_menu_box .ui_tab:focus-visible,
+.settings_menu_box .olist_item_wrap button:focus-visible {
+    outline: 2px solid var(--accent-color--secondary);
+    outline-offset: 2px;
+}
+.settings_menu_box .olist_item_wrap_disabled:not(.olist_item_wrap_on) {
+    opacity: 0.5;
+}
+.settings_menu_msg {
+    padding: 0 25px;
+    color: var(--text-color--secondary);
+}
+.settings_menu_msg:empty {
+    display: none;
+}
+.settings_menu_box .olist_more,
+.settings_menu_box .olist_empty {
+    display: block;
+    margin: 15px 25px;
+}
+.settings_menu_box .olist_more {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--link-color);
+    cursor: pointer;
+}
+.settings_menu_box_layer .settings_menu_box_counter {
+    float: left;
+    padding-top: 7px;
+    color: var(--text-color--secondary);
+}
+.settings_menu_box_layer .settings_menu_box_counter:empty {
+    display: none;
+}
