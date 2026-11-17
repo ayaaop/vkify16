@@ -1741,11 +1741,6 @@ body:not(.mode-2018) .video_info_actions .video_share_button .action_icon {
   border: 0;
 }
 
-.picker-items--user:not(.picker-items--active),
-.picker-items--group:not(.picker-items--active) {
-  display: none !important;
-}
-
 /* Document viewer modal */
 .ovk-modal-video-window .photo-page-wrapper-photo img.main_doc_block {
   min-height: 300px;

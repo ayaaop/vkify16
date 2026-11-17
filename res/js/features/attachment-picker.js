@@ -493,12 +493,16 @@ const removeAttachment = (form, type, id, playlistMode = false) => {
     }
 };
 
-const CACHE_TTL_MS = 60000;
+const renderPickerZero = (message, type = '') => {
+    const zeroClass = type === 'photo' ? 'photos_choose_empty'
+        : type === 'video' ? 'video_empty_placeholder no_rows' : 'no_rows';
+    return `<div class="picker-zero ${zeroClass}">${message}</div>`;
+};
 
-const getPreRenderedHTML = (preRendered, emptyMessage, rowsClass = '') => {
+const getPreRenderedHTML = (preRendered, emptyMessage, rowsClass = '', type = '') => {
     const itemsHTML = preRendered?.renderedHTML || '';
     const itemsWithWrapper = itemsHTML && rowsClass ? `<div class="${rowsClass}">${itemsHTML}</div>` : itemsHTML;
-    const emptyHTML = !itemsHTML && preRendered ? `<div class="information">${emptyMessage}</div>` : '';
+    const emptyHTML = !itemsHTML && preRendered ? renderPickerZero(emptyMessage, type) : '';
     return { itemsHTML: itemsWithWrapper, emptyHTML };
 };
 
@@ -528,14 +532,6 @@ const buildSearchUI = (placeholderKey, inputType = 'search') => `
             </div>
         </div>
     </div>`;
-
-const buildDualContainers = (activeKey, hasClub, itemsHTML, emptyHTML, containerClass = 'picker-items') => {
-    const userContent = activeKey === 'user' ? (itemsHTML || emptyHTML) : '';
-    const groupContent = activeKey === 'group' ? (itemsHTML || emptyHTML) : '';
-    return `
-        <div class="${containerClass} ${containerClass}--user ${activeKey === 'user' ? `${containerClass}--active` : ''}">${userContent}</div>
-        ${hasClub ? `<div class="${containerClass} ${containerClass}--group ${activeKey === 'group' ? `${containerClass}--active` : ''}">${groupContent}</div>` : ''}`;
-};
 
 const renderAlbumHTML = (album) => {
     window.vkify?.ensureStyle?.('profile');
@@ -601,8 +597,7 @@ class AttachmentPickerBase {
         }
         const linkId = `${this.type}_picker_toggle`;
         const labelKey = this.viewingUser ? `back_to_club_${this.type}s` : `choose_from_my_${this.type}s`;
-        header.append(`<span class="toggle_link" id="${linkId}"><span class="divider">|</span><a href="#" class="tab_link picker-toggle-link">
-            <vkifyloc name="${labelKey}"></vkifyloc></a></span>`);
+        header.append(`<span class="toggle_link" id="${linkId}"><span class="divider">|</span><a href="#" class="tab_link picker-toggle-link"><vkifyloc name="${labelKey}"></vkifyloc></a></span>`);
         window.processVkifyLocTags?.();
     }
 
@@ -706,81 +701,16 @@ class AttachmentPicker extends AttachmentPickerBase {
         super(options);
         this.adapter = options.adapter;
         this.loading = false;
+        this._switchingOwner = false;
         this.abortController = null;
         this._loadGeneration = 0;
 
-        this._cache = {
-            user: this._createCacheEntry(),
-            group: this._createCacheEntry()
-        };
+        this.page = 0;
+        this.query = '';
     }
 
-    get page() { return this._getCache().page; }
-    set page(v) { this._getCache().page = v; }
-
-    get query() { return this._getCache().query; }
-    set query(v) { this._getCache().query = v; }
-
-    _createCacheEntry() {
-        return {
-            loaded: false,
-            staleAt: 0,
-            page: 0,
-            hasMore: false,
-            query: ''
-        };
-    }
-
-    _getCacheKey() {
-        return this.viewingUser ? 'user' : 'group';
-    }
-
-    _getCache() {
-        return this._cache[this._getCacheKey()];
-    }
-
-    _markCacheFresh() {
-        this._getCache().staleAt = Date.now() + CACHE_TTL_MS;
-    }
-
-    _getContainer(forUser = this.viewingUser) {
-        const key = forUser ? 'user' : 'group';
-        return this.msgbox?.getNode().find(`.picker-items--${key}`);
-    }
-
-    _switchContainer(toUser) {
-        const node = this.msgbox.getNode();
-        node.find('.picker-items--user, .picker-items--group').removeClass('picker-items--active');
-        const key = toUser ? 'user' : 'group';
-        node.find(`.picker-items--${key}`).addClass('picker-items--active');
-    }
-
-    async _loadContainerIfNeeded(forUser) {
-        const cache = this._cache[forUser ? 'user' : 'group'];
-        if (cache.loaded && !this._isCacheStaleFor(forUser)) return;
-
-        const prevViewingUser = this.viewingUser;
-        this.viewingUser = forUser;
-        await this.load();
-        this.viewingUser = prevViewingUser;
-    }
-
-    _isCacheStaleFor(forUser) {
-        const cache = this._cache[forUser ? 'user' : 'group'];
-        return cache.loaded && Date.now() > cache.staleAt;
-    }
-
-    _preloadAlternateContainer() {
-        const forUser = !this.viewingUser;
-        const cache = this._cache[forUser ? 'user' : 'group'];
-        if (cache.loaded && !this._isCacheStaleFor(forUser)) return;
-
-        const doPreload = () => this._loadContainerIfNeeded(forUser);
-        if ('requestIdleCallback' in window) {
-            requestIdleCallback(doPreload, { timeout: 3000 });
-        } else {
-            setTimeout(doPreload, 500);
-        }
+    _getContainer() {
+        return this.msgbox?.getNode().find('.picker-items');
     }
 
     ensureSelected(id) {
@@ -799,7 +729,7 @@ class AttachmentPicker extends AttachmentPickerBase {
 
         this.msgbox = new CMessageBox({
             title: this.adapter.title,
-            body: this.adapter.buildBody(this, preRendered),
+            body: this.adapter.buildBody(preRendered),
             close_on_buttons: false,
             warn_on_exit: true,
             buttons: this.adapter.buttons || [],
@@ -818,11 +748,6 @@ class AttachmentPicker extends AttachmentPickerBase {
         }
 
         if (preRendered) {
-            const cache = this._getCache();
-            cache.loaded = true;
-            cache.hasMore = preRendered.hasMore || false;
-            this._markCacheFresh();
-
             if (preRendered.hasMore) {
                 const container = this._getContainer();
                 container.append(`<div class="show_more button button_gray picker-show-more" data-page="${this.page + 1}">${tr('show_more')}</div>`);
@@ -831,7 +756,6 @@ class AttachmentPicker extends AttachmentPickerBase {
         this._initialData = null;
         this._preRendered = null;
         this.updateAttachButton();
-        this.adapter.afterLoad?.(this, preRendered);
         this._setupInfiniteScroll();
     }
 
@@ -856,32 +780,83 @@ class AttachmentPicker extends AttachmentPickerBase {
         window.processVkifyLocTags?.();
     }
 
+    async switchOwner() {
+        if (this.loading || this._switchingOwner) return;
+        this._switchingOwner = true;
+
+        const previousBox = this.msgbox;
+        const previousNode = previousBox.getNode().nodes[0];
+        const body = previousNode.querySelector('.ovk-diag-body');
+        const previousPointerEvents = body?.style.pointerEvents;
+        const previousOwner = this.viewingUser;
+        const previousSelected = this.selected;
+        const previousSelectedData = this.selectedData;
+        const previousLastSelectedEl = this._lastSelectedEl;
+        const previousPage = this.page;
+        const previousQuery = this.query;
+        const search = previousNode.querySelector('.picker-search');
+        if (search?._searchTimeout) clearTimeout(search._searchTimeout);
+        if (body) body.style.pointerEvents = 'none';
+
+        this.selected = new Set();
+        this.selectedData = new Map();
+        this._lastSelectedEl = null;
+        this.viewingUser = !previousOwner;
+        this.query = '';
+        this.page = 0;
+        let switched = false;
+
+        ajloader.show();
+        try {
+            if (this.type === 'video' || this.type === 'audio') {
+                const result = await this.adapter.fetch(this, null);
+                if (!result) throw new Error(tr('error'));
+                if (!previousNode.isConnected) return;
+                this._initialData = result;
+                this._preRendered = this._preRenderInitialData();
+                this.show();
+                previousBox.close();
+            } else {
+                const result = await this.adapter.fetch(this, null);
+                if (!result) throw new Error(tr('error'));
+                if (!previousNode.isConnected) return;
+                this._renderResult(result);
+                this.updateToggleLink();
+                const input = search?.querySelector('.ui_search_field');
+                if (input) {
+                    input.value = '';
+                    search.classList.add('ui_search_field_empty');
+                    window.uiSearch?.updateResetButton?.(search, '');
+                }
+                this._infiniteScroll?.reset();
+            }
+            switched = true;
+            this.updateAttachButton();
+        } catch (err) {
+            if (previousNode.isConnected) {
+                NewNotification(tr('error'), err?.message || tr('error'), null, () => {}, 5000, false);
+            }
+        } finally {
+            if (!switched) {
+                this.viewingUser = previousOwner;
+                this.selected = previousSelected;
+                this.selectedData = previousSelectedData;
+                this._lastSelectedEl = previousLastSelectedEl;
+                this.page = previousPage;
+                this.query = previousQuery;
+            }
+            if (body) body.style.pointerEvents = previousPointerEvents;
+            this._switchingOwner = false;
+            ajloader.hide();
+        }
+    }
+
     setupCommonHandlers() {
         const node = this.msgbox.getNode();
 
         node.on('click', '.picker-toggle-link', async (e) => {
             e.preventDefault();
-            if (this.loading) return;
-
-            this.viewingUser = !this.viewingUser;
-            this.updateToggleLink();
-            this.selected.clear();
-            this.selectedData.clear();
-            this._lastSelectedEl = null;
-            this._switchContainer(this.viewingUser);
-
-            const cache = this._getCache();
-            if (!cache.loaded) {
-                await this.load();
-            } else if (this._isCacheStaleFor(this.viewingUser)) {
-                await this.load();
-            }
-            this._infiniteScroll?.reset();
-            this.updateAttachButton();
-        });
-
-        node.on('mouseenter', '.picker-toggle-link', () => {
-            this._preloadAlternateContainer();
+            await this.switchOwner();
         });
 
         node.on('click', '.picker-item-select', (e) => {
@@ -941,73 +916,56 @@ class AttachmentPicker extends AttachmentPickerBase {
         return ac.signal;
     }
 
-    async load(append = false, useInitial = false, signal = null) {
+    _renderResult(result, append = false) {
+        const container = this._getContainer();
+        if (!append) container.html('');
+
+        if (!result.items?.length && !append) {
+            container.html(renderPickerZero(
+                this.query ? tr('no_results') : (this.adapter.emptyMessage || tr('no_results')), this.type));
+        } else if (result.items?.length) {
+            const rowsClass = this.adapter.rowsClass;
+            let rowsContainer = rowsClass ? container.find(`.${rowsClass}`) : container;
+            if (rowsClass && !rowsContainer.length) {
+                container.append(`<div class="${rowsClass}"></div>`);
+                rowsContainer = container.find(`.${rowsClass}`);
+            }
+            rowsContainer.append(result.items.map(item => this.adapter.renderItem(this, item)).join(''));
+        }
+
+        container.find('.picker-show-more').remove();
+        if (result.hasMore) {
+            container.append(`<div class="show_more button button_gray picker-show-more" data-page="${this.page + 1}">${tr('show_more')}</div>`);
+        }
+        this.updateAttachButton();
+    }
+
+    async load(append = false, signal = null) {
         const generation = ++this._loadGeneration;
         this.loading = true;
         this.abortController?.abort();
         this.abortController = new AbortController();
 
-        const cache = this._getCache();
         const container = this._getContainer();
-        const rowsClass = this.adapter.rowsClass;
 
-        let rowsContainer = rowsClass ? container.find(`.${rowsClass}`) : container;
-        if (rowsClass && !rowsContainer.length) {
-            container.html(`<div class="${rowsClass}"></div>`);
-            rowsContainer = container.find(`.${rowsClass}`);
-        }
-
-        const targetContainer = rowsClass ? rowsContainer : container;
-
-        if (!append && !useInitial) {
-            targetContainer.html('<div class="picker-loading"></div>');
-            container.find('.picker-show-more').remove();
+        if (!append) {
+            container.html('<div class="picker-loading"></div>');
         }
 
         const isStale = () => generation !== this._loadGeneration;
 
         try {
             const fetchSignal = this._combinedAbortSignal(this.abortController, signal);
-            const result = useInitial && this._initialData
-                ? this._initialData
-                : await this.adapter.fetch(this, fetchSignal);
-            this._initialData = null;
-            if (isStale() || !result) return;
-
-            if (!append) targetContainer.html('');
-
-            if (!result.items?.length && !append) {
-                container.html(`<div class="information">${this.adapter.emptyMessage || tr('no_results')}</div>`);
-                cache.loaded = true;
-                cache.hasMore = false;
-                this._markCacheFresh();
-                this.adapter.afterLoad?.(this, result);
-                return result;
-            }
-
-            if (rowsClass) targetContainer.addClass(rowsClass);
-            const html = result.items.map(item => this.adapter.renderItem(this, item)).join('');
-            targetContainer.append(html);
-
-            cache.loaded = true;
-            cache.page = append ? cache.page : 0;
-            cache.hasMore = result.hasMore;
-            this._markCacheFresh();
-
-            container.find('.picker-show-more').remove();
-            if (result.hasMore) {
-                container.append(`<div class="show_more button button_gray picker-show-more" data-page="${cache.page + 1}">${tr('show_more')}</div>`);
-            }
-
-            this.updateAttachButton();
-            this.adapter.afterLoad?.(this, result);
+            const result = await this.adapter.fetch(this, fetchSignal);
+            if (isStale()) return;
+            if (!result) throw new Error(tr('error'));
+            this._renderResult(result, append);
             return result;
         } catch (err) {
             if (isStale() || err.name === 'AbortError') return;
             console.error(`[AttachmentPicker] Load error:`, err);
             if (!append) {
-                if (rowsClass) targetContainer.removeClass(rowsClass);
-                targetContainer.html(`<div class="information">${tr('error')}</div>`);
+                container.html(`<div class="information">${tr('error')}</div>`);
             }
             if (append) throw err;
         } finally {
@@ -1028,7 +986,7 @@ class AttachmentPicker extends AttachmentPickerBase {
                 const container = this._getContainer();
                 const btn = container.find('.picker-show-more');
                 this.page = Number(btn.attr('data-page')) || this.page + 1;
-                return await this.load(true, false, signal);
+                return await this.load(true, signal);
             },
             render: () => {},
             hasMore: (result) => !!result && result.hasMore,
@@ -1067,7 +1025,7 @@ const renderPhotoItem = (photo, isSelected) => {
 };
 
 const renderPhotosGrid = (photos, picker, hasMore, page) => {
-    if (!photos?.length) return `<div class="information">${tr('is_x_photos_zero')}</div>`;
+    if (!photos?.length) return renderPickerZero(tr('is_x_photos_zero'), 'photo');
     const itemsHtml = photos.map(p => {
         const fullId = `${p.owner_id}_${p.id}` + (p.access_key ? `_${p.access_key}` : '');
         return renderPhotoItem(p, picker.isSelected(fullId));
@@ -1077,7 +1035,7 @@ const renderPhotosGrid = (photos, picker, hasMore, page) => {
 };
 
 const renderAlbumsGrid = (albums, hasMore) => {
-    if (!albums?.items?.length) return `<div class="information">${tr('albums_zero')}</div>`;
+    if (!albums?.items?.length) return renderPickerZero(tr('albums_zero'), 'photo');
     const itemsHtml = albums.items.map(renderAlbumHTML).join('');
     const showMoreHtml = hasMore ? `<div class="show_more button button_gray picker-albums-more">${tr('show_more')}</div>` : '';
     return `<div class="photos_choose_album_rows">${itemsHtml}</div>${showMoreHtml}`;
@@ -1144,9 +1102,10 @@ class PhotoMainView {
     }
 
     setupHandlers(node) {
+        const viewNode = node.find('.ovk-diag-body .attachment_selector');
         if (this.showRecentPhotos) {
-            node.on('click', '.picker-upload-btn', () => node.find('.picker-upload-input').nodes[0]?.click());
-            node.on('change', '.picker-upload-input', (e) => {
+            viewNode.on('click', '.picker-upload-btn', () => viewNode.find('.picker-upload-input').nodes[0]?.click());
+            viewNode.on('change', '.picker-upload-input', (e) => {
                 if (e.target.files?.length) {
                     Array.from(e.target.files).forEach(f => { window.__uploadToTextarea?.(f, this.picker.form); });
                     this.picker.close();
@@ -1155,7 +1114,7 @@ class PhotoMainView {
             this._setupDragDrop(node);
         }
 
-        node.on('click', '.picker-album', async (e) => {
+        viewNode.on('click', '.picker-album', async (e) => {
             e.preventDefault();
             const albumEl = u(e.currentTarget);
             const albumId = Number(albumEl.attr('data-album-id'));
@@ -1163,14 +1122,16 @@ class PhotoMainView {
             await this.picker.switchToAlbumView(albumId, title);
         });
 
-        node.on('click', '.picker-albums-more', async (e) => {
+        viewNode.on('click', '.picker-albums-more', async (e) => {
             e.preventDefault();
             const target = u(e.currentTarget);
+            if (target.hasClass('lagged')) return;
             target.addClass('lagged');
-            this.albumsPage++;
+            const nextPage = this.albumsPage + 1;
             try {
-                const moreAlbums = await fetchAlbums(this.ownerId, this.albumsPage);
-                const container = node.find('#albums_content');
+                const moreAlbums = await fetchAlbums(this.ownerId, nextPage);
+                this.albumsPage = nextPage;
+                const container = viewNode.find('#albums_content');
                 const rows = container.find('.photos_choose_album_rows');
                 rows.append(moreAlbums.items.map(renderAlbumHTML).join(''));
                 container.find('.picker-albums-more').remove();
@@ -1186,10 +1147,12 @@ class PhotoMainView {
 
         if (this.showRecentPhotos) {
             this._photosScroller = CF.infiniteScroll('.picker-show-more', {
-                container: () => node.find('#photos_content'),
+                container: () => viewNode.find('#photos_content'),
                 load: async (page, signal) => {
-                    this.photosPage++;
-                    return await fetchPhotos(this.ownerId, null, this.photosPage);
+                    const nextPage = this.photosPage + 1;
+                    const result = await fetchPhotos(this.ownerId, null, nextPage);
+                    this.photosPage = nextPage;
+                    return result;
                 },
                 render: (result, container) => {
                     const rows = container.find('.photos_choose_rows');
@@ -1209,9 +1172,7 @@ class PhotoMainView {
     }
 
     disconnectScrollers() {
-        this._albumsScroller?.disconnect();
         this._photosScroller?.disconnect();
-        this._albumsScroller = null;
         this._photosScroller = null;
     }
 
@@ -1240,7 +1201,7 @@ class PhotoMainView {
     }
 
     getState() {
-        return { albums: this.albums, photos: this.photos, albumsPage: this.albumsPage, photosPage: this.photosPage };
+        return { albums: this.albums, photos: this.photos };
     }
 
     restoreState(state) {
@@ -1273,11 +1234,14 @@ class PhotoAlbumView {
     }
 
     setupHandlers(node) {
+        const viewNode = node.find('.ovk-diag-body .attachment_selector');
         this._photosScroller = CF.infiniteScroll('.picker-show-more', {
-            container: () => node.find('#photos_content'),
+            container: () => viewNode.find('#photos_content'),
             load: async (page, signal) => {
-                this.page++;
-                return await fetchPhotos(this.ownerId, this.albumId, this.page, true);
+                const nextPage = this.page + 1;
+                const result = await fetchPhotos(this.ownerId, this.albumId, nextPage, true);
+                this.page = nextPage;
+                return result;
             },
             render: (result, container) => {
                 const rows = container.find('.photos_choose_rows');
@@ -1300,13 +1264,6 @@ class PhotoAlbumView {
         this._photosScroller = null;
     }
 
-    getButtons() {
-        return [];
-    }
-
-    getCallbacks() {
-        return [];
-    }
 }
 
 class PhotoPicker extends AttachmentPickerBase {
@@ -1314,6 +1271,7 @@ class PhotoPicker extends AttachmentPickerBase {
         super({ ...options, type: 'photo' });
         this._mainViewState = { user: null, group: null };
         this._currentView = null;
+        this._navigating = false;
     }
 
     _getItemData(row, id) {
@@ -1331,15 +1289,23 @@ class PhotoPicker extends AttachmentPickerBase {
     }
 
     async open() {
-        await this._showMainView();
+        if (this._navigating) return;
+        this._navigating = true;
+        try {
+            await ajloader.wrap(() => this._showMainView());
+        } catch (err) {
+            NewNotification(tr('error'), err?.message || tr('error'), null, () => {}, 5000, false);
+        } finally {
+            this._navigating = false;
+        }
     }
 
-    _mountView(view, title, buttons = [], callbacks = []) {
+    _mountView(view, title) {
         this._currentView?.disconnectScrollers?.();
         this._currentView = view;
 
         if (!this.msgbox || !this.msgbox.getNode()?.nodes?.[0]?.isConnected) {
-            this._showMessageBox(view, title, buttons, callbacks);
+            this._showMessageBox(view, title);
             return;
         }
 
@@ -1392,41 +1358,93 @@ class PhotoPicker extends AttachmentPickerBase {
     }
 
     async _showMainView() {
+        const currentNode = this.msgbox?.getNode()?.nodes?.[0];
         const view = new PhotoMainView(this);
         const stateKey = this.viewingUser ? 'user' : 'group';
         if (this._mainViewState[stateKey]) {
             view.restoreState(this._mainViewState[stateKey]);
         } else {
-            await ajloader.wrap(() => view.prefetch());
+            const header = currentNode?.querySelector('.ovk-diag-head');
+            const progress = header ? LoaderUtils.show(header, { size: 'small', theme: 'baw' }) : null;
+            try {
+                await view.prefetch();
+            } finally {
+                progress?.remove();
+            }
         }
+        if (currentNode && !currentNode.isConnected) return;
         this._mainViewState[stateKey] = view.getState();
-        this._mountView(view, tr('select_photo'), [], []);
+        this._mountView(view, tr('select_photo'));
     }
 
     async switchToAlbumView(albumId, title) {
+        if (this._navigating) return;
+        this._navigating = true;
+        const currentNode = this.msgbox?.getNode()?.nodes?.[0];
         if (this._currentView instanceof PhotoMainView) {
             const stateKey = this.viewingUser ? 'user' : 'group';
             this._mainViewState[stateKey] = this._currentView.getState();
         }
-        const view = new PhotoAlbumView(this, albumId, title);
-        await ajloader.wrap(() => view.prefetch());
-        this._mountView(view, title, view.getButtons(), view.getCallbacks());
+        const header = currentNode?.querySelector('.ovk-diag-head');
+        const progress = header ? LoaderUtils.show(header, { size: 'small', theme: 'baw' }) : null;
+        try {
+            const view = new PhotoAlbumView(this, albumId, title);
+            await view.prefetch();
+            if (currentNode?.isConnected) this._mountView(view, title);
+        } catch (err) {
+            if (currentNode?.isConnected) NewNotification(tr('error'), err?.message || tr('error'), null, () => {}, 5000, false);
+        } finally {
+            progress?.remove();
+            this._navigating = false;
+        }
     }
 
     async switchToMainView() {
-        await this._showMainView();
+        if (this._navigating) return;
+        this._navigating = true;
+        const currentNode = this.msgbox?.getNode()?.nodes?.[0];
+        try {
+            await this._showMainView();
+        } catch (err) {
+            if (currentNode?.isConnected) NewNotification(tr('error'), err?.message || tr('error'), null, () => {}, 5000, false);
+        } finally {
+            this._navigating = false;
+        }
     }
 
     async toggleContext() {
+        if (this._navigating) return;
+        this._navigating = true;
+        const currentNode = this.msgbox?.getNode()?.nodes?.[0];
         if (this._currentView instanceof PhotoMainView) {
             const stateKey = this.viewingUser ? 'user' : 'group';
             this._mainViewState[stateKey] = this._currentView.getState();
         }
-        this.viewingUser = !this.viewingUser;
-        this.selected.clear();
-        this.selectedData.clear();
+        const previousOwner = this.viewingUser;
+        const previousSelected = this.selected;
+        const previousSelectedData = this.selectedData;
+        const previousLastSelectedEl = this._lastSelectedEl;
+        this.selected = new Set();
+        this.selectedData = new Map();
         this._lastSelectedEl = null;
-        await this._showMainView();
+        this.viewingUser = !previousOwner;
+        let switched = false;
+        try {
+            await this._showMainView();
+            if (!currentNode?.isConnected) return;
+            switched = true;
+            this.updateAttachButton();
+        } catch (err) {
+            if (currentNode?.isConnected) NewNotification(tr('error'), err?.message || tr('error'), null, () => {}, 5000, false);
+        } finally {
+            if (!switched) {
+                this.viewingUser = previousOwner;
+                this.selected = previousSelected;
+                this.selectedData = previousSelectedData;
+                this._lastSelectedEl = previousLastSelectedEl;
+            }
+            this._navigating = false;
+        }
     }
 
     close() {
@@ -1435,14 +1453,12 @@ class PhotoPicker extends AttachmentPickerBase {
         super.close();
     }
 
-    _showMessageBox(view, title, buttons, callbacks) {
+    _showMessageBox(view, title) {
         this.msgbox = new CMessageBox({
             title,
             body: view.buildBody(),
             close_on_buttons: false,
-            warn_on_exit: true,
-            buttons,
-            callbacks
+            warn_on_exit: true
         });
         this.msgbox.getNode().addClass('ovk-msg-sheet');
         this._installCloseGuard();
@@ -1504,17 +1520,15 @@ const VideoAdapter = {
     emptyMessage: tr('no_videos'),
     rowsClass: 'video_block_layout',
 
-    buildBody(picker, preRendered) {
-        const { itemsHTML, emptyHTML } = getPreRenderedHTML(preRendered, VideoAdapter.emptyMessage, 'video_block_layout');
-        const activeKey = picker.viewingUser ? 'user' : 'group';
-        const hasClub = picker.club !== 0;
+    buildBody(preRendered) {
+        const { itemsHTML, emptyHTML } = getPreRenderedHTML(preRendered, VideoAdapter.emptyMessage, 'video_block_layout', 'video');
         return `<div class='attachment_selector'>
             ${buildVideoUploadButtons()}
             <div class="videos_choose_search">
                 ${buildSearchUI('search_for_videos')}
             </div>
             <div class="picker-content" style="height: unset; padding: 0">
-                ${buildDualContainers(activeKey, hasClub, itemsHTML, emptyHTML)}
+                <div class="picker-items">${itemsHTML || emptyHTML}</div>
             </div>
         </div>`;
     },
@@ -1527,8 +1541,16 @@ const VideoAdapter = {
             e.stopPropagation();
             const tab = u(e.currentTarget).attr('data-upload-tab') || 'file';
             const clubId = picker.club !== 0 && !picker.viewingUser ? Math.abs(picker.club) : 0;
-            picker.close();
-            window.showFastVideoUpload?.(picker.form, e, clubId, tab);
+            if (tab === 'file') {
+                window.openVideoUploadDialog?.(picker.form, e, clubId, 'select-file', null, {
+                    onFileSelected: () => picker.close()
+                });
+            } else {
+                window.openVideoUploadDialog?.(picker.form, e, clubId, tab, null, {
+                    returnToPicker: true,
+                    onComplete: () => picker.close()
+                });
+            }
         });
 
         node.on('click', '.picker-items .video_item', (e) => {
@@ -1625,10 +1647,8 @@ const AudioAdapter = {
     callbacks: (picker) => [() => picker.close()],
     rowsClass: '',
 
-    buildBody(picker, preRendered) {
+    buildBody(preRendered) {
         const { itemsHTML, emptyHTML } = getPreRenderedHTML(preRendered, AudioAdapter.emptyMessage);
-        const activeKey = picker.viewingUser ? 'user' : 'group';
-        const hasClub = picker.club !== 0;
         return `<div class='attachment_selector'>
             ${buildUploadButton()}
             <div class='audios_tab_content'>
@@ -1637,7 +1657,7 @@ const AudioAdapter = {
                     <span class="audio_search_type picker-search-type" name="audio_search_type"></span>
                 </div>
                 <div class="picker-content audiosInsert">
-                    ${buildDualContainers(activeKey, hasClub, itemsHTML, emptyHTML)}
+                    <div class="picker-items">${itemsHTML || emptyHTML}</div>
                 </div>
             </div>
         </div>`;
@@ -1755,17 +1775,15 @@ const DocumentAdapter = {
     callbacks: (picker) => [() => picker.close()],
     rowsClass: '',
 
-    buildBody(picker, preRendered) {
+    buildBody(preRendered) {
         const { itemsHTML, emptyHTML } = getPreRenderedHTML(preRendered, DocumentAdapter.emptyMessage);
-        const activeKey = picker.viewingUser ? 'user' : 'group';
-        const hasClub = picker.club !== 0;
         return `<div class="docs_choose_wrap">
             ${buildUploadButton()}
             <div class="docs_choose_search">
                 ${buildSearchUI('search_by_documents')}
             </div>
             <div class="picker-content clear_fix">
-                ${buildDualContainers(activeKey, hasClub, itemsHTML, emptyHTML)}
+                <div class="picker-items">${itemsHTML || emptyHTML}</div>
             </div>
         </div>`;
     },
@@ -1891,8 +1909,7 @@ const NoteAdapter = {
     callbacks: (picker) => [() => picker.close()],
     rowsClass: '',
 
-    // biome-ignore lint/correctness/noUnusedFunctionParameters: interface
-    buildBody(picker, preRendered) {
+    buildBody(preRendered) {
         const { itemsHTML, emptyHTML } = getPreRenderedHTML(preRendered, NoteAdapter.emptyMessage);
         return `<div class='attachment_selector'>
             ${buildUploadButton('create_note')}
@@ -1987,226 +2004,10 @@ async function openPicker(type, form, club = 0, options = {}) {
         picker.show();
     } catch (err) {
         console.error(`[AttachmentPicker] Error opening ${type} picker:`, err);
-        ajloader.hide();
         NewNotification(tr('error'), err?.message || tr('error'), null, () => {}, 5000, false);
     }
     return picker;
 }
-
-function extractVideoTitleFromFilename(filename) {
-    if (!filename) return '';
-    const lastDot = filename.lastIndexOf('.');
-    return lastDot > 0 ? filename.substring(0, lastDot) : filename;
-}
-
-async function fetchYouTubeTitle(url) {
-    if (!url) return null;
-    const ytMatch = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/);
-    if (!ytMatch) return null;
-    try {
-        const res = await fetch(`https://noembed.com/embed?url=${encodeURIComponent(url)}`);
-        if (!res.ok) return null;
-        const data = await res.json();
-        return data.title || null;
-    } catch { return null; }
-}
-
-function setupVideoTitleAutofill(container, fileSelector, linkSelector, nameSelector) {
-    const $container = u(container);
-    if (!$container.length) return;
-
-    $container.on('change', fileSelector, (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const nameInput = $container.find(nameSelector).nodes[0];
-        if (nameInput && !nameInput.value.trim()) {
-            nameInput.value = extractVideoTitleFromFilename(file.name);
-        }
-    });
-
-    let ytDebounce = null;
-    $container.on('input', linkSelector, (e) => {
-        clearTimeout(ytDebounce);
-        const url = e.target.value.trim();
-        if (!url) return;
-        ytDebounce = setTimeout(async () => {
-            const nameInput = $container.find(nameSelector).nodes[0];
-            if (nameInput && !nameInput.value.trim()) {
-                const title = await fetchYouTubeTitle(url);
-                if (title && !nameInput.value.trim()) nameInput.value = title;
-            }
-        }, 500);
-    });
-}
-
-vkify.hook(window, 'showFastVideoUpload', (formNode, event, clubId = 0, initialTab = 'file') => {
-    window.vkify?.ensureStyle?.('settings');
-    let current_tab = initialTab === 'youtube' ? 'youtube' : 'file';
-    const is_from_messenger = formNode && formNode.closest('.messenger-layer').length > 0;
-    const resolvedClubId = Math.abs(Number(clubId || new URLSearchParams(location.search).get('gid') || 0)) || 0;
-    const uploadEndpoint = resolvedClubId > 0 ? `/videos/upload?gid=${resolvedClubId}` : '/videos/upload';
-    const msg = new CMessageBox({
-        title: tr('upload_video'),
-        close_on_buttons: false,
-        warn_on_exit: true,
-        unique_name: 'video_uploader',
-        body: `
-        <div id='_fast_video_upload'>
-            <div id='_tabs'>
-                <h2 class="page_block_h2 tabs_header">
-                    <ul class="ui_tabs clear_fix">
-                        <li><a class="ui_tab ui_tab_sel" data-name="file">${tr('video_file_upload')}</a></li>
-                        <li><a class="ui_tab" data-name="youtube">${tr('video_youtube_upload')}</a></li>
-                        <div class="ui_tabs_slider"></div>
-                    </ul>
-                </h2>
-            </div>
-            <div id='__content' class='page_padding'></div>
-        </div>
-        `,
-        buttons: [tr('upload_button'), tr('close')],
-        callbacks: [async () => {
-            const video_name = u(`#_fast_video_upload input[name='name']`).nodes[0]?.value;
-            const video_desc = u(`#_fast_video_upload textarea[name='desc']`).nodes[0]?.value || '';
-            let append_result = null;
-
-            if (!video_name?.length) {
-                u(`#_fast_video_upload input[name='name']`).nodes[0]?.focus();
-                return;
-            }
-
-            const form_data = new FormData();
-            const thisMsg = window.messagebox_stack[window.messagebox_stack.length - 1];
-            const uploadBtn = thisMsg?.getNode().find('.ovk-diag-action button').nodes[0];
-
-            switch (current_tab) {
-                case 'youtube': {
-                    const video_link = u(`#_fast_video_upload input[name='link']`).nodes[0]?.value;
-                    if (!video_link?.length) {
-                        u(`#_fast_video_upload input[name='link']`).nodes[0]?.focus();
-                        return;
-                    }
-
-                    form_data.append('ajax', '1');
-                    form_data.append('name', video_name);
-                    form_data.append('desc', video_desc);
-                    form_data.append('link', video_link);
-                    form_data.append('unlisted', is_from_messenger ? 1 : 0);
-                    form_data.append('hash', vkify.getCsrf());
-
-                    if (is_from_messenger) {
-                        form_data.append('is_from_messenger', '1');
-                        const im = window.im_variants?.getCompromise?.() || window.im;
-                        if (im?.state?.getOperator?.()?.supposed_type === 'club') {
-                            form_data.append('club', Math.abs(im.state.getOperator().id));
-                        }
-                    }
-
-                    uploadBtn?.classList.add('lagged');
-                    const ytRes = await fetch(uploadEndpoint, { method: 'POST', body: form_data });
-                    append_result = await ytRes.json();
-                    break;
-                }
-
-                default: {
-                    const video_file = u(`#_fast_video_upload input[name='blob']`).nodes[0];
-                    if (!video_file?.files.length) return;
-
-                    form_data.append('ajax', '1');
-                    form_data.append('name', video_name);
-                    form_data.append('desc', video_desc);
-                    form_data.append('blob', video_file.files[0]);
-                    form_data.append('unlisted', is_from_messenger ? 1 : 0);
-                    form_data.append('hash', vkify.getCsrf());
-
-                    if (is_from_messenger) {
-                        form_data.append('is_from_messenger', '1');
-                        const im = window.im_variants?.getCompromise?.() || window.im;
-                        if (im?.state?.getOperator?.()?.supposed_type === 'club') {
-                            form_data.append('club', Math.abs(im.state.getOperator().id));
-                        }
-                    }
-
-                    uploadBtn?.classList.add('lagged');
-                    const res = await fetch(uploadEndpoint, { method: 'POST', body: form_data });
-                    append_result = await res.json();
-                    break;
-                }
-            }
-
-            if (append_result?.payload) {
-                const payload = append_result.payload;
-                if (formNode) {
-                    const videoKey = payload.access_key || '';
-                    const videoBaseId = `${payload.owner_id}_${payload.id}`;
-                    const videoFullId = videoBaseId + (videoKey ? `_${videoKey}` : '');
-                    const videoPageUrl = videoBaseId + (videoKey ? `?key=${videoKey}` : '');
-                    const videoPreview = payload.image[0]?.url;
-                    appendHorizontal(formNode, {
-                        type: 'video',
-                        preview: videoPreview,
-                        page_url: videoPageUrl,
-                        id: videoFullId,
-                        key: videoKey,
-                        fullsize_preview: videoPreview,
-                        fullsize_url: videoPreview,
-                    });
-                }
-                [...window.messagebox_stack]
-                    .filter(m => !['post_composer_modal', 'post_editor_modal'].includes(m.unique_name))
-                    .forEach(m => { m.close(); });
-                if (!formNode) vkify.navigate(location.href);
-            } else {
-                fastError(append_result?.flash?.message || tr('error'));
-                msg.close();
-            }
-        }, () => msg.close()]
-    });
-
-    msg.getNode().addClass('ovk-msg-sheet');
-    msg.getNode().find('.ovk-diag-body').attr('style', 'padding:0!important');
-
-    function switchTab(name) {
-        current_tab = name;
-        u('#_fast_video_upload .ui_tab').removeClass('ui_tab_sel');
-        u(`#_fast_video_upload .ui_tab[data-name="${name}"]`).addClass('ui_tab_sel');
-
-        const content = name === 'file' ? `
-            <div class="form_field"><div class="form_label">${tr('info_name')}:</div><div class="form_data"><input type="text" name="name" /></div></div>
-            <div class="form_field"><div class="form_label">${tr('description')}:</div><div class="form_data"><textarea name="desc"></textarea></div></div>
-            <div class="form_field"><div class="form_label">${tr('video')}:</div><div class="form_data">
-                <label class="button">${tr('browse')}<input type="file" name="blob" style="display:none" accept="video/*" /></label>
-                <span id="filename" style="margin-left:7px"></span>
-            </div></div>
-        ` : `
-            <div class="form_field"><div class="form_label">${tr('info_name')}:</div><div class="form_data"><input type="text" name="name" /></div></div>
-            <div class="form_field"><div class="form_label">${tr('description')}:</div><div class="form_data"><textarea name="desc"></textarea></div></div>
-            <div class="form_field"><div class="form_label">${tr('video_link_to_yt')}:</div><div class="form_data">
-                <input type="text" name="link" placeholder="https://www.youtube.com/watch?v=9FWSRQEqhKE" />
-            </div></div>
-        `;
-        msg.getNode().find('#__content').html(content);
-        vkify.initTabSliderSafe?.();
-    }
-
-    u('#_fast_video_upload').on('click', '.ui_tab', (e) => {
-        const name = u(e.target).closest('.ui_tab').nodes[0]?.dataset?.name;
-        if (name) switchTab(name);
-    });
-
-    switchTab(current_tab);
-    initVideoTitleAutofill('#_fast_video_upload');
-    vkify.initTabSliderSafe?.();
-}, 'replace');
-
-function initVideoTitleAutofill(container) {
-    setupVideoTitleAutofill(container, 'input[name="blob"]', 'input[name="link"]', 'input[name="name"]');
-}
-
-vkify.onPage(() => {
-    const uploadForm = document.getElementById('_video_upload_form');
-    if (uploadForm) initVideoTitleAutofill('#_video_upload_form');
-});
 
 window.AttachmentPicker = AttachmentPicker;
 window.PhotoPicker = PhotoPicker;
