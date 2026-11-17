@@ -1,3 +1,4 @@
+// ovk-equiv: Web/static/js/messagebox.js (CMessageBox)
 (function () {
 'use strict';
 

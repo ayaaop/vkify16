@@ -1,3 +1,4 @@
+// ovk-equiv: Web/static/js/al_docs.js (onEditIconButtonClick)
 // Theme-owned document edit dialog. Stock al_docs.js ships a broken
 // onEditIconButtonClick (references undefined `e`), so the theme wires
 // #edit_icon controls to this implementation instead.

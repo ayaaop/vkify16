@@ -1,3 +1,4 @@
+// ovk-equiv: Web/static/js/messages/components/message.js (AudioAttachment markup)
 // Normalizes upstream IM audio-track markup to the site player structure so
 // music-popup.js/stylesheet.css work on it (see .devin/adapting_messages.md).
 

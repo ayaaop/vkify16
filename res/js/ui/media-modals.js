@@ -1,3 +1,4 @@
+// ovk-equiv: Web/static/js/al_wall.js (PhotoViewer, VideoViewer); Web/static/js/al_docs.js (DocsViewer)
 vkify.once('mediaModals', function () {
     if (typeof PhotoViewer === 'undefined' || typeof VideoViewer === 'undefined' || typeof DocsViewer === 'undefined' || typeof PostViewer === 'undefined') {
         console.warn('mediaModals: stock viewers not loaded');

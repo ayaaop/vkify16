@@ -1,3 +1,4 @@
+// ovk-equiv: Web/static/js/openvk.cls.js (global helpers)
 const _loader_link = '/assets/packages/static/openvk/img/loading_mini.gif';
 
 window.parseAjaxResponse = function (responseString) {

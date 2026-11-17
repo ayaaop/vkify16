@@ -1,3 +1,4 @@
+// ovk-equiv: Web/static/js/messagebox.js (Viewer.loadCustomContext guard)
 (function () {
 'use strict';
 

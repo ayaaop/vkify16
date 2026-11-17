@@ -1,3 +1,4 @@
+// ovk-equiv: Web/static/js/al_notifs.js (notification sounds and updates)
 (function () {
 'use strict';
 

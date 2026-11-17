@@ -1,3 +1,4 @@
+// ovk-equiv: Web/static/js/messages/components/makima_grid.js (getMediaDimensions, computeMakimaGrid)
 // Port of OpenVK's PHP Makima layout (\openvk\Web\Util\Makima\Makima::computeMasonryLayout)
 // Used by features/attachment-picker.js
 // (composer media grid) and features/makima-attachments.js (mobile wall/comment

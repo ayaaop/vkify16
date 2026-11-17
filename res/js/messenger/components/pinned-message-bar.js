@@ -1,3 +1,4 @@
+// ovk-equiv: Web/static/js/messages/components/common.js (PinnedMessageBar)
 export function createPinnedMessageBar({ html, tr }) {
     return function VkPinnedMessageBar({ convo }) {
         if (!convo || typeof convo.hasPinned !== 'function' || !convo.hasPinned()) {

@@ -1,3 +1,4 @@
+// ovk-equiv: Web/static/js/messages/components/common.js (InputArea)
 import { createInputChrome } from './input-chrome.js';
 
 export function createInputArea({ html, tr, AttachmentMenu, getReplySnippet, getEmojiHex, MentionAutocomplete }) {

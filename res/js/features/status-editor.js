@@ -1,3 +1,4 @@
+// ovk-equiv: Web/static/js/al_wall.js (setStatusEditorShown, changeStatus)
 (function () {
 'use strict';
 

@@ -1,3 +1,4 @@
+// ovk-equiv: Web/static/js/al_navigation.js (fastTips search)
 (function () {
 'use strict';
 

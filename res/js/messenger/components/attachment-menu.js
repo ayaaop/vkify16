@@ -1,3 +1,4 @@
+// ovk-equiv: Web/static/js/messages/components/common.js (AttachmentMenu)
 import { isCompactMode } from '../shared.js';
 
 const ATTACHMENTS = {

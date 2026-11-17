@@ -1,3 +1,4 @@
+// ovk-equiv: Web/static/js/favicon.js (Favicon state)
 (function () {
     'use strict';
 

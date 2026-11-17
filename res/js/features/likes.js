@@ -1,3 +1,4 @@
+// ovk-equiv: Web/static/js/al_wall.js (wall likes and repost interactions)
 (function () {
 'use strict';
 

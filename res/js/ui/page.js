@@ -1,3 +1,4 @@
+// ovk-equiv: Web/static/js/openvk.cls.js (comment textarea); Web/static/js/utils.js (expandText)
 (function () {
 'use strict';
 

@@ -1,3 +1,4 @@
+// ovk-equiv: Web/static/js/messages/components/common.js (ActionsBar)
 export function createActionsBar({ html, tr }) {
     function actionTab(role, label, onClick, iconOnly = false) {
         return html`

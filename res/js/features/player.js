@@ -1,3 +1,4 @@
+// ovk-equiv: Web/static/js/player.js (video player controls)
 (function () {
 'use strict';
 

@@ -1,3 +1,4 @@
+// ovk-equiv: Web/static/js/messages/pages/conversations.js (ConversationsPage)
 import { imImport, isCompactMode, shouldShowBanner, dismissBanner, syncBodyNoScroll } from '../shared.js';
 
 let installed = false;

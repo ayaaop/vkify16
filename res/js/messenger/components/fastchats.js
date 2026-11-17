@@ -1,3 +1,4 @@
+// ovk-equiv: Web/static/js/messages/components/fastchats.js (FastChats views)
 import { imImport } from '../shared.js';
 
 let installed = false;

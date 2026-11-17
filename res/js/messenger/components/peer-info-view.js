@@ -1,3 +1,4 @@
+// ovk-equiv: Web/static/js/messages/components/common.js (PeerWindow details)
 export function createPeerInfoView({ html, tr, PeerAvatar = null }) {
     const blacklistCache = new Map();
     return function PeerInfoView({ convo, page, togglePeerInfo }) {

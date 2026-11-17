@@ -1,3 +1,4 @@
+// ovk-equiv: Web/static/js/messages/components/common.js (InputArea controls)
 export function createInputChrome({ html, tr, getReplySnippet }) {
     function ReplyBar({ replyTo, onRemoveReply, clickOnReply }) {
         if (!replyTo) return null;

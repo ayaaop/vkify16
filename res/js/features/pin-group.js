@@ -1,6 +1,8 @@
 (function () {
 'use strict';
 
+// ovk-equiv: Web/static/js/al_wall.js (#_pinGroup click handler)
+
 vkify.bindOnce('pinGroupHandler', () => {
 
     document.addEventListener('click', async function (e) {

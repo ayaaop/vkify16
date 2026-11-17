@@ -1,3 +1,4 @@
+// ovk-equiv: Web/static/js/al_wall.js (initGraffiti)
 vkify.once("graffiti", function () {
   function loadScript(src) {
     return new Promise((resolve, reject) => {

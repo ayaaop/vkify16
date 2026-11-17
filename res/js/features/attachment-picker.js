@@ -1,3 +1,4 @@
+// ovk-equiv: Web/static/js/al_wall.js (post composer attachment flows)
 import { computeMakimaGrid } from '../utils/makima-grid.js';
 
 (() => {

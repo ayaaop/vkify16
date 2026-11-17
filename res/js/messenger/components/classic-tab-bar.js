@@ -1,3 +1,4 @@
+// ovk-equiv: Web/static/js/messages/components/common.js (TabBar, PeerTab)
 import { isCompactMode, syncBodyNoScroll } from '../shared.js';
 
 let installed = false;

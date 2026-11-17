@@ -1,3 +1,4 @@
+// ovk-equiv: Web/static/js/router.js (navigation and page lifecycle)
 window.isMobile = function() {
     return window.matchMedia("(max-width: 768px)").matches;
 };

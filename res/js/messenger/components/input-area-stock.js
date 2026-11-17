@@ -1,3 +1,4 @@
+// ovk-equiv: Web/static/js/messages/components/common.js (InputArea)
 import { createStockAttachmentMenu } from './attachment-menu.js';
 import { createInputChrome } from './input-chrome.js';
 

@@ -1,3 +1,4 @@
+// ovk-equiv: Web/static/js/al_wall.js (wall composer and post interactions)
 (() => {
 
 

@@ -1,3 +1,4 @@
+// ovk-equiv: Web/static/js/messages/components/common.js (PeerWindow)
 let installed = false;
 
 const HEADER_ROW_IDS = ['dm_files', 'pinned'];

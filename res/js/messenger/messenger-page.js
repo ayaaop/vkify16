@@ -1,3 +1,4 @@
+// ovk-equiv: Web/static/js/messages/pages/messenger.js (MessengerPage)
 import { imImport, waitForStockIm, fallbackReplySnippet, fallbackEmojiHex, fallbackRecentSmiles, fallbackRecentSmileClick, fallbackPeerAvatar, ensureVideoPreviews, syncBodyNoScroll, syncBodyPeerWindow, isCompactMode } from './shared.js';
 import { isMobileViewport } from './mobile-mode.js';
 import { createPeerInfoView } from './components/peer-info-view.js';
