@@ -209,31 +209,6 @@ vkify.once('uiActionsMenu', function () {
     return menu;
   }
 
-  function getPageBlock(el) {
-    return el?.closest?.('.page_block') || null;
-  }
-
-  function elevatePageBlock(pageBlock, elevate) {
-    if (!pageBlock) return;
-    if (elevate) {
-      if (getStyle(pageBlock, 'position') === 'static') {
-        data(pageBlock, 'elevatedStaticPos', true);
-        pageBlock.style.position = 'relative';
-      }
-      pageBlock.style.zIndex = 'calc(var(--action-menu-z-index, 5) + 1)';
-    } else {
-      // only remove if no other open menus remain inside this page_block
-      const stillOpen = pageBlock.querySelector('.ui_actions_menu_wrap.shown');
-      if (!stillOpen) {
-        pageBlock.style.zIndex = '';
-        if (data(pageBlock, 'elevatedStaticPos')) {
-          pageBlock.style.position = '';
-          data(pageBlock, 'elevatedStaticPos', false);
-        }
-      }
-    }
-  }
-
   // ——— positioning ———
   function positionArrow(el, options) {
     const menu = geByClass1('ui_actions_menu', el);
@@ -489,12 +464,6 @@ vkify.once('uiActionsMenu', function () {
         }
         if (menu) menu.style.display = 'block';
 
-        const pageBlock = getPageBlock(el);
-        if (pageBlock) {
-          data(el, 'pageBlock', pageBlock);
-          elevatePageBlock(pageBlock, true);
-        }
-
         const isMobile = window.isMobile && window.isMobile();
         const shouldAutopos =
           isMobile ||
@@ -522,10 +491,6 @@ vkify.once('uiActionsMenu', function () {
             removeClass(menu, 'ui_actions_menu_hiding');
             menu.style.display = 'none';
           }
-          const pageBlock = data(el, 'pageBlock');
-          elevatePageBlock(pageBlock, false);
-          data(el, 'pageBlock', null);
-
           const onhide = el.getAttribute('onHide');
           if (onhide) runHandler(onhide, el);
         };

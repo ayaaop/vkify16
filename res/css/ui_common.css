@@ -359,6 +359,8 @@ table * {
 
 /* page block */
 .page_block {
+    position: relative;
+    z-index: 0;
     background-color: var(--page-background-color);
     border-radius: var(--page-border-radius);
     box-shadow:
@@ -366,6 +368,13 @@ table * {
     0 0 0 1px var(--shadow-outline-color);
     border: 0 !important;
     margin-bottom: 15px;
+}
+/* Keep menus above neighboring cards without moving them out of their forms. */
+.page_block:has(.ui_actions_menu_wrap.shown) {
+    z-index: var(--content-overlay-z-index, 6);
+}
+.page_block:has(.idd_popup, .selector_container.selector_focused, .tippy-box[data-theme~="emoji"]) {
+    z-index: calc(var(--content-overlay-z-index, 6) + 1);
 }
 .page_padding,
 .audios_padding {

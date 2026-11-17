@@ -1961,11 +1961,14 @@ table,
     position: relative;
     z-index: 1;
 }
-.page_block:has(.ui_actions_menu_wrap.shown),
+/* Standalone composers and editing posts may not have a page block. */
 .composer.model_content_textarea:has(.ui_actions_menu_wrap.shown),
 .post.editing:has(.ui_actions_menu_wrap.shown) {
-    position: relative;
-    z-index: calc(var(--action-menu-z-index, 5) + 1);
+    z-index: var(--content-overlay-z-index, 6);
+}
+.composer.model_content_textarea:has(.idd_popup, .selector_container.selector_focused, .tippy-box[data-theme~="emoji"]),
+.post.editing:has(.idd_popup, .selector_container.selector_focused, .tippy-box[data-theme~="emoji"]) {
+    z-index: calc(var(--content-overlay-z-index, 6) + 1);
 }
 
 .post_field_user_link {
