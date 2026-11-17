@@ -2230,7 +2230,8 @@ table,
 
 .post-source #remove_source_button,
 .post-replyto #remove_reply_button,
-#small_remove_button {
+#small_remove_button,
+.medadd_poll .page_media_x {
     background: var(--input-placeholder-color);
     -webkit-mask: url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2012%2012%22%3E%3Cpath%20fill%3D%22%23000%22%20d%3D%22M10.7%202.7a1%201%200%200%200-1.4-1.4L6%204.6%202.7%201.3a1%201%200%201%200-1.4%201.4L4.6%206%201.3%209.3a1%201%200%200%200%201.4%201.4L6%207.4l3.3%203.3a1%201%200%200%200%201.4-1.4L7.4%206l3.3-3.3z%22%2F%3E%3C%2Fsvg%3E") center / 10px 10px no-repeat;
     mask: url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2012%2012%22%3E%3Cpath%20fill%3D%22%23000%22%20d%3D%22M10.7%202.7a1%201%200%200%200-1.4-1.4L6%204.6%202.7%201.3a1%201%200%201%200-1.4%201.4L4.6%206%201.3%209.3a1%201%200%200%200%201.4%201.4L6%207.4l3.3%203.3a1%201%200%200%200%201.4-1.4L7.4%206l3.3-3.3z%22%2F%3E%3C%2Fsvg%3E") center / 10px 10px no-repeat;

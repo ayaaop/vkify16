@@ -679,6 +679,7 @@ function isComposerFormDirty(form) {
     if (vertical && vertical.querySelector('.vertical-attachment')) return true;
     const pollInput = form.querySelector('input[name="poll"]');
     if (pollInput && pollInput.value && pollInput.value !== 'none') return true;
+    if (form.querySelector('.medadd_c_poll:not(.medadd_poll_closing)')) return true;
     const geoInput = form.querySelector('input[name="geo"]');
     if (geoInput && geoInput.value.trim().length > 0) return true;
     const sourceInput = form.querySelector('input[name="source"]');

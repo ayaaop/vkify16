@@ -48,6 +48,7 @@ const modules = [
     'features/video-upload.js',
     'features/post-count.js',
     'features/wall.js',
+    'features/poll-editor.js',
     'features/makima-attachments.js',
     'features/player.js',
 

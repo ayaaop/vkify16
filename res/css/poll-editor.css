@@ -1,0 +1,128 @@
+.composer .medadd_poll {
+    position: relative;
+    box-sizing: border-box;
+    margin: 0 20px 12px;
+    padding-top: 8px;
+}
+
+.medadd_poll .medadd_h {
+    margin: 12px 0 0;
+    color: var(--text-color--tertiary);
+    font-size: 12.5px;
+    line-height: 12.5px;
+    font-weight: 700;
+}
+
+.medadd_poll .medadd_poll_question,
+.medadd_poll .medadd_poll_answer,
+.medadd_poll .medadd_poll_answer_add {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    height: 30px;
+    padding: 5px 9px 7px;
+    border: 1px solid var(--border-color--secondary);
+    border-radius: 3px;
+    background: var(--page-background-color);
+    color: var(--text-color);
+    font: inherit;
+}
+
+.medadd_poll .medadd_poll_question {
+    margin-top: 8px;
+}
+
+.medadd_poll .medadd_poll_answer_wrap,
+.medadd_poll .medadd_poll_answer_add_wrap {
+    position: relative;
+    margin: 8px 0 11px;
+}
+
+.medadd_poll .medadd_poll_answer {
+    padding-right: 31px;
+}
+
+.medadd_poll .medadd_poll_answer_add {
+    color: var(--text-color--quaternary);
+    text-align: left;
+    cursor: text;
+}
+
+.medadd_poll .medadd_poll_remove,
+.medadd_poll .medadd_poll_answer_remove {
+    position: absolute;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.medadd_poll .medadd_poll_remove {
+    top: 17px;
+    right: 9px;
+    z-index: 1;
+    width: 14px;
+    height: 14px;
+}
+
+.medadd_poll .medadd_poll_answer_remove {
+    top: 0;
+    bottom: 0;
+    right: 0;
+    width: 13px;
+    height: 13px;
+    margin: auto 9px;
+}
+
+.medadd_poll .medadd_poll_remove .page_media_x, .medadd_poll .page_media_x {
+    opacity: .6;
+    width: 12px;
+    height: 12px;
+    display: block;
+    margin: 0;
+}
+
+.medadd_poll .medadd_poll_answer_wrap:hover .page_media_x {
+    opacity: .6;
+}
+
+.medadd_poll .page_media_x_wrap:hover .page_media_x {
+    opacity: 1;
+}
+
+.medadd_poll .medadd_poll_answer_remove:disabled {
+    display: none;
+}
+
+.medadd_poll.medadd_poll_closing {
+    pointer-events: none;
+}
+
+.medadd_poll .medadd_poll_duration {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.medadd_poll .medadd_poll_duration .medadd_poll_cb {
+    margin: 0;
+}
+
+.medadd_poll .medadd_poll_duration select {
+    width: auto;
+    max-width: 100px;
+}
+
+.medadd_poll .medadd_c_pollerror {
+    color: var(--danger-color);
+}
+
+.medadd_poll .medadd_c_pollerror:not(:empty) {
+    margin-top: 10px;
+}
+
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+    .medadd_poll .page_media_x {
+        background-image: url(../icons/attach_icons_2x.png?4);
+        background-size: 32px 254px;
+    }
+}
