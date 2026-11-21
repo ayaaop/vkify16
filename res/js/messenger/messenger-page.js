@@ -52,13 +52,15 @@ function syncImAppbarBack() {
         }
         title.hidden = chatHasBack;
     }
-    let back = appbar.querySelector('.appbar-back');
+    let back = appbar.querySelector('.appbar-back:not(.appbar-route-back)');
     if (!back && showBack) {
         back = document.createElement('button');
         back.className = 'appbar-back';
         back.type = 'button';
         back.setAttribute('aria-label', typeof window.tr === 'function' ? window.tr('back') : 'Back');
-        back.innerHTML = '<svg viewBox="0 0 28 28" width="28" height="28" fill="currentColor"><use href="#arrow-left-outline-28"></use></svg>';
+        back.innerHTML = document.documentElement.classList.contains('platform-ios')
+            ? '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><use href="#chevron-left-outline-24"></use></svg>'
+            : '<svg viewBox="0 0 28 28" width="28" height="28" fill="currentColor"><use href="#arrow-left-outline-28"></use></svg>';
         appbar.insertBefore(back, menu);
     }
     if (back) back.hidden = !showBack;
@@ -66,7 +68,7 @@ function syncImAppbarBack() {
 }
 
 async function onImAppbarBack(e) {
-    if (!e.target.closest?.('.appbar-back')) return;
+    if (!e.target.closest?.('.appbar-back:not(.appbar-route-back)')) return;
     e.preventDefault();
     const im = window.im;
     if (!isMobileViewport() || !/^\/im(?:\/|$)/.test(location.pathname) || !im) return;

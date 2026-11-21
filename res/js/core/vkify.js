@@ -316,9 +316,9 @@
         return true;
     }
 
-    function navigate(url) {
+    function navigate(url, options = null) {
         if (window.router && typeof window.router.route === 'function') {
-            window.router.route(url);
+            window.router.route(options ? { url, ...options } : url);
         } else {
             window.location.href = url;
         }

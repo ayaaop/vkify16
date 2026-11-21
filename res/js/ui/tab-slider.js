@@ -142,7 +142,7 @@ vkify.initTabSliderSafe = vkify.initTabSliderSafe || function () {
 
             if (!handled && href && !href.startsWith('#')) {
                 const fullUrl = new URL(href, window.location.href).href;
-                vkify.navigate(fullUrl);
+                vkify.navigate(fullUrl, window.isMobile?.() ? { history: 'replace' } : null);
             }
 
             state.isAnimating = false;

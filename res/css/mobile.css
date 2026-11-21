@@ -197,6 +197,10 @@
     .appbar :is(.hamburger, .appbar-back, .appbar-title)[hidden] {
         display: none !important;
     }
+    #appbar.appbar--route-back #mobileMenuTrigger,
+    #appbar #mobileMenuTrigger[hidden] {
+        display: none !important;
+    }
     body.body_im #im_container .im_page:not(.hidden) .peer-back.button {
         display: none;
     }

@@ -46,10 +46,13 @@ window.router = new class Router {
         this._pendingScripts = new Map();
         this._activeNavigation = null;
         this._navigationId = 0;
+        this._historyEntryId = 0;
+        this._historyInitialized = false;
         this._pageCache = new Map();
         this._captureExistingManagedStyles();
         this._cacheExistingScripts();
         this.replaceHistory(location.href, 'page');
+        this._historyInitialized = true;
         if ('scrollRestoration' in history) {
             history.scrollRestoration = 'manual';
         }
@@ -83,14 +86,31 @@ window.router = new class Router {
         }
     }
 
-    _historyState(url, kind, state = {}) {
+    _historyState(url, kind, state = {}, pushed = false) {
+        const href = new URL(url, location.origin).href;
+        const previous = history.state?.vkify;
+        const previousPage = previous?.kind === 'page' || previous?.kind === 'tab'
+            ? { url: previous.url, entryId: previous.entryId, steps: 0 }
+            : previous?.page;
+        const back = pushed && kind === 'page' && previousPage?.url !== href && previousPage?.entryId
+            ? { url: previousPage.url, entryId: previousPage.entryId, steps: previousPage.steps + 1 }
+            : ((this._historyInitialized || (previous?.url === href && previous?.kind === kind)) ? previous?.back : null);
+        const replacesUi = !pushed && kind === 'page' && previous?.kind === 'ui';
+        const page = kind === 'ui' ? (pushed && previousPage
+            ? { ...previousPage, steps: previousPage.steps + 1 }
+            : previous?.page) : null;
         const inherited = kind === 'page'
             ? {}
             : (history.state && typeof history.state === 'object' ? history.state : {});
         return {
             ...inherited,
             ...state,
-            vkify: { kind, url: new URL(url, location.origin).href }
+            vkify: {
+                kind, url: href,
+                entryId: pushed ? ++this._historyEntryId : (previous?.entryId || ++this._historyEntryId),
+                ...(back ? { back: replacesUi ? { ...back, steps: back.steps + (previousPage?.steps ?? 0) } : back } : {}),
+                ...(page ? { page } : {})
+            }
         };
     }
 
@@ -148,7 +168,8 @@ window.router = new class Router {
     }
 
     pushHistory(url, kind = 'page', state = {}) {
-        history.pushState(this._historyState(url, kind, state), '', url);
+        if (kind === 'ui' && history.state?.vkify?.kind === 'page') this._saveScrollForCurrentEntry();
+        history.pushState(this._historyState(url, kind, state, true), '', url);
         this._currentUrl = new URL(url, location.origin).href;
     }
 
@@ -158,11 +179,27 @@ window.router = new class Router {
     }
 
     updateHistory(url, { replace = false, kind = 'ui', state = {} } = {}) {
-        if (replace) {
+        if (kind === 'tab' && window.isMobile()) {
+            this.replaceHistory(url, 'page', state);
+        } else if (replace) {
             this.replaceHistory(url, kind, state);
         } else {
             this.pushHistory(url, kind, state);
         }
+        window.dispatchEvent(new Event('vkify:historychange'));
+    }
+
+    canNavigateBack() {
+        const entry = history.state?.vkify;
+        return entry?.kind === 'page' && !!entry.back?.entryId
+            && Number.isInteger(entry.back.steps) && entry.back.steps > 0
+            && this.checkUrl(entry.back.url);
+    }
+
+    navigateBack() {
+        if (!this.canNavigateBack() || this.isNavigationInProgress()) return false;
+        history.go(-history.state.vkify.back.steps);
+        return true;
     }
 
     get csrf() {
@@ -461,7 +498,9 @@ window.router = new class Router {
             existing?.remove();
             const managedLink = this._cloneManagedLink(link, key);
             this.managedStyleLinks.set(key, managedLink);
-            const anchor = document.getElementById('dark-mode-css') || document.getElementById('2018-mode-css') || document.querySelector('link[href*="/resource/css/mobile.css"]');
+            const anchor = document.getElementById(`vkify-css-slot-${key}`)
+                || document.getElementById('dark-mode-css') || document.getElementById('2018-mode-css')
+                || document.querySelector('link[href*="/resource/css/mobile.css"]');
             const insertNode = () => {
                 if (anchor && anchor.parentNode === document.head) {
                     document.head.insertBefore(managedLink, anchor);
@@ -889,7 +928,11 @@ u(document).on('click', 'a', async (e) => {
     if (!window.router.checkUrl(url)) return;
     e.preventDefault();
 
-    const result = await window.router.route({ url });
+    const replacesPage = window.isMobile?.() && (
+        !!link.closest('.sidebar, .ui_tabs, .appbar-tabs-menu, .ui_rmenu, .home_navigation, #userMenuTooltip')
+        || link.matches('.home_button, .ui_tab_plain')
+    );
+    const result = await window.router.route({ url, history: replacesPage ? 'replace' : 'push' });
     if (result.fullLoad) location.assign(result.url || url);
     if (result.error) location.assign(url);
 });

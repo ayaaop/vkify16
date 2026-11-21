@@ -145,6 +145,39 @@
     window.vkify.ready(() => {
         const body = document.body;
 
+        function syncRouteBack() {
+            const appbar = document.getElementById('appbar');
+            const menu = document.getElementById('mobileMenuTrigger');
+            if (!appbar || !menu) return;
+            const showBack = window.isMobile?.() && !/^\/im(?:\/|$)/.test(location.pathname)
+                && window.router?.canNavigateBack?.();
+            let back = appbar.querySelector('.appbar-route-back');
+            if (showBack && !back) {
+                back = document.createElement('button');
+                back.type = 'button';
+                back.className = 'appbar-back appbar-route-back';
+                back.setAttribute('aria-label', window.tr?.('back') || 'Back');
+                back.innerHTML = document.documentElement.classList.contains('platform-ios')
+                    ? '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><use href="#chevron-left-outline-24"></use></svg>'
+                    : '<svg viewBox="0 0 28 28" width="28" height="28" fill="currentColor"><use href="#arrow-left-outline-28"></use></svg>';
+                menu.before(back);
+            }
+            if (back) back.hidden = !showBack;
+            appbar.classList.toggle('appbar--route-back', !!showBack);
+            if (!/^\/im(?:\/|$)/.test(location.pathname)) menu.hidden = !!showBack;
+        }
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest?.('.appbar-route-back')) return;
+            e.preventDefault();
+            window.router?.navigateBack?.();
+        });
+        vkify.onPage(syncRouteBack);
+        window.addEventListener('popstate', syncRouteBack);
+        window.addEventListener('vkify:historychange', syncRouteBack);
+        window.matchMedia('(max-width: 768px)').addEventListener('change', syncRouteBack);
+        syncRouteBack();
+
         u(document).on('click', (e) => {
             const target = u(e.target);
 
@@ -639,7 +672,7 @@
                 const url = `/audios${uid}`;
                 document.body.classList.remove('menu-expanded', 'dimmed');
                 if (window.router?.checkUrl(url)) {
-                    window.router.route({ url });
+                    window.router.route({ url, history: 'replace' });
                 } else {
                     location.assign(url);
                 }

@@ -709,7 +709,7 @@ async function initMusicPopupTippyOnce() {
         },
         onShow() {
             if (!window.player || !window.player.tracks || window.player.tracks.length === 0) {
-                vkify.navigate(`/audios${window.openvk?.current_id}`);
+                vkify.navigate(`/audios${window.openvk?.current_id}`, window.isMobile?.() ? { history: 'replace' } : null);
                 return false;
             }
             document.querySelector('.top_audio_player')?.classList.add('audio_top_btn_active');
