@@ -1276,6 +1276,7 @@
         display: flex;
         flex-direction: column;
         max-height: calc(100vh - var(--header-height) - 8px);
+        max-height: calc(100dvh - var(--header-height) - 8px);
         border-radius: 0;
         box-shadow: 0 -8px 10px -5px rgba(0,0,0,0.2),
                     0 -16px 24px 2px rgba(0,0,0,0.14),
@@ -1289,6 +1290,7 @@
     @media (orientation: portrait) {
         .ovk-diag-cont.ovk-msg-sheet:not(.ovk-msg-sheet--expanded) .ovk-diag {
             max-height: calc(100vh - 56.25vw);
+            max-height: calc(100dvh - 56.25vw);
         }
     }
     .ovk-diag-cont.ovk-msg-sheet--dragging .ovk-diag,
@@ -1423,6 +1425,10 @@
         position: static;
         flex: none;
         padding: 8px 12px 8px 0;
+    }
+    .ovk-diag-body .notesInsert {
+        width: 100%;
+        margin: 0;
     }
     .ovk-msg-sheet .audio_attachment_header .player_part,
     .ovk-msg-sheet .notesInsert .notes_titles {

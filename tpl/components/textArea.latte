@@ -18,13 +18,14 @@
 
 {var $hasClub = !is_null($club ?? NULL)}
 {var $canModifyClub = $hasClub && !is_null($thisUser ?? NULL) && $club->canBeModifiedBy($thisUser)}
-{var $clubDataId = $canModifyClub ? $club->getId() : null}
-{var $clubDataRealId = $canModifyClub ? $club->getRealId() : null}
+{var $clubAttachmentContext = $hasClub && ($canModifyClub || ($isPostComposer && ($owner ?? 0) < 0))}
+{var $clubDataId = $clubAttachmentContext ? $club->getId() : null}
+{var $clubDataRealId = $clubAttachmentContext ? $club->getRealId() : null}
 {var $showGroupPostOpts = $isPostComposer && $canModifyClub && ($owner ?? 0) < 0}
 {var $showCommentAsGroup = !$isPostComposer && $canModifyClub}
 {var $anonHide = $showGroupPostOpts}
 
-<div id="write" class="composer has_emoji_picker model_content_textarea">
+<div id="write" class="composer has_emoji_picker model_content_textarea" n:attr="data-id => isset($thisUser) ? $thisUser->getId() : null">
     <form id="write-form-{$textAreaId}" action="{$route}" method="post" enctype="multipart/form-data" style="margin:0;">
         {if $thisUser ?? NULL}
             <a class="post_field_user_link" href="{$showGroupPostOpts ? $club->getURL() : $thisUser->getURL()}">

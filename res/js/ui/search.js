@@ -209,7 +209,9 @@ vkify.once('uiSearch', function () {
                 input.focus();
             }
 
-            input.dispatchEvent(new Event('input', { bubbles: true }));
+            if (!config.skipInputOnReset) {
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+            }
 
             if (config.onReset) {
                 config.onReset(input, event);

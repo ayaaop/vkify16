@@ -1,4 +1,6 @@
 // ovk-equiv: Web/static/js/al_wall.js (showFastVideoUpload); Web/static/js/al_videos.js (onUploadVideoClick)
+import { getAttachedCount, MAX_ATTACHMENTS } from './composer-attachments.js';
+
 (function () {
     'use strict';
 
@@ -86,10 +88,15 @@
                 chooser.remove();
                 if (file) {
                     options.onFileSelected?.();
-                    openVideoUploadDialog(formNode, event, clubId, 'file', file);
+                    openVideoUploadDialog(formNode, event, clubId, 'file', file, options);
+                } else {
+                    options.onReturn?.();
                 }
             }, { once: true });
-            chooser.addEventListener('cancel', () => chooser.remove(), { once: true });
+            chooser.addEventListener('cancel', () => {
+                chooser.remove();
+                options.onReturn?.();
+            }, { once: true });
             document.body.append(chooser);
             chooser.click();
             return chooser;
@@ -102,7 +109,10 @@
         let mode = initialTab === 'youtube' ? 'youtube' : 'file';
         let pending = false;
         let completed = false;
+        // The upload may finish after the composer fills; keep the parent resumable until insertion succeeds.
+        let parentCompleted = false;
         let selectedFile = initialFile;
+        let previewUrl = null;
 
         const msg = new CMessageBox({
             title: tr('upload_new_video'),
@@ -126,10 +136,17 @@
                     <input id="video_upload_blob" type="file" name="blob" accept="video/*" hidden>
                     <div class="video_upload_item_panel" hidden>
                         <div class="video_upload_item_name"></div>
-                        <label class="video_upload_item_label video_upload_name_label" for="video_upload_file_name">${tr('info_name')}</label>
-                        <input id="video_upload_file_name" class="textfield" type="text" name="name" maxlength="61">
-                        <label class="video_upload_item_label" for="video_upload_file_description">${tr('description')}</label>
-                        <textarea id="video_upload_file_description" class="video_upload_description" name="desc" maxlength="300"></textarea>
+                        <div class="video_upload__columns">
+                            <div class="video_upload_thumb_placeholder_wrap">
+                                <div class="video_upload_thumb_placeholder"></div>
+                            </div>
+                            <div class="video_upload__details">
+                                <label class="video_upload_item_label video_upload_name_label" for="video_upload_file_name">${tr('info_name')}</label>
+                                <input id="video_upload_file_name" class="textfield" type="text" name="name" maxlength="61">
+                                <label class="video_upload_item_label" for="video_upload_file_description">${tr('description')}</label>
+                                <textarea id="video_upload_file_description" class="video_upload_description" name="desc" maxlength="300"></textarea>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <div id="video_add_from_youtube_tab" class="video_upload_tab" hidden>
@@ -149,11 +166,6 @@
                         </div>
                     </div>
                 </div>
-                <div class="video_upload_privacy_wrap" hidden>
-                    <label class="checkbox video_upload_checkbox">
-                        <input type="checkbox" name="unlisted"><span>${tr('unlisted')}</span>
-                    </label>
-                </div>
                 <div class="video_upload_error" role="alert" hidden></div>
                 <div class="video_upload__progress_wrap" hidden>
                     <div class="video_upload__progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
@@ -165,6 +177,14 @@
             buttons: [tr('cancel')],
             callbacks: [() => { if (!pending) msg.close(); }]
         });
+        const exitDialog = msg.__exitDialog.bind(msg);
+        msg.__exitDialog = (...args) => {
+            if (previewUrl) URL.revokeObjectURL(previewUrl);
+            previewUrl = null;
+            const result = exitDialog(...args);
+            if (!parentCompleted) options.onReturn?.();
+            return result;
+        };
         const node = msg.getNode().nodes[0];
         node.classList.add('ovk-msg-sheet');
         node.classList.remove('ovk-msg-dialog');
@@ -172,9 +192,7 @@
         const head = node.querySelector('.ovk-diag-head');
         const filePanel = body.querySelector('#video_upload_box_tab');
         const externalPanel = body.querySelector('#video_add_from_youtube_tab');
-        const privacy = body.querySelector('.video_upload_privacy_wrap');
         const action = node.querySelector('.ovk-diag-action');
-        action.querySelector('button').classList.add('button_gray');
         let uploadButton = null;
         const error = body.querySelector('.video_upload_error');
         const progressWrap = body.querySelector('.video_upload__progress_wrap');
@@ -182,6 +200,28 @@
         const progressBar = body.querySelector('.video_upload__progress_bar');
         const progressText = body.querySelector('.video_upload__progress_text');
         const fileInput = body.querySelector('input[name="blob"]');
+        const filePreview = filePanel.querySelector('.video_upload_thumb_placeholder');
+        function updateFilePreview(file) {
+            if (previewUrl) URL.revokeObjectURL(previewUrl);
+            previewUrl = null;
+            filePreview.replaceChildren();
+            if (!file || !/^video\//.test(file.type) || !URL.createObjectURL) return;
+            const video = document.createElement('video');
+            video.muted = true;
+            video.playsInline = true;
+            video.preload = 'auto';
+            const url = URL.createObjectURL(file);
+            previewUrl = url;
+            video.addEventListener('loadeddata', () => {
+                if (selectedFile === file && previewUrl === url && node.isConnected) filePreview.append(video);
+            }, { once: true });
+            video.addEventListener('error', () => {
+                if (previewUrl !== url) return;
+                URL.revokeObjectURL(url);
+                previewUrl = null;
+            }, { once: true });
+            video.src = url;
+        }
         const dropbox = document.createElement('div');
         dropbox.id = 'video_dropbox';
         dropbox.className = 'dropbox choose';
@@ -224,7 +264,6 @@
             filePanel.querySelector('.video_upload_item_panel').hidden = !editingFile;
             const hasLink = !!externalPanel.querySelector('input[name="link"]').value.trim();
             externalPanel.querySelector('.video_extra_settings').hidden = !hasLink;
-            privacy.hidden = isMessenger || (mode === 'file' ? !editingFile : !hasLink);
             syncUploadButton();
             const close = head.querySelector('.ovk-diag-head-close');
             const apply = head.querySelector('.ovk-diag-head-apply');
@@ -243,11 +282,12 @@
                     e.preventDefault();
                     if (mode === 'file') {
                         selectedFile = null;
+                        updateFilePreview(null);
                         fileInput.value = '';
                         filePanel.querySelector('input[name="name"]').value = '';
                         filePanel.querySelector('textarea[name="desc"]').value = '';
                     }
-                    if (mode === 'youtube' && options.returnToPicker) {
+                    if (options.returnToPicker) {
                         msg.close();
                     } else {
                         showMode('file');
@@ -272,6 +312,7 @@
             const file = fileInput.files?.[0];
             if (!file) return;
             selectedFile = file;
+            updateFilePreview(file);
             body.querySelector('.video_upload_item_name').textContent = file.name;
             const name = filePanel.querySelector('input[name="name"]');
             if (!name.value.trim()) name.value = extractVideoTitle(file.name);
@@ -292,6 +333,7 @@
             const file = e.dataTransfer?.files?.[0];
             if (!file) return;
             selectedFile = file;
+            updateFilePreview(file);
             body.querySelector('.video_upload_item_name').textContent = file.name;
             const name = filePanel.querySelector('input[name="name"]');
             if (!name.value.trim()) name.value = extractVideoTitle(file.name);
@@ -309,6 +351,7 @@
         if (initialFile) {
             body.querySelector('.video_upload_item_name').textContent = initialFile.name;
             filePanel.querySelector('input[name="name"]').value = extractVideoTitle(initialFile.name);
+            updateFilePreview(initialFile);
         }
         showMode(mode);
         if (mode === 'youtube') externalPanel.querySelector('input[name="link"]').focus();
@@ -331,6 +374,10 @@
                 showError(tr('error'));
                 return;
             }
+            if (form && getAttachedCount(u(form)) >= MAX_ATTACHMENTS) {
+                showError(tr('too_many_attachments'));
+                return;
+            }
             const csrf = vkify.getCsrf();
             if (!csrf) {
                 showError(tr('error'));
@@ -341,7 +388,7 @@
             data.append('hash', csrf);
             data.append('name', name.value.trim());
             data.append('desc', panel.querySelector('textarea[name="desc"]').value);
-            data.append('unlisted', isMessenger || privacy.querySelector('input[name="unlisted"]').checked ? '1' : '0');
+            if (isMessenger) data.append('unlisted', '1');
             data.append(mode === 'file' ? 'blob' : 'link', mode === 'file' ? selectedFile : source.value.trim());
             if (isMessenger) {
                 data.append('is_from_messenger', '1');
@@ -370,22 +417,24 @@
                     showError(response?.flash?.message || tr('error'));
                     return;
                 }
-                completed = true;
                 if (!response.payload?.id || response.payload.owner_id == null) {
                     showError(tr('error'));
                     if (typeof response.redirect === 'string' && /^\/video-?\d+_\d+$/.test(response.redirect)) {
+                        completed = true;
+                        parentCompleted = true;
                         options.onComplete?.();
                         msg.close();
                         vkify.navigate(response.redirect);
                     }
                     return;
                 }
+                completed = true;
                 if (form) {
                     const video = response.payload;
                     const id = `${video.owner_id}_${video.id}`;
                     const key = video.access_key || '';
                     const preview = video.image?.[0]?.url || '';
-                    window.__appendToTextarea({
+                    const attached = window.__appendToTextarea({
                         type: 'video',
                         id: id + (key ? `_${key}` : ''),
                         key,
@@ -393,7 +442,16 @@
                         preview,
                         fullsize_url: preview
                     }, u(form));
+                    if (!attached) {
+                        showError(tr('too_many_attachments'));
+                        const link = document.createElement('a');
+                        link.href = `/video${id}${key ? `?key=${encodeURIComponent(key)}` : ''}`;
+                        link.textContent = link.getAttribute('href');
+                        error.append(' ', link);
+                        return;
+                    }
                 }
+                parentCompleted = true;
                 options.onComplete?.();
                 msg.close();
                 if (!form) vkify.navigate(response.redirect || location.href);

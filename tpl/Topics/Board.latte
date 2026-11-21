@@ -5,13 +5,28 @@
 
 {block title}{_discussions} {$club->getCanonicalName()}{/block}
 
+{block appbar_extra}
+<div n:if="$canModify || $club->isEveryoneCanCreateTopics()" class="mobileonly" id="board_appbar_extra">
+    <a n:if="$canModify" class="appbar-extra-btn ui_actions_menu_wrap" onmouseover='{="uiActionsMenu.show(this, null, {menuId: \"board_actions_tooltip\"});"|noescape}' onmouseout='{="uiActionsMenu.hide(this);"|noescape}' aria-label="{_more}">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><use href="#add-outline-24"></use></svg>
+    </a>
+    <a n:if="!$canModify" class="appbar-extra-btn" href="/board{$club->getId()}/create" onclick="return showCreateTopicModal(event, {$club->getId()});" aria-label="{_create_topic}">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><use href="#add-outline-24"></use></svg>
+    </a>
+    <div n:if="$canModify" class="ui_actions_menu" id="board_actions_tooltip">
+        <a href="javascript:void(0)" onclick="createChatTopic({$club->getId()}); return false;">{_create_topic_as_chat}</a>
+        <a href="/board{$club->getId()}/create" onclick="return showCreateTopicModal(event, {$club->getId()}, {($canModify ? 'true' : 'false')});">{_create_topic}</a>
+    </div>
+</div>
+{/block}
+
 {block content}
     {var $extraActions = ''}
     {if $canModify}
-        {var $extraActions = $extraActions . '<a class="button button_gray" href="javascript:void(0)" onclick="createChatTopic('.$club->getId().'); return false;">'.tr('create_topic_as_chat').'</a> '}
+        {var $extraActions = $extraActions . '<a class="button button_gray nomobile" href="javascript:void(0)" onclick="createChatTopic('.$club->getId().'); return false;">'.tr('create_topic_as_chat').'</a> '}
     {/if}
     {if $club->isEveryoneCanCreateTopics() || $canModify}
-        {var $extraActions = $extraActions . '<a class="button" href="/board'.$club->getId().'/create" onclick="return showCreateTopicModal(event, '.$club->getId().', '.($canModify ? 'true' : 'false').')">'.tr('create_topic').'</a>'}
+        {var $extraActions = $extraActions . '<a class="button nomobile" href="/board'.$club->getId().'/create" onclick="return showCreateTopicModal(event, '.$club->getId().', '.($canModify ? 'true' : 'false').')">'.tr('create_topic').'</a>'}
     {/if}
     <div class="page_block">
         {include "../components/page_crumb_header.latte", crumbs: [

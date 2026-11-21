@@ -188,3 +188,12 @@ body.dark-mode .ovk-diag-head {
 body.dark-mode .button.button_gray {
 	color: var(--text-color)!important;
 }
+
+body.dark-mode:not(.mode-2018) .video_info_actions .video_like_button .action_icon {
+	color: #000;
+}
+
+body.dark-mode .media_check_btn_wrap.checked .media_check_btn, 
+body.dark-mode .selected .media_check_btn_wrap .media_check_btn {
+background: var(--accent-color) url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2222%22%20height%3D%2222%22%20viewBox%3D%220%200%2022%2022%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20d%3D%22M6%2012l3%203%207-7%22%2F%3E%3C%2Fsvg%3E") no-repeat center;
+}

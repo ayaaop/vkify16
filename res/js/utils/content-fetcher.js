@@ -204,6 +204,7 @@ vkify.once('contentFetcher', function() {
             let currentPage = startPage;
             let loading = false;
             let exhausted = false;
+            let disconnected = false;
             let abortController = null;
             let observer = null;
 
@@ -265,6 +266,7 @@ vkify.once('contentFetcher', function() {
             };
 
             const disconnect = () => {
+                disconnected = true;
                 if (observer) {
                     observer.disconnect();
                     observer = null;
@@ -273,10 +275,12 @@ vkify.once('contentFetcher', function() {
                     abortController.abort();
                     abortController = null;
                 }
+                hideLoader(resolveTrigger());
+                loading = false;
             };
 
             const doLoad = async () => {
-                if (loading || exhausted || disabled()) return;
+                if (disconnected || loading || exhausted || disabled()) return;
 
                 const tr = resolveTrigger();
                 if (!tr) {
@@ -286,12 +290,13 @@ vkify.once('contentFetcher', function() {
                 }
 
                 loading = true;
-                abortController = new AbortController();
+                const controller = new AbortController();
+                abortController = controller;
                 showLoader(tr);
 
                 try {
-                    const result = await load(currentPage, abortController.signal);
-                    if (abortController.signal.aborted) return;
+                    const result = await load(currentPage, controller.signal);
+                    if (controller.signal.aborted) return;
 
                     const cont = resolveContainer();
                     await render(result, cont, currentPage);
@@ -305,11 +310,14 @@ vkify.once('contentFetcher', function() {
                     currentPage = getNextPage(currentPage);
                     reconnect();
                 } catch (err) {
-                    if (err.name === 'AbortError') return;
+                    if (controller.signal.aborted || err.name === 'AbortError') return;
                     onError(err, resolveContainer());
                 } finally {
-                    loading = false;
-                    hideLoader(resolveTrigger() || tr);
+                    if (abortController === controller) {
+                        abortController = null;
+                        loading = false;
+                        hideLoader(resolveTrigger() || tr);
+                    }
                 }
             };
 
@@ -349,8 +357,10 @@ vkify.once('contentFetcher', function() {
                         abortController.abort();
                         abortController = null;
                     }
+                    hideLoader(resolveTrigger());
                     currentPage = newPage;
                     exhausted = false;
+                    disconnected = false;
                     loading = false;
                     reconnect();
                 },

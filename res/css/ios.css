@@ -18,6 +18,7 @@
         --page-border-radius: 10px !important;
         --button-border-radius: 10px !important;
         --tooltip-border-radius: 12px !important;
+        --ios-separator-color: color-mix(in srgb, var(--text-color) 20%, transparent);
     }
     .platform-ios .layout {
         margin-bottom: 0 !important;
@@ -148,11 +149,16 @@
     .platform-ios .appbar > .appbar-title {
         width: auto;
         text-align: center;
-        font-size: 21px;
+        font-size: 17px;
         font-weight: 600;
     }
     .platform-ios .appbar .appbar-extra {
         margin-left: auto;
+    }
+    .platform-ios .ovk-msg-sheet .ovk-diag-head-close,
+    .ovk-diag-cont .ovk-diag-head .picker-header-back {
+        position: absolute;
+        left: 0;
     }
     .platform-ios .ovk-modal-video-window .video_viewer_title,
     .platform-ios .ovk-msg-fullscreen .ovk-diag-head-title {
@@ -169,10 +175,6 @@
         pointer-events: none;
     }
     .platform-ios .ovk-msg-sheet .ovk-diag-head-title {
-        position: absolute;
-        left: 50%;
-        top: 50%;
-        transform: translate(-50%, -50%);
         width: auto;
         max-width: calc(100% - 120px);
         text-align: center;
@@ -181,6 +183,10 @@
     .platform-ios .ovk-msg-fullscreen .ovk-diag-head,
     .platform-ios .ovk-msg-sheet .ovk-diag-head {
         position: relative;
+        justify-content: center;
+    }
+    .platform-ios .ovk-msg-sheet .ovk-diag {
+        padding-bottom: env(safe-area-inset-bottom);
     }
     .platform-ios .ovk-msg-fullscreen .ovk-diag-head {
         height: calc(var(--header-height) + env(safe-area-inset-top));
@@ -194,7 +200,6 @@
         width: 100% !important;
         margin: 0;
         border-radius: 12px 12px 0 0;
-        padding-bottom: env(safe-area-inset-bottom);
     }
     .platform-ios .ovk-diag-cont.ovk-msg-sheet:not(.ovk-msg-sheet--expanded) .ovk-diag-head {
         border-radius: 12px 12px 0 0;
@@ -273,13 +278,13 @@
     .platform-ios .ui_actions_menu,
     .platform-ios .msg-dropdown-menu {
         padding: 0;
-        background: color-mix(in srgb, var(--page-background-color) 88%, transparent);
+        background: color-mix(in srgb, var(--page-background-color) 82%, transparent);
         -webkit-backdrop-filter: blur(20px) saturate(1.8);
         backdrop-filter: blur(20px) saturate(1.8);
         border: none;
         border-radius: 13px;
         overflow: hidden;
-        box-shadow: 0 0 0 0.5px rgba(0,0,0,.12), 0 4px 16px rgba(0,0,0,.12), 0 16px 48px rgba(0,0,0,.22);
+        box-shadow: 0 0 0 0.5px rgba(0,0,0,.12), 0 8px 32px rgba(0,0,0,.18);
     }
     .platform-ios .ui_actions_menu a,
     .platform-ios .ui_actions_menu .ui_actions_menu_item,
@@ -288,17 +293,18 @@
     .platform-ios .msg-dropdown-item {
         height: auto;
         min-height: 44px;
-        padding: 11px 16px;
-        font-size: 17px;
-        line-height: 22px;
+        padding: 12px 16px;
+        font-size: 16px;
+        line-height: 20px;
     }
     .platform-ios .ui_actions_menu > * + *:not(.separator):not(.ui_actions_menu_sep),
     .platform-ios .msg-dropdown-menu > * + * {
-        border-top: 0.5px solid var(--border-color);
+        border-top: 0.5px solid var(--ios-separator-color);
     }
     .platform-ios .ui_actions_menu .separator,
     .platform-ios .ui_actions_menu .ui_actions_menu_sep {
         border-top-width: 0.5px;
+        border-top-color: var(--ios-separator-color);
     }
     /* iOS menus scale open from the trigger's anchor edge — `scale`, not
        `transform`, since the positioner writes `transform: none` inline */
@@ -346,7 +352,25 @@
     .platform-ios .ui_actions_menu label:active,
     .platform-ios .msg-dropdown-item:active {
         opacity: 1;
-        background-color: color-mix(in srgb, currentColor 8%, transparent);
+        background-color: color-mix(in srgb, var(--text-color) 8%, transparent);
+    }
+    .platform-ios .ui_actions_menu :is(a, button, .ui_actions_menu_item).delete {
+        color: #ff3b30;
+    }
+    .platform-ios body.dark-mode .ui_actions_menu :is(a, button, .ui_actions_menu_item).delete {
+        color: #ff453a;
+    }
+    .platform-ios body.menu-expanded > .dimmer {
+        opacity: .4;
+    }
+    .platform-ios body.sidebar-dragging > .dimmer {
+        opacity: var(--drawer-scrim-opacity);
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .platform-ios .ui_actions_menu {
+            scale: 1;
+            transition: none;
+        }
     }
     /* iOS buttons */
     .platform-ios .button,
@@ -361,7 +385,7 @@
     .platform-ios #login_form input:not([type="submit"], [type="checkbox"], [type="radio"], [type="button"], [type="hidden"]),
     .platform-ios .form_field select,
     .platform-ios .form_field textarea:not(.small-textarea),
-    .platform-ios textarea:not(.expanded-textarea):not(.small-textarea),
+    .platform-ios textarea:not(.expanded-textarea):not(.small-textarea),.fakeinput,
     .platform-ios input[type="email"], .platform-ios input[type="number"], .platform-ios input[type="password"], .platform-ios input[type="phone"], .platform-ios input[type="text"]:not(.ui_search_field,.vouncher_input), .platform-ios input[type~="date"], .platform-ios input[type~="time"], .platform-ios input[type~="datetime-local"], .platform-ios input[type~="email"], .platform-ios input[type~="password"], .platform-ios input[type~="phone"], .platform-ios input[type~="text"]:not(.ui_search_field,.vouncher_input), .platform-ios input[type="url"], .platform-ios input[type~="url"], .platform-ios select, .platform-ios .PE_playlistEditPage textarea[name="description"], .platform-ios .emoji-input-wrap {
         height: 44px;
         padding: 10px 12px;
