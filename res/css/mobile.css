@@ -424,7 +424,7 @@
         max-width: 17.5rem;
         background-color: var(--page-background-color);
         transform: translateX(-100%);
-        transition: transform 0.3s ease;
+        transition: transform 200ms cubic-bezier(.4, 0, .2, 1);
         overflow-y: auto;
         margin: 0 !important;
         z-index: 201!important;
@@ -480,9 +480,29 @@
     body.menu-expanded .sidebar {
         transform: translateX(0);
         box-shadow: 0 8px 10px -5px rgba(0,0,0,.2), 0 16px 24px 2px rgba(0,0,0,.14), 0 6px 30px 5px rgba(0,0,0,.12);
+        transition-duration: 250ms;
+    }
+    body.sidebar-dragging .sidebar {
+        transform: translate3d(var(--drawer-offset), 0, 0);
+        transition: none;
+    }
+    body.menu-expanded > .dimmer {
+        opacity: .32;
+    }
+    body.sidebar-dragging > .dimmer {
+        opacity: var(--drawer-scrim-opacity);
+        transition: none;
     }
     body.menu-expanded {
         overflow: hidden;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .sidebar {
+            transition-duration: 0ms;
+        }
+        body.menu-expanded .sidebar {
+            transition-duration: 0ms;
+        }
     }
     html:has(body.dimmed),body.dimmed {
         overflow-y: hidden!important;

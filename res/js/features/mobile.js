@@ -223,6 +223,83 @@
             }
         }
 
+        let drawerGesture = null;
+        const clearDrawerDrag = () => {
+            body.classList.remove('sidebar-dragging');
+            body.style.removeProperty('--drawer-offset');
+            body.style.removeProperty('--drawer-scrim-opacity');
+            drawerGesture = null;
+        };
+
+        document.addEventListener('touchstart', (e) => {
+            if (!window.isMobile?.() || e.touches.length !== 1 || body.classList.contains('no-sidebar')) return;
+            const sidebar = document.querySelector('.sidebar');
+            if (!sidebar) return;
+            const touch = e.touches[0];
+            const isOpen = body.classList.contains('menu-expanded');
+            if (isOpen ? !e.target.closest?.('.sidebar') : (
+                touch.clientX > 24 || body.classList.contains('dimmed')
+                || e.target.closest?.('input, textarea, select, [contenteditable="true"]')
+            )) return;
+            drawerGesture = {
+                id: touch.identifier, sidebar, startX: touch.clientX, startY: touch.clientY,
+                startTime: performance.now(), wasOpen: isOpen, active: false,
+                width: sidebar.getBoundingClientRect().width, progress: isOpen ? 1 : 0
+            };
+        }, { passive: true });
+
+        document.addEventListener('touchmove', (e) => {
+            const drag = drawerGesture;
+            if (!drag || e.touches.length !== 1 || !drag.sidebar.isConnected) return;
+            const touch = [...e.touches].find(t => t.identifier === drag.id);
+            if (!touch) return;
+            const dx = touch.clientX - drag.startX;
+            const dy = touch.clientY - drag.startY;
+            if (!drag.active) {
+                if (Math.abs(dy) > Math.abs(dx) || (drag.wasOpen ? dx >= -8 : dx <= 8)) {
+                    if (Math.abs(dy) > 8) drawerGesture = null;
+                    return;
+                }
+                drag.active = true;
+                body.classList.add('sidebar-dragging', 'menu-expanded', 'dimmed');
+            }
+            e.preventDefault();
+            drag.progress = Math.max(0, Math.min(1, ((drag.wasOpen ? drag.width : 0) + dx) / drag.width));
+            body.style.setProperty('--drawer-offset', `${(drag.progress - 1) * drag.width}px`);
+            body.style.setProperty('--drawer-scrim-opacity', String(drag.progress
+                * (document.documentElement.classList.contains('platform-ios') ? 0.4 : 0.32)));
+        }, { passive: false });
+
+        const finishDrawerDrag = (e, cancelled = false) => {
+            const drag = drawerGesture;
+            if (!drag || ![...e.changedTouches].some(t => t.identifier === drag.id)) return;
+            if (!drag.active) { drawerGesture = null; return; }
+            const touch = [...e.changedTouches].find(t => t.identifier === drag.id);
+            const distance = touch.clientX - drag.startX;
+            const velocity = distance / Math.max(1, performance.now() - drag.startTime);
+            const flick = Math.abs(distance) >= 32 && Math.abs(velocity) > 0.45;
+            const shouldOpen = cancelled ? drag.wasOpen
+                : (flick ? velocity > 0 : drag.progress >= 0.5);
+            void drag.sidebar.offsetWidth;
+            clearDrawerDrag();
+            if (shouldOpen) openSidebar();
+            else closeSidebar();
+        };
+        document.addEventListener('touchend', finishDrawerDrag, { passive: true });
+        document.addEventListener('touchcancel', e => finishDrawerDrag(e, true), { passive: true });
+        window.addEventListener('resize', () => {
+            if (drawerGesture) {
+                const wasOpen = drawerGesture.wasOpen;
+                clearDrawerDrag();
+                if (wasOpen) openSidebar();
+                else closeSidebar();
+            }
+        });
+        vkify.onPageLifecycle('beforePageLeave', () => {
+            if (drawerGesture) clearDrawerDrag();
+            if (body.classList.contains('menu-expanded')) closeSidebar();
+        });
+
         function updateHamburgerBadge() {
             const sidebar = document.querySelector('.sidebar');
             const badge = document.getElementById('hamburgerBadge');
