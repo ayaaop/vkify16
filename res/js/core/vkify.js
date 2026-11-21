@@ -492,6 +492,40 @@
 
     function onPageReady() {}
 
+    function createRequestScope() {
+        let active = null;
+        let generation = 0;
+        let closed = false;
+
+        return {
+            get isClosed() { return closed; },
+            next(parentSignal = null) {
+                active?.abort();
+                const controller = new AbortController();
+                active = controller;
+                const current = ++generation;
+                if (parentSignal?.aborted) controller.abort();
+                else if (parentSignal) {
+                    parentSignal.addEventListener('abort', () => controller.abort(), {
+                        once: true,
+                        signal: controller.signal
+                    });
+                }
+                if (closed) controller.abort();
+                return {
+                    signal: controller.signal,
+                    isLatest: () => !closed && current === generation,
+                    isCurrent: () => !closed && !controller.signal.aborted && current === generation
+                };
+            },
+            close() {
+                closed = true;
+                generation++;
+                active?.abort();
+            }
+        };
+    }
+
     const pageLifecycleCallbacks = {
         beforePageLeave: { before: [], after: [] },
         afterPageSwap: { before: [], after: [] },
@@ -611,6 +645,7 @@
         hasRun: hasRun,
         bindOnce: bindOnce,
         ready: ready,
+        createRequestScope: createRequestScope,
 
         observeDOM: observeDOM,
         unobserveDOM: unobserveDOM,
