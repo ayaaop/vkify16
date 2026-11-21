@@ -428,7 +428,9 @@ vkify.once('uiActionsMenu', function () {
       const willShow = (s === undefined || s === null) ? !isShown : !!s;
       if (willShow && isBlockedPortal(origEl, options)) return;
       let menu = geByClass1('ui_actions_menu', el);
-      const noAnimate = !!options.noAnimate;
+      const noAnimate = options.noAnimate ?? (
+        hasClass(el, 'ui_actions_menu_no_animate') || hasClass(origEl, 'ui_actions_menu_no_animate')
+      );
       const immediate = !!options.immediate;
 
       // clear pending hide
@@ -443,7 +445,8 @@ vkify.once('uiActionsMenu', function () {
         toggleClass(el, 'ui_actions_menu_no_chevron', !!options.noChevron);
       }
       if (typeof options.noAnimate !== 'undefined') {
-        toggleClass(el, 'ui_actions_menu_no_animate', !!options.noAnimate);
+        toggleClass(el, 'ui_actions_menu_no_animate', noAnimate);
+        if (origEl !== el) toggleClass(origEl, 'ui_actions_menu_no_animate', noAnimate);
       }
 
       if (willShow) {

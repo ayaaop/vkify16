@@ -15,7 +15,7 @@
 
 {block appbar_extra}
 <div class="mobileonly" id="group_appbar_extra">
-    <button class="appbar-extra-btn ui_actions_menu_wrap" id="groupAppbarMoreBtn" aria-label="More actions" onclick='{="uiActionsMenu.toggle(this, null, {menuId: \"profile_actions_tooltip\"});"|noescape}'>
+    <button class="appbar-extra-btn ui_actions_menu_wrap" id="groupAppbarMoreBtn" aria-label="More actions" onclick='{="uiActionsMenu.toggle(this, null, {menuId: \"profile_actions_tooltip\", noAnimate: true});"|noescape}'>
         <svg viewBox="0 0 12 24" width="24" height="24" fill="currentColor"><use href="#more-vertical-24"></use></svg>
     </button>
 </div>

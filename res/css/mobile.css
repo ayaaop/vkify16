@@ -4070,6 +4070,15 @@
         z-index: 10;
         box-shadow: var(--menu-box-shadow);
     }
+    html:not(.platform-ios) :is(.ui_actions_menu, .msg-dropdown-menu) {
+        --ui-actions-menu-distance: 8px;
+        --menu-box-shadow: 0 5px 5px -3px rgba(0,0,0,.2),
+            0 8px 10px 1px rgba(0,0,0,.14), 0 3px 14px 2px rgba(0,0,0,.12);
+        padding: 8px 0;
+        background: var(--page-background-color);
+        border: 0;
+        border-radius: 4px;
+    }
 
     .ui_actions_menu:before,
     .ui_actions_menu:after {
@@ -4146,6 +4155,15 @@
         transition: none;
         box-sizing: border-box;
     }
+    html:not(.platform-ios) .ui_actions_menu :is(a, button, label, .ui_actions_menu_item),
+    html:not(.platform-ios) .msg-dropdown-item {
+        min-height: 48px;
+        height: auto;
+        padding: 14px 16px;
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 20px;
+    }
 
     .ui_actions_menu a:hover,
     .ui_actions_menu .ui_actions_menu_item:hover,
@@ -4154,6 +4172,14 @@
     .msg-dropdown-item:hover,
     .msg-dropdown-item:active {
         background-color: color-mix(in srgb, currentColor 4%, transparent);
+    }
+    html:not(.platform-ios) .ui_actions_menu :is(a, button, label, .ui_actions_menu_item):hover,
+    html:not(.platform-ios) .msg-dropdown-item:hover {
+        background-color: color-mix(in srgb, var(--text-color) 4%, transparent);
+    }
+    html:not(.platform-ios) .ui_actions_menu :is(a, button, label, .ui_actions_menu_item):active,
+    html:not(.platform-ios) .msg-dropdown-item:active {
+        background-color: color-mix(in srgb, var(--text-color) 12%, transparent);
     }
 
     .msg-dropdown-item {
@@ -4189,6 +4215,24 @@
     .ui_actions_menu .ui_actions_menu_sep {
         border-top: 1px solid var(--border-color);
         margin: 0;
+    }
+    html:not(.platform-ios) .ui_actions_menu :is(.separator, .ui_actions_menu_sep) {
+        margin: 8px 0;
+    }
+    html:not(.platform-ios) .appbar-tabs-menu-item,
+    html:not(.platform-ios) .appbar-tabs-menu-link {
+        height: 48px;
+        line-height: 48px;
+    }
+    html:not(.platform-ios) .appbar-tabs-menu .appbar-tabs-menu-link[aria-current="page"] {
+        color: var(--accent-color--secondary);
+        background-color: color-mix(in srgb, var(--accent-color--secondary) 12%, transparent);
+        font-weight: 500;
+    }
+    html:not(.platform-ios) .ui_actions_menu :is(a, button, label, .ui_actions_menu_item):focus-visible,
+    html:not(.platform-ios) .msg-dropdown-item:focus-visible {
+        outline: 2px solid var(--accent-color--secondary);
+        outline-offset: -2px;
     }
 
     /* touch ripples */
