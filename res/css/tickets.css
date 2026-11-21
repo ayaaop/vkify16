@@ -1,0 +1,104 @@
+/* tickets */
+
+.tickets_header {
+    box-sizing: border-box;
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--border-color);
+    background-color: var(--page-background-color);
+}
+.tickets_header_body {
+    float: left;
+    max-width: 100%;
+    position: relative;
+}
+.tickets_header_title {
+    font-weight: 500;
+    -webkit-font-smoothing: subpixel-antialiased;
+    -moz-osx-font-smoothing: auto;
+    font-size: 14px;
+    line-height: 19px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.tickets_header_info {
+    padding-top: 1px;
+    color: var(--text-color--secondary);
+    font-size: 12.5px;
+    line-height: 19px;
+}
+.tickets_header_links {
+    float: right;
+    position: relative;
+    line-height: 40px;
+}
+.tickets_header_container + .reply .reply_wrap {
+    border-top: 0;
+}
+.tickets_content .reply {
+    padding: 0 12px;
+}
+.tickets_content .composer.model_content_textarea .post-buttons .post-bottom-acts {
+    margin: 0;
+}
+.tickets_content .composer.model_content_textarea textarea,
+.tickets_content .composer.model_content_textarea .content-editable {
+    margin-left: 0;
+    padding-left: 20px;
+    padding-right: 20px;
+    width: 100%;
+}
+#ban-reason {
+    border-bottom: 1px solid var(--border-color);
+}
+#ban-reason .msg,
+#post_page_main .page_block {
+    margin: 0;
+}
+
+.tickets_list .info {
+    padding-left: 49px;
+    position: relative;
+}
+.tickets_list .info::before {
+    width: 32px;
+    height: 32px;
+    background: url(/themepack/vkify16/3.3.1.6/resource/icons/status_icons.png) no-repeat 0 0;
+    content: "";
+    position: absolute;
+    background-position: left 0;
+    top: 0;
+    left: 2px;
+}
+.tickets_list .type0 .info::before {
+    background-position: left -32px;
+}
+
+.hover-box {
+    background-color: var(--page-background-color);
+    border-color: var(--border-color--secondary);
+    margin-inline: 0;
+}
+.hover-box:hover {
+    background-color: var(--border-color--secondary);
+}
+
+/* support articles */
+#faqhead {
+    background-color: var(--page-background-color--secondary);
+    border-color: var(--border-color);
+    margin-inline: 0;
+    padding: 7px 9px;
+}
+#faqcontent {
+    background-color: var(--page-header-background-color);
+    border-color: var(--border-color);
+    margin-inline: 0;
+    padding: 7px 9px;
+    margin-bottom: 15px;
+}
+.faq:last-child #faqcontent {
+    margin-bottom: 0;
+}
+.tickets_create_form .form_field {
+    width: 550px;
+}

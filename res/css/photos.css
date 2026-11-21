@@ -1,0 +1,120 @@
+/* album photos */
+.photos_album_intro h1 {
+    margin: 0;
+    padding:25px 0 5px;
+    text-align: center;
+}
+.photos_album_intro .photos_album_intro_desc {
+    color: var(--text-color);
+    font-size: 13px;
+    padding: 5px 20px;
+    line-height: 1.4em;
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.photos_album_intro .photos_album_intro_info {
+    color: var(--text-color--secondary);
+    font-size: 12.5px;
+    padding: 5px 0;
+    text-align: center;
+}
+
+.album-flex {
+    position: relative;
+    max-width: 755px;
+    margin: 0 auto;
+}
+
+.album-flex .album-photo {
+    max-height: none;
+    text-align: center;
+}
+
+.album-flex.masonry-active .album-photo {
+    position: absolute;
+}
+
+.album-flex .album-photo a:not([class]) {
+    display: block;
+    width: 100%;
+}
+
+.album-flex .album-photo img {
+    display: block;
+    width: 100% !important;
+    min-width: 100%;
+    height: auto !important;
+    max-height: none !important;
+    max-width: 100%;
+    padding: 0;
+    background: var(--page-background-color--secondary);
+    border-radius: 0;
+    border: 0;
+}
+
+.album-flex .album-photo.deleted_mark {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 185px;
+    background: var(--album-background-color);
+    color: var(--text-color--quaternary);
+}
+
+.album-flex .album-photo.deleted_mark::before {
+    content: "";
+    width: 60px;
+    height: 48px;
+    margin-bottom: 12px;
+    background: url(../camera_big.png) no-repeat center / contain;
+}
+
+.attachment_selector #attachment_insert .photosList .album-photo {
+    position: relative;
+    text-align: center;
+}
+
+.attachment_selector.no_hack {
+    margin: 0 !important;
+    padding: 0;
+}
+
+.attachment_selector #attachment_insert .photosList {
+    margin-top: 35px;
+}
+
+.attachment_selector #attachment_insert #attachment_insert_count {
+    width: 600px;
+    background: var(--page-background-color);
+}
+
+/* All photos */
+.photos_container .photos_period_delimiter {
+    color: var(--text-color--tertiary);
+    background: var(--page-background-color);
+    font-size: 13px;
+    font-weight: 600;
+    clear: both;
+    padding: 20px 0 10px;
+    position: sticky;
+    top: var(--header-height);
+    z-index: 1;
+}
+.photo_period {
+    position: relative;
+    padding-top: 0 !important;
+}
+
+.photos-skeleton {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px 20px;
+}
+
+.photos-skeleton-item {
+    width: calc(33.333% - 7px);
+    border-radius: 3px;
+}

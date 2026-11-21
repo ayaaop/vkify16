@@ -1,0 +1,99 @@
+/* language */
+.langSelect {
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    height: 42px;
+}
+.langSelect.selected {
+    color: var(--text-color);
+}
+.langSelect img {
+    background: var(--page-background-color--secondary);
+    width: 34px;
+    height: 26px;
+}
+.langSelect:hover {
+    background-color: var(--button-background-color--light);
+}
+.ovk-diag-body > a[href^="/language"]:hover {
+    text-decoration: none;
+}
+
+/* Language selection styles */
+.language_suggested {
+    background: var(--button-background-color--light);
+    border-radius: 2px;
+}
+.language_selected {
+    font-weight: 700;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    color: var(--text-color);
+}
+.language_not_found_msg {
+    padding: 1px;
+    display: none;
+}
+.language_name_hl {
+    font-style: normal;
+    background: var(--button-background-color--light);
+}
+.language_column a:hover {
+    text-decoration: none;
+}
+.language_column a:hover .language_title {
+    text-decoration: underline;
+}
+.language_column {
+    margin: 0 3px;
+    float: left;
+    width: 182px;
+}
+.ovk-diag .language_column {
+    width: 160px;
+}
+.language_column a,
+.language_column b {
+    padding: 3px 7px;
+    display: block;
+}
+.language_box_row {
+    padding: 0 10px;
+    display: block;
+}
+.language_box_row:hover {
+    background-color: var(--button-background-color--hover);
+    text-decoration: none;
+    border-radius: 4px;
+}
+.language_box_row.language_box_row_selected .language_box_row_label {
+    color: var(--text-color);
+}
+.language_box_row.language_box_row_selected:hover {
+    background-color: transparent;
+    cursor: default;
+}
+.language_box_row .language_box_row_label {
+    background-position: left center;
+    padding-left: 50px;
+    font-weight: 700;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    display: block;
+    height: 42px;
+    line-height: 42px;
+    background-repeat: no-repeat;
+    background-size: 34px 26px;
+    color: var(--link-color);
+}
+.language_search_form.ui_search.ui_search_new {
+    padding-left: 25px;
+    padding-right: 25px;
+}
+.lang_beta {
+    color: var(--text-color--secondary);
+    font-size: 11px;
+    margin-left: 4px;
+    font-weight: normal;
+}

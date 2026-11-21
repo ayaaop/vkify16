@@ -1,0 +1,39 @@
+#__feed_settings_link {
+    float: unset;
+    display: block;
+    border-left: 2px solid transparent;
+    margin: 0;
+    text-decoration: none !important;
+}
+
+.feed_container.feed_photos {
+    box-sizing: border-box;
+    max-width: 100%;
+}
+.feed_videos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 20px;
+}
+.feed_videos .video_item {
+    margin: 0;
+}
+.feed_audios .scroll_node + .scroll_node {
+    margin-top: 2px;
+}
+.feed_comment_item > .post {
+    margin: 0;
+    padding-bottom: 12px;
+    border-radius: var(--page-border-radius) var(--page-border-radius) 0 0;
+    box-shadow: none;
+}
+.feed_comment_item > .post .post-content {
+    margin-bottom: 0;
+}
+.feed_comment_item > .post .post_full_like_wrap {
+    display: none;
+}
+.feed_comment_item .post-menu-s .comments {
+    border-bottom: 0;
+}

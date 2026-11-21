@@ -1,0 +1,216 @@
+/* stickers shop & pack editor */
+.stickers_shop_banner {
+    border-radius: var(--page-border-radius) var(--page-border-radius) 0 0;
+    overflow: hidden;
+}
+
+.stickers_shop_banner .stickers_shop_banner_img {
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+}
+
+.stickers_shop_banner a {
+    display: block;
+    line-height: 0;
+}
+
+.stickers_packs_grid {
+    gap: 16px;
+    margin-top: 0;
+    padding: 16px;
+    background-color: var(--page-background-color--secondary);
+}
+
+.stickers_pack_card {
+    flex: 0 0 calc((100% - 16px) / 2);
+    max-width: calc((100% - 16px) / 2);
+    border: 0;
+    padding: 0;
+    position: relative;
+    top: 0;
+    background: var(--page-background-color);
+    border-radius: var(--page-border-radius);
+    box-shadow: 0 0 1px rgba(0, 0, 0, .08), 0 1px 2px rgba(0, 0, 0, .06);
+    transition: top 0.1s ease;
+}
+
+.stickers_pack_card:hover {
+    top: -2px;
+}
+
+.stickers_pack_thumb {
+    aspect-ratio: 1.6 / 1;
+    background: var(--page-header-background-color);
+    border-radius: var(--page-border-radius) var(--page-border-radius) 0 0;
+    margin-bottom: 0;
+}
+
+.stickers_pack_name {
+    padding: 8px 10px 4px;
+    font-size: 12.5px;
+    line-height: 17px;
+}
+
+.stickers_pack_name a {
+    color: var(--text-color);
+}
+
+.stickers_pack_author {
+    color: var(--text-color--secondary);
+    font-size: 12.5px;
+    margin-top: 0;
+    padding: 0 10px 6px;
+}
+
+.stickers_pack_footer {
+    margin-top: 0;
+    padding: 0 10px 8px;
+}
+
+.stickers_pack_desc_empty,
+.stickers_pack_desc {
+    display: none;
+}
+
+.stickers_pack_price_free {
+    color: var(--success-color);
+    font-size: 12.5px;
+}
+
+.stickers_pack_price_paid,
+.stickers_pack_balance_val {
+    color: var(--link-color);
+}
+
+.stickers_modal_grid_wrap {
+	max-height: unset;
+	overflow-y: unset;
+}
+
+.stickers_modal_cover_wrap,
+.stickers_modal_item:hover {
+    border: 1px solid var(--border-color);
+    border-radius: var(--button-border-radius);
+    background: var(--page-header-background-color);
+}
+
+.stickers_modal_count,
+.stickers_modal_author,
+.stickers_pack_status_purchased,
+.stickers_pack_author_balance,
+.sticker-empty-text {
+    font-size: 12.5px;
+    color: var(--text-color--secondary);
+}
+
+.stickers_modal_desc {
+    font-size: 12.5px;
+    color: var(--text-color--tertiary);
+}
+
+.stickers_modal_copy_link,
+.stickers_pack_price_paid {
+    font-size: 12.5px;
+}
+
+.stickers_modal_title {
+    font-size: 15px;
+    color: var(--text-color);
+}
+
+.stickers_cards_grid {
+    gap: 16px;
+}
+
+.existing_sticker_card,
+.draft_sticker_card {
+    border: 1px solid var(--border-color);
+    background: var(--page-background-color);
+    border-radius: var(--page-border-radius);
+    width: 159.33px;
+}
+
+.sticker-empty-text {
+    margin-bottom: 10px;
+}
+
+.stickers_form_btn_save {
+    float: none;
+}
+
+.stickers_divider {
+    border-top-color: var(--border-color);
+}
+
+.stickers_section_hint,
+.stickers_draft_counter,
+.existing_sticker_label_gift,
+.stickers_gift_preview_note,
+.stickers_stats_total {
+    color: var(--text-color--tertiary);
+}
+
+.stickers_stats_total b,
+.stickers_gift_preview_slots_title {
+    color: var(--link-color);
+}
+
+.stickers_stats_wrapper {
+    border-top-color: var(--border-color);
+}
+
+.stickers_stats_title,
+.stickers_period_link {
+    color: var(--link-color--secondary);
+}
+
+.stickers_period_switcher {
+    background: var(--page-background-color--secondary);
+}
+
+.stickers_period_link:hover {
+    color: var(--link-color);
+    background: var(--button-background-color--hover);
+}
+
+.stickers_period_link.active {
+    background: var(--accent-color--quaternary);
+    color: var(--accent-text-color);
+}
+
+.existing_sticker_card.sticker_card_deleted {
+    background-color: var(--message-warning-background-color);
+}
+
+.existing_sticker_label_delete,
+.draft_sticker_delete_btn {
+    color: var(--danger-color);
+}
+
+.stickers_lottie_badge {
+    color: var(--accent-color--secondary);
+    background: color-mix(in srgb, var(--accent-color--secondary) 10%, var(--page-background-color));
+}
+
+.stickers_gift_preview_block {
+    background: var(--page-header-background-color);
+    border-color: var(--border-color);
+}
+
+.stickers_gift_preview_thumb_wrap {
+    background: var(--page-background-color);
+    border-color: var(--border-color);
+}
+
+.stickers_gift_loader {
+    background: color-mix(in srgb, var(--page-background-color) 80%, transparent);
+}
+
+.stickers_gift_preview_slot_item {
+    color: var(--text-color);
+}
+
+.stickers_modal_cover_placeholder {
+    background: var(--page-background-color--secondary);
+}

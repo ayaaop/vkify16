@@ -1,0 +1,32 @@
+/* wall_tt-style post/reply preview tooltip */
+.tippy-box.wall_tt,
+.tippy-box[data-theme~="wall_tt"] {
+    color: #000;
+}
+
+.tippy-box.wall_tt .tippy-content,
+.tippy-box[data-theme~="wall_tt"] .tippy-content {
+    padding: 0;
+}
+
+.wall_tt .content {
+    min-width: 80px;
+    max-width: 380px;
+    overflow: hidden;
+    line-height: 140%;
+}
+
+.wall_tt .post {
+    display: block;
+}
+.wall_tt .reply_date {
+    float: none;
+}
+
+.wall_tt .header {
+    font-weight: 700;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow: hidden;
+    margin: 0 0 9px;
+}

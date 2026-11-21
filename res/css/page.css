@@ -1,0 +1,78 @@
+.deactivated {
+    margin-top: 10px;
+    margin-bottom: 10px;
+    line-height: 1.5;
+    color: var(--text-color--tertiary)
+}
+
+.footer_wrap {
+    margin: 0;
+    line-height: 1.36em;
+    padding: 16px 10px 35px;
+    text-align: center;
+}
+
+.footer_wrap .footer_copy {
+    float: left;
+}
+
+.footer_wrap .footer_lang {
+    float: right;
+}
+
+.footer_wrap .footer_lang a {
+    margin-left: 5px;
+}
+
+.footer_wrap .footer_links a {
+    padding: 2px 5px;
+}
+
+div.container_gray > form > table {
+    width: 45%;
+}
+
+.display_flex_column + b {
+    margin-top: 10px;
+    margin-bottom: 3px;
+    display: block;
+}
+
+.floating_sidebar.show,
+.link.edit-button,
+.page_footer img[src^="/assets/packages/static/openvk/img/flags/"] {
+    display: none;
+}
+
+.content {
+    padding: 0;
+}
+
+.content_list .cl_element .cl_name .cl_lname,
+.left_small_block br,
+.scroll_container:empty {
+    display: none;
+}
+
+.ava {
+    width: 50px;
+    height: 50px;
+}
+
+.content_list .cl_element .cl_name,
+.stickers_stats_title,.stickers_period_link,.stickers_stats_total {
+    font-size: 12.5px;
+}
+
+.content_list.long {
+    width: 100%;
+}
+
+.container_gray .content {
+    padding: 0;
+    border: 0;
+}
+
+.page_yellowheader {
+    display: none;
+}

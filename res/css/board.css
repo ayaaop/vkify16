@@ -1,0 +1,93 @@
+/* discussion boards */
+.controls.blist_last {
+    float: right;
+    width: 200px;
+    padding: 8px 12px;
+    border-radius: var(--page-border-radius);
+    overflow: hidden;
+    cursor: pointer;
+    margin: -7px 0 -7px 10px;
+}
+.controls.blist_last:hover {
+    background-color: var(--page-background-color--secondary);
+    text-decoration: none;
+}
+.blist_last .avatar {
+    margin-right: 10px;
+    width: 40px;
+    height: 40px;
+    overflow: hidden;
+    float: left;
+}
+.blist_last .avatar img {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+}
+.blist_last .info {
+    text-align: start;
+    padding-top: 4px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.blist_last .info .labeled.name {
+    margin: 0;
+}
+.blist_last .info .labeled:not(.name) {
+    color: var(--text-color--secondary);
+    padding-top: 3px;
+    overflow: hidden;
+}
+.bt_header {
+    border-bottom: 1px solid var(--border-color);
+}
+
+#chat-topic.chat_topic_wrap {
+    margin-top: -15px;
+}
+
+#standaloneCommentBox {
+    background: var(--page-background-color);
+    border-bottom: 0;
+    border-radius: 0 0 var(--page-border-radius) var(--page-border-radius);
+    box-shadow:
+        0 1px 0 0 var(--shadow-bottom-color),
+        0 0 0 1px var(--shadow-outline-color);
+    bottom: 0;
+    top: unset;
+    z-index: unset;
+}
+
+.note_post .note_text {
+    padding: 0 0 8px;
+}
+.note_post img {
+    max-width: 245pt;
+    max-height: 200pt;
+}
+.note_post blockquote {
+    word-wrap: break-word;
+    padding: 10px;
+    background-color: var(--page-background-color--secondary);
+    border-left: 3px solid var(--border-color);
+    border-bottom: 0;
+    margin: 10px 0 0 0;
+}
+
+.articleView {
+    width: 100%;
+    background-color: var(--page-background-color);
+}
+.articleView_author > div > span {
+    margin-bottom: 4px;
+}
+.articleView_author > div > time {
+    color: var(--text-color--secondary);
+}
+.articleView_author > div > span > a {
+    color: var(--text-color);
+}
+
+.bsdn-player {
+    height: 100%;
+}

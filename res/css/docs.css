@@ -1,0 +1,192 @@
+/* documents */
+.attachments .attachment:not(:last-child) .docGalleryItem {
+    margin-bottom: 8px;
+}
+.attachment_doc {
+    padding-bottom: 8px;
+}
+.docListViewItem {
+    gap: 8px;
+    padding-left: 0;
+    padding-right: 0;
+    border-bottom: none;
+    font-size: 12.5px;
+    line-height: 17px;
+    flex: 1;
+    align-items: center;
+    clear: unset;
+    width: 100%;
+}
+.docListViewItem .doc_icon {
+    width: 30px;
+    height: 30px;
+}
+.docListViewItem .doc_content {
+    gap: 0px;
+}
+.docListViewItem a {
+    width: fit-content;
+    max-width: 90%;
+}
+.docListViewItem .doc_name {
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.docListViewItem .doc_content b {
+    color: var(--link-color);
+}
+.docListViewItem .doc_icon.page_doc_icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 3px;
+    background-color: #77a5d6;
+    color: #fff;
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    box-sizing: border-box;
+}
+.docListViewItem .doc_icon.page_doc_icon_mp3,
+.docListViewItem .doc_icon.page_doc_icon_flac {
+    background-color: #ba68c8;
+}
+.docListViewItem .doc_icon.page_doc_icon_zip,
+.docListViewItem .doc_icon.page_doc_icon_7z,
+.docListViewItem .doc_icon.page_doc_icon_rar {
+    background-color: #76b979;
+}
+.docListViewItem .doc_icon.page_doc_icon_webm,
+.docListViewItem .doc_icon.page_doc_icon_mp4,
+.docListViewItem .doc_icon.page_doc_icon_avi {
+    background-color: #e57373;
+}
+.docListViewItem .doc_icon.page_doc_icon_djvu,
+.docListViewItem .doc_icon.page_doc_icon_ps,
+.docListViewItem .doc_icon.page_doc_icon_pdf,
+.docListViewItem .doc_icon.page_doc_icon_fb2 {
+    background-color: #ffae38;
+}
+
+.attachment .video_item .video_thumb_play {
+    opacity: 1;
+}
+
+.post .search_row {
+    border: 0;
+    padding-top: 0;
+}
+.attachment_doc,
+.attachments .attachment_note,
+.post-geo {
+    padding: 0;
+}
+.post-geo {
+    display: flex;
+    align-items: center;
+}
+.post .notes_attachment {
+    margin-top: 10px;
+}
+.post .audios_attachment + .notes_attachment {
+    margin-top: 4px;
+}
+.attachment_note .attachment_note_content {
+    height: unset;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+.attachments .docListViewItem {
+    padding: 4px 0;
+    min-height: unset;
+}
+
+.wall_note_type {
+    display: block;
+    font-size: 15px;
+    color: var(--text-color);
+    margin-top: 4px;
+    padding: 16px 0 11px;
+    font-weight: 500;
+    -webkit-font-smoothing: subpixel-antialiased;
+    -moz-osx-font-smoothing: auto;
+    border-top: 1px solid var(--border-color);
+}
+
+.page_block.comments {
+    margin: 0;
+}
+.page_block + .page_block.comments {
+    margin-top: -15px;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+}
+
+.wl_post_reply_form_forbidden {
+    background: var(--im-input-background-color);
+    color: var(--text-color--secondary);
+    font-size: 12.5px;
+    font-weight: 500;
+    border-top: 1px solid var(--border-color);
+    padding: 16px 25px;
+    border-radius: 0 0 var(--page-border-radius) var(--page-border-radius);
+}
+
+.sort_link_icon {
+    background: url("data:image/svg+xml;charset=utf-8,%3Csvg%20height%3D%224%22%20viewBox%3D%22944%201152%208%204%22%20width%3D%228%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22m945.2%201152.2c-.3-.2-.7-.2-.9.1s-.2.7.1.9l3.2%202.6c.2.2.6.2.8%200l3.2-2.6c.3-.2.3-.6.1-.9s-.6-.3-.9-.1l-2.8%202.3z%22%20fill%3D%22%2392a0b1%22%2F%3E%3C%2Fsvg%3E")
+        no-repeat right 6px;
+}
+.sort_link_icon_desc {
+    transform: rotate(180deg);
+    background-position: right 1px;
+}
+.post_replies_header {
+    padding: 14px 20px 4px;
+    font-size: 12.5px;
+}
+
+.post-deleted {
+	padding: 15px 20px;
+	color: var(--text-color--secondary);
+	font-size: 13px;
+	text-align: center;
+	animation: post-deleted 4.5s forwards;
+}
+
+.post-replyto {
+  padding: 6px 12px;
+  font-size: 12.5px;
+  color: var(--text-color--secondary);
+  text-align: right;
+}
+.post-replyto:empty {
+  display: none;
+}
+.post-replyto #remove_reply_button {
+  float: right;
+  margin: 0 0 0 3px;
+}
+
+.post-buttons .post-bottom-acts + .post-replyto {
+  margin-top: -15px;
+  padding: 12px 27px 12px 15px;
+  background-color: var(--page-header-background-color);
+}
+
+.vkify-post-loader {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 10;
+}
+
+.expand_button {
+    margin: 20px 20px 5px !important;
+    width: unset !important;
+}

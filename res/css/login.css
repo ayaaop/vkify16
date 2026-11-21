@@ -1,0 +1,62 @@
+#fastLogin {
+    padding: 11px 0 0;
+}
+#fastLogin br {
+    display: none;
+}
+#fastLogin label {
+    margin-bottom: 8px;
+    color: var(--text-color--tertiary);
+    font-size: 12.5px;
+    font-weight: 500;
+    display: block;
+}
+#fastLogin input:not(.button, [type="checkbox"], [type="radio"]) {
+    width: 100%;
+    margin-bottom: 13px;
+}
+#fastLogin input.button {
+    width: 100%;
+    margin: 0;
+}
+#fastLogin a[href="/reg"] input.button {
+    margin-top: 10px;
+}
+#fastLogin span {
+    padding: 0;
+}
+#fastLogin .forgot,
+#login_form .forgot {
+    padding-top: 16px;
+    text-align: center;
+}
+
+#login_form {
+    margin: 0 auto;
+    width: 270px;
+}
+.login_header {
+    margin: 0 0 25px;
+    text-align: center;
+    font-size: 20px;
+}
+#login_form input:not(.button, [type="checkbox"], [type="radio"], :last-of-type) {
+    margin-bottom: 15px;
+}
+#login_form label.checkbox {
+    width: 100%;
+}
+#login_form label.checkbox > input[type="checkbox"],
+#auth label.checkbox > input[type="checkbox"] {
+    margin-bottom: 0;
+}
+.login_buttons_wrap {
+    margin-top: 20px;
+    display: flex;
+}
+.login_buttons_wrap .button_blue {
+    margin-right: 10px;
+}
+#login_form .button {
+    width: 100%;
+}

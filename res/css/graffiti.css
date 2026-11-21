@@ -1,0 +1,39 @@
+/* graffiti */
+#ovkDraw .literally .lc-picker,
+.literally .lc-options.horz-toolbar,
+.literally .horz-toolbar,
+.literally .lc-options .lc-font-settings {
+    background-color: var(--page-background-color--secondary);
+    border-color: var(--border-color);
+}
+#ovkDraw {
+    border-color: var(--border-color);
+}
+.dark-mode #ovkDraw .literally .toolbar-button.thin-button,
+#ovkDraw .square-toolbar-button svg {
+    filter: invert(1);
+}
+#ovkDraw .literally .lc-picker .toolbar-button:hover:not(.disabled),
+#ovkDraw .literally .horz-toolbar .square-toolbar-button:hover:not(.disabled),
+.literally .horz-toolbar .square-toolbar-button {
+    border-color: var(--border-color--secondary);
+}
+#ovkDraw .literally .color-well.open,
+#ovkDraw .literally .lc-picker .toolbar-button.selected:not(.disabled),
+#ovkDraw .literally .horz-toolbar .square-toolbar-button.selected:not(.disabled) {
+    background-color: rgba(var(--accent-color-rgb), 0.5);
+}
+.literally .color-well-color-container:hover:not(.disabled) {
+    border-color: var(--accent-color);
+}
+.literally .horz-toolbar span {
+    display: inline-flex;
+    align-items: center;
+    height: 100%;
+}
+.literally select {
+    width: inherit;
+}
+.literally {
+    background-color: var(--body-background-color);
+}

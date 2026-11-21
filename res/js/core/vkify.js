@@ -140,32 +140,42 @@
         const key = String(nameOrUrl).replace(/^.*\/|\.css(?:\?.*)?$/g, '');
         const styleId = id || ('vkify-style-' + key);
 
+        if (pendingStyles[styleId]) {
+            return pendingStyles[styleId];
+        }
         const existingRoute = document.querySelector('link[rel="stylesheet"][data-vkify-route-style="' + key + '"]');
         if (existingRoute || ge(styleId)) {
             return Promise.resolve(existingRoute || ge(styleId));
-        }
-        if (pendingStyles[styleId]) {
-            return pendingStyles[styleId];
         }
 
         const href = /^https?:\/\/|^\//.test(rel) && rel.includes('/themepack/')
             ? rel
             : getResourceUrl(rel);
+        const slot = ge('vkify-css-slot-' + key);
         const link = document.createElement('link');
         link.rel = 'stylesheet';
-        link.className = 'vkify_style';
+        // Slotted interaction styles stay available across route changes.
+        if (!slot) link.className = 'vkify_style';
         link.id = styleId;
         link.href = href;
         loadedStyles[styleId] = href;
 
-        const promise = new Promise((resolve) => {
+        const promise = new Promise((resolve, reject) => {
             const done = () => {
                 delete pendingStyles[styleId];
                 resolve(link);
             };
             link.addEventListener('load', done, { once: true });
-            link.addEventListener('error', done, { once: true });
-            insertHeadNodeBeforeOverrides(link);
+            link.addEventListener('error', () => {
+                if (!slot) {
+                    done();
+                    return;
+                }
+                unloadStyle(styleId);
+                reject(new Error('Failed to load stylesheet: ' + href));
+            }, { once: true });
+            if (slot) slot.before(link);
+            else insertHeadNodeBeforeOverrides(link);
         });
         pendingStyles[styleId] = promise;
         return promise;

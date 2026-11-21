@@ -1,0 +1,68 @@
+/* documents */
+.ovk-msg-all:has(.docs_choose_wrap) .ovk-diag-body {
+  padding: 0 !important;
+}
+.ovk-diag-body .ui_search.ui_search_new {
+  margin: 0;
+}
+.docs_choose_wrap .docs_choose_upload_area {
+  margin: 0;
+  opacity: 1;
+  background-color: var(--page-background-color--secondary);
+}
+.docs_choose_wrap .docs_choose_upload_area:hover {
+  background-color: var(--button-background-color--hover);
+}
+.docs_choose_wrap .docs_choose_upload_area_label {
+  background: url("../icons/upload_icon.png") no-repeat left 2px;
+}
+.docs_choose_wrap .docs_choose_search {
+  margin: 0;
+  padding: 15px 25px 10px;
+}
+.docs_choose_wrap .docs_choose_content {
+  height: auto;
+  padding: 0;
+  overflow-y: auto;
+}
+.docs_choose_wrap .docs_choose_rows {
+  padding: 0 25px;
+}
+.docs_choose_wrap .docListViewItem {
+  padding: 0;
+}
+.docs_choose_wrap .docs_item.document_attachment_header {
+  display: block;
+  margin: 0;
+  padding: 15px 0;
+  cursor: pointer;
+  overflow: hidden;
+}
+.docs_choose_wrap .docs_item.document_attachment_header:last-of-type {
+  padding-bottom: 20px;
+  border-bottom: none;
+}
+.docs_choose_wrap .docs_item.document_attachment_header:hover {
+  margin-left: -25px;
+  margin-right: -25px;
+  padding-left: 25px;
+  padding-right: 25px;
+  background: var(--page-background-color--secondary);
+}
+.docs_choose_wrap .docs_choose_attach {
+  float: right;
+  margin-left: 25px;
+  line-height: 34px;
+  color: var(--text-color--secondary);
+  opacity: 0;
+  cursor: pointer;
+}
+.docs_choose_wrap .docs_item:hover .docs_choose_attach {
+  opacity: 1;
+}
+@media (min-resolution: 192dpi) {
+  .docs_choose_wrap .docs_choose_upload_area_label {
+    background-image: url("../icons/upload_icon_2x.png");
+    background-size: 16px 16px;
+  }
+}

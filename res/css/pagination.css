@@ -1,0 +1,52 @@
+/* paginator */
+.button.lagged {
+    filter: none;
+}
+.vkify-paginator {
+    margin: 15px 0;
+    float: none;
+    text-align: center;
+}
+.postFeedBottom .postFeedPaginator {
+    float: none;
+}
+.vkify-paginator-traditional {
+    float: right;
+    padding: 5px 10px;
+    background-color: var(--page-background-color);
+    box-shadow:
+        0 1px 0 0 var(--shadow-bottom-color),
+        0 0 0 1px var(--shadow-outline-color);
+    border-radius: var(--page-border-radius);
+}
+.page_block + div .vkify-paginator {
+    margin-top: 0;
+}
+.vkify-paginator-traditional a {
+    border-top: 3px solid transparent;
+    display: inline-block;
+    color: var(--link-color);
+    padding: 5px;
+}
+.vkify-paginator-traditional a:hover {
+    border-top: 3px solid rgba(var(--accent-color-rgb), 0.5);
+    background-color: var(--button-background-color--light);
+    text-decoration: none;
+}
+.vkify-paginator-traditional a.active {
+    border-top: 3px solid var(--accent-color);
+    font-weight: bold;
+    color: var(--text-color);
+}
+
+.vkify-paginator.tidy.vkify-paginator-traditional,
+.page_block .vkify-paginator.vkify-paginator-traditional {
+    background: none;
+    box-shadow: none;
+    float: right;
+    padding-bottom: 0;
+}
+.vkify-paginator-at-bottom.tidy,
+.page_block .vkify-paginator-at-bottom {
+    margin-bottom: 0;
+}

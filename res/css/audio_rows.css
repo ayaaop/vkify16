@@ -1,0 +1,63 @@
+.audioEntry .audioEntryWrapper {
+    height: auto;
+}
+.audioEntry .playerButton .playIcon {
+    width: 24px;
+    height: 24px;
+}
+.audioEntry .playerButton {
+    width: 24px;
+    height: 24px;
+}
+.audioEntry.nowPlaying,
+.audioEntry.nowPlaying:hover {
+    background: var(--audio-background-color);
+    outline: 0;
+}
+.audioEntry.nowPlaying .status,
+.audioEntry.nowPlaying .performer a,
+.audioEntry.nowPlaying .title {
+    color: unset;
+}
+.audioEntry.nowPlaying .explicitMark path {
+    fill: var(--text-color--quaternary);
+}
+.audioEntry {
+    border-radius: 3px;
+}
+.vertical-attachment .audioEntry {
+    max-height: unset;
+}
+.audioEntry:hover,
+.vertical-attachment .audioEntry:hover,
+.audioEntry.nowPlaying,
+.audioEntry.nowPlaying:hover,
+.vertical-attachment .audioEntry.nowPlaying:hover {
+    background-color: var(--audio-background-color--secondary) !important;
+}
+.audioEntry.nowPlaying .performer a,
+.audioEntry.nowPlaying .performer,
+.audioEntry .withLyrics {
+    color: var(--link-color) !important;
+}
+.audioEntry .mini_timer .nobold,
+.audioEntry.nowPlaying .mini_timer .nobold {
+    font-size: 12px;
+    color: var(--text-color--secondary) !important;
+    line-height: 13px;
+    margin: 0;
+    text-align: end;
+}
+.audiosContainer .vkify-paginator {
+    margin: 8px 0 0!important;
+}
+.audiosContainer .loadMore {
+    padding: 7px 0;
+    display: block;
+    text-align: center;
+    border-radius: 3px;
+}
+.audiosContainer .loadMore:hover {
+    background-color: var(--audio-background-color--secondary);
+    text-decoration: none;
+}

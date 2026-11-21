@@ -1,0 +1,41 @@
+/* Photo modal */
+.ovk-photo-view-overlay {
+  pointer-events: none;
+}
+.ovk-photo-view-window {
+  min-width: 910px;
+  max-width: 90vw;
+  position: relative;
+  margin: auto;
+  top: 50%;
+  transform: translateY(-50%);
+  width: fit-content;
+  pointer-events: all;
+}
+#photo_top_controls {
+  position: absolute;
+  z-index: 100;
+  right: -64px;
+  top: 0;
+}
+.photo_top_button {
+  position: relative;
+  padding: 6px 24px 6px 20px;
+  opacity: 0.4;
+  cursor: pointer;
+  transition: opacity 0.15s ease-in-out;
+  outline: 0;
+  z-index: 1502;
+}
+.photo_top_button:hover {
+  opacity: 1;
+}
+.photo_close_icon {
+  background: url(../icons/video_icon.png)
+    no-repeat;
+}
+.photo_close_icon {
+  background-position: 0 0;
+  width: 20px;
+  height: 20px;
+}

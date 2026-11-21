@@ -1,0 +1,76 @@
+/* audios */
+.ovk-msg-all:has(.audio_pl_edit_box.attachment_selector) .ovk-diag-body {
+  padding: 0 !important;
+}
+.audio_pl_edit_box.attachment_selector .choose_upload_area {
+  margin: 0;
+  opacity: 1;
+}
+.ovk-diag-body .audio_pl_edit_box .audios_tab_content.ape_content_list {
+  padding: 25px 25px 0;
+}
+.audios_search_container .audio_search_type {
+	position: absolute;
+	top: 50%;
+	right: 98px;
+	transform: translateY(-50%);
+	z-index: 5;
+  transition: .15s ease;
+}
+.audios_search_container .ui_search_field_empty + .audio_search_type {
+	right: 76px;
+}
+.audios_search_container {
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+.audios_search_container .ui_search.ui_search_new {
+  flex: 1 1 0;
+}
+.audios_search_container .ui_search_new input.ui_search_field {
+  padding-right: 160px;
+}
+.ovk-diag-body .audio_pl_edit_box .audiosInsert.ape_item_list {
+  height: auto;
+  overflow: visible;
+  box-sizing: border-box;
+  padding: 20px;
+  margin: 0 -25px;
+}
+.audio_pl_edit_box .ape_audio_item_wrap.audio_attachment_header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+.audio_pl_edit_box .ape_audio_item_inner {
+  flex: 1;
+  min-width: 0;
+}
+.audio_attachment_header .player_part,
+.notes_titles {
+  flex: 1;
+}
+.notes_titles small {
+	color: var(--text-color--secondary);
+	font-size: 12px;
+}
+.attachAudio {
+  width: 100px;
+  cursor: pointer;
+  margin-top: 11px;
+  color: var(--link-color);
+  padding: 0 7px 0 15px;
+  box-sizing: border-box;
+  text-align: end;
+}
+.attachAudio:hover {
+  background: none;
+  text-decoration: underline;
+}
+.audio_pl_edit_box .ape_attach.attachAudio {
+  width: auto;
+  min-width: 78px;
+  text-align: center;
+}

@@ -25,6 +25,12 @@
 * Служба поддержки
 * Поиск
 
+## CSS
+
+`stylesheet.css` содержит базовые стили и переменные темы. Модули в `res/css/` разделены по функциям, как в VK: например, `wall.css`, `board.css`, `photoview.css`, `fullscreen_pv.css` и `boxes.css`. Глобальные модули подключаются по порядку в `tpl/_includeCSS.latte`; не меняйте этот порядок без проверки каскада. Стили отдельных страниц по-прежнему подключаются из их шаблонов через `data-vkify-route-style`, а общие адаптации остаются в `mobile.css` и `ios.css`.
+
+Модули из `$routeStyles` загружаются только для подходящих страниц. Модули из `$interactionStyles` загружаются через `vkify.ensureStyle()` при открытии соответствующего интерфейса и остаются доступными при переходах. Метки `vkify-css-slot-*` сохраняют их место в каскаде.
+
 ## Сборка JS-бандла
 
 JS-модули темы (`res/js/ui/*`, `res/js/features/*`, и т.д., за исключением `core/vkify.js`, `core/settings-config.js`, `core/router.js`, `ui/page.js`, `ui/tooltips.js` и сезонных скриптов вроде `features/doge.js`) собираются в один минифицированный файл `res/js/dist/vkify16.bundle.js`.

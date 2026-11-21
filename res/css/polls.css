@@ -1,0 +1,70 @@
+/* polls */
+.poll {
+    border: 1px solid var(--border-color);
+    border-radius: 2px;
+    padding: 12px 15px 14px;
+    background-color: var(--page-background-color);
+}
+.poll-meta {
+    margin-top: 10px;
+}
+.poll-meta br {
+    display: none;
+}
+.poll-header {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 8px;
+    overflow-wrap: anywhere;
+}
+.poll-header h4 {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+}
+.poll-header .meta {
+    font-style: normal;
+    max-inline-size: min(40%, 200px);
+    text-align: end;
+}
+.poll-result > a {
+    overflow-wrap: anywhere;
+}
+.poll-result-pct {
+    flex: none;
+    min-inline-size: 5ch;
+}
+.poll-result-bar,
+.poll-result-bar-sub {
+    border-radius: 2px;
+}
+.poll-result-bar {
+    margin: 3px 0 0;
+    min-width: 0;
+    background-color: var(--button-background-color--light);
+}
+.poll-result-barspace:not(:last-child) {
+    margin-bottom: 12px;
+}
+.poll-result-bar-sub {
+    background-color: var(--accent-color);
+    opacity: .25;
+}
+span.poll-result-count {
+    color: var(--link-color--secondary);
+    user-select: none;
+}
+.poll h4 {
+    color: var(--post-action-color);
+}
+a.poll-retract-vote,
+.poll h4,
+.poll-meta {
+    font-size: 12.5px;
+    line-height: 16px;
+}
+.poll-result a b {
+    font-weight: 400;
+}

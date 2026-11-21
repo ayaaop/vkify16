@@ -1,0 +1,248 @@
+.page_header #search_form {
+    padding: 0;
+    display: block;
+}
+.page_header #search_box input[type="search"] {
+    border: 0;
+    box-sizing: border-box;
+    height: 28px;
+    border-radius: 14px;
+    -o-transition:
+        background-color 0.05s,
+        color 0.05s;
+    transition:
+        background-color 0.05s,
+        color 0.05s;
+    background: var(--search-background-color) url(../icons/dev_head_magglass.png) no-repeat;
+    background-position: left 8px;
+    line-height: 16px;
+    border-left: 8px solid transparent;
+    color: var(--search-text-color);
+    margin: 7px 0;
+    padding: 6px 6px 6px 19px!important;
+    font-size: 13px;
+    width: 100%;
+}
+.page_header #search_box input[type="search"]:focus {
+    background-color: var(--search-background-color--active);
+    color: var(--search-text-color--active);
+}
+.page_header.search_expanded #search_and_one_more_wrapper {
+    width: 100%;
+}
+.home_search input[type~="search"]::placeholder {
+    color: var(--search-text-color--placeholder);
+}
+.home_search input[type="search"]:focus::placeholder {
+    color: transparent;
+}
+
+.sidebar_inner {
+    width: 149px;
+    position: relative;
+}
+
+#side_bar_menu {
+    position: relative;
+}
+.left_menu_row {
+    position: relative;
+}
+.left_menu_row .left_settings {
+    position: absolute;
+    top: 0;
+    left: -21px;
+    width: 22px;
+    height: 28px;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    opacity: 0;
+    z-index: 4;
+    transition: opacity 0.15s;
+    transition-delay: 0.7s;
+}
+.left_menu_row:hover .left_settings,
+.left_menu_row .left_settings:focus-visible {
+    opacity: 1;
+}
+.left_menu_row .left_settings:hover {
+    transition-delay: 0s;
+}
+.left_menu_row .left_settings_inner {
+    display: block;
+    width: 14px;
+    height: 14px;
+    margin: auto;
+    opacity: 0.5;
+    background: url(../icons/common.png) no-repeat 0 -60px;
+}
+.left_menu_row .left_settings:hover .left_settings_inner {
+    opacity: 1;
+}
+@media (min-resolution: 192dpi) {
+    .left_menu_row .left_settings_inner {
+        background-image: url(../icons/common_2x.png?6);
+        background-size: 32px 232px;
+    }
+}
+
+.sidebar_inner .link {
+    display: block;
+    padding: 0;
+    margin: 0;
+    text-decoration: none;
+    border: 0;
+    color: var(--sidebar-text-color);
+    font-size: 0;
+    height: 28px;
+    line-height: 27px;
+}
+.sidebar_inner .link * {
+    vertical-align: middle;
+    font-size: 12.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.sidebar_inner .link span {
+    display: inline-block;
+    max-width: 99px;
+}
+.home_navigation .link {
+    display: inline-block;
+    height: initial;
+    padding: 11px 4px 0 7px;
+    background-size: 1.5px 41px;
+}
+
+.sidebar_inner .link .link_icon {
+    height: 25px;
+    width: 35px;
+    box-sizing: border-box;
+    /* centers each glyph at its natural size (--icon-w/h × 24px-canvas scale) */
+    padding: calc((25px - var(--icon-h, 14px) * 1.042) / 2)
+        calc((35px - var(--icon-w, 16px) * 1.042) / 2);
+    opacity: 0.75;
+    display: inline-block;
+    background-repeat: no-repeat;
+    color: #7D9CB8;
+}
+
+.left_menu_nav_wrap {
+    line-height: 19px;
+    font-size: 12px;
+    padding: 7px 0px 4px;
+}
+.left_menu_nav_wrap a {
+    padding-right: 10px;
+    color: var(--text-color--secondary);
+    white-space: nowrap;
+}
+.left_menu_nav_wrap .ui_actions_menu_wrap {
+    display: inline-block;
+}
+.left_menu_nav_wrap #moreOptionsLink:after,
+.post-attach-menu--inline .post-attach-menu__trigger:after {
+    display: inline-block;
+    content: "";
+    background: url(../icons/menu_arrow.png) no-repeat;
+    background-position-x: 0%;
+    background-position-y: 0%;
+    background-position: right 0;
+    width: 13px;
+    height: 5px;
+    opacity: 0.65;
+    margin-right: -10px;
+}
+.post-attach-menu--inline .post-attach-menu__trigger::after {
+    margin-right: 0;
+}
+.left_menu_nav_wrap #moreOptionsLink:hover::after,
+.post-attach-menu__trigger:hover:after,
+.left_menu_nav_wrap #moreOptionsLink.shown::after,
+.post-attach-menu__trigger.shown:after {
+    opacity: 1;
+}
+
+.sidebar_inner .group_link:before {
+    line-height: 0;
+}
+
+.sidebar_inner .link:hover {
+    border-top: 0;
+    background-color: var(--sidebar-background-color--hover);
+}
+
+.sidebar .sidebar_inner .link object[type="internal/link"] {
+    font-size: 0;
+    padding: 4px 6px;
+    right: 0;
+    border-radius: 2px;
+    line-height: 17px;
+    height: 16px;
+    position: absolute;
+    margin: 2px 0 0 0;
+    background-color: var(--sidebar-count-background-color);
+    color: var(--sidebar-count-text-color);
+}
+.sidebar .sidebar_inner .link object[type="internal/link"].shown {
+    display: inline-block!important;
+}
+.sidebar .sidebar_inner .link object[type="internal/link"] a {
+    display: block;
+    margin: -4px -6px;
+    padding: 4px 6px;
+}
+.sidebar .sidebar_inner .link object[type="internal/link"] a:hover {
+    text-decoration: none;
+}
+.sidebar .sidebar_inner .link object[type="internal/link"]:hover {
+    background-color: var(--sidebar-count-background-color--hover);
+}
+.sidebar .sidebar_inner .link object[type="internal/link"] b {
+    font-size: 11px;
+    color: var(--sidebar-count-text-color);
+}
+
+.menu_divider {
+    background: var(--menu-divider-color);
+    margin-top: 9px;
+    margin-bottom: 9px;
+    margin-left: 27px;
+    margin-right: 6px;
+}
+.menu_divider:last-child {
+    display: none;
+}
+
+
+.pr_gray .pr_bt {
+    background-color: var(--text-color--secondary);
+}
+
+#test-label {
+    z-index: 1999;
+    color: #000;
+}
+#votesBalance,
+#news {
+    margin: 10px 0;
+    padding: 10px;
+    background-color: var(--page-header-background-color);
+    border: 1px solid var(--menu-divider-color);
+}
+#news b {
+    color: var(--link-color--secondary);
+}
+.psa-poster-wrapper {
+    display: block;
+    text-align: center;
+    margin-top: 10px;
+}
+.pas-poster-wrapper img {
+    max-width: 200px;
+}
+hr {
+    background-color: var(--border-color);
+}

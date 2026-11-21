@@ -12,14 +12,33 @@
 {css "css/emoji/emoji.css"}
 
 <link rel="stylesheet" href="/themepack/{$theme->getId()}/{$theme->getVersion()}/stylesheet/styles.css" />
-<link rel="stylesheet" href="/themepack/{$theme->getId()}/{$theme->getVersion()}/resource/css/ui_common.css" />
-<link rel="stylesheet" href="/themepack/{$theme->getId()}/{$theme->getVersion()}/resource/css/notifications.css" />
-<link rel="stylesheet" href="/themepack/{$theme->getId()}/{$theme->getVersion()}/resource/css/modals.css" />
-<link rel="stylesheet" href="/themepack/{$theme->getId()}/{$theme->getVersion()}/resource/css/menu-editor.css" />
-<link rel="stylesheet" href="/themepack/{$theme->getId()}/{$theme->getVersion()}/resource/css/poll-editor.css" />
-<link rel="stylesheet" href="/themepack/{$theme->getId()}/{$theme->getVersion()}/resource/css/player.css" />
-<link rel="stylesheet" href="/themepack/{$theme->getId()}/{$theme->getVersion()}/resource/css/messenger.css" />
-<link rel="stylesheet" href="/themepack/{$theme->getId()}/{$theme->getVersion()}/resource/css/mobile.css" />
+{var $stylePath = explode('?', $_SERVER['REQUEST_URI'] ?? '/', 2)[0]}
+{var $routeStyles = [
+    'feed' => '~^/(?:feed(?:/|$)|scumfeed/?$)~',
+    'stickers' => '~^/stickers(?:/|$)~',
+]}
+{var $interactionStyles = ['fullscreen_pv', 'wkview', 'video_choose', 'photos_add', 'likes']}
+{* Keep this order: some feature modules override shared rules of equal specificity. *}
+{foreach [
+    'audio', 'navigation', 'login', 'page', 'audio_rows', 'listview', 'feed',
+    'writebox', 'thumbs_edit', 'graffiti', 'docs', 'photo_upload', 'wall', 'gifts', 'replies',
+    'photos', 'pagination', 'search', 'wall_extras', 'video', 'albums', 'board',
+    'polls', 'docs_actions', 'translation', 'tickets', 'audio_playlists', 'wall_tooltips',
+    'stickers', 'emoji_picker',
+    'ui_common', 'boxes', 'ui_navigation', 'ui_search', 'wide_dd', 'tooltips', 'ui_actions_menu',
+    'notifications',
+    'photoview_shell', 'fullscreen_pv', 'photoview', 'videoview', 'wkview',
+    'attachment_picker', 'video_choose', 'photos_add', 'picker_shared', 'audio_choose', 'docs_choose',
+    'modals', 'likes', 'calendar',
+    'player', 'messenger', 'mail', 'pads_im', 'mobile',
+] as $cssModule}
+    {var $isRouteStyle = isset($routeStyles[$cssModule])}
+    {var $isInteractionStyle = in_array($cssModule, $interactionStyles, true)}
+    <link n:if="!$isInteractionStyle && (!$isRouteStyle || preg_match($routeStyles[$cssModule], $stylePath))"
+          n:attr="data-vkify-route-style => $isRouteStyle ? $cssModule : null"
+          rel="stylesheet" href="/themepack/{$theme->getId()}/{$theme->getVersion()}/resource/css/{$cssModule}.css" />
+    <meta n:if="$isRouteStyle || $isInteractionStyle" id="vkify-css-slot-{$cssModule}" />
+{/foreach}
 
 {if $isXmas}
     <link rel="stylesheet" href="/themepack/{$theme->getId()}/{$theme->getVersion()}/resource/xmas.css" />

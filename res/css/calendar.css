@@ -1,0 +1,83 @@
+/* Jump-to-date calendar */
+.ovk-calendar-widget {
+  max-width: 280px;
+  padding: 0;
+  background: var(--page-background-color);
+  border: 1px solid var(--border-color--secondary);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.ovk-cal-header {
+  background: var(--accent-color--secondary);
+  margin-bottom: 0;
+  padding: 0 4px;
+}
+.ovk-cal-nav-btn {
+  width: 30px;
+  height: 32px;
+  border: 0;
+  background: transparent;
+  color: var(--accent-text-color);
+  font-size: 16px;
+  line-height: 1;
+  opacity: 0.8;
+}
+.ovk-cal-nav-btn:hover {
+  background: transparent;
+  border: 0;
+  color: var(--accent-text-color);
+  opacity: 1;
+}
+.ovk-cal-selects {
+  justify-content: center;
+}
+.ovk-cal-selects select {
+  padding: 1px 4px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--accent-text-color);
+  background: transparent;
+  border-color: transparent;
+}
+.ovk-cal-selects select option {
+  color: initial;
+}
+
+.ovk-cal-grid {
+  gap: 0;
+}
+.ovk-cal-weekday {
+  background: var(--accent-color--secondary);
+  color: var(--accent-text-color);
+  font-size: 11px;
+  padding: 4px 0;
+  margin-bottom: 0;
+}
+
+.ovk-cal-day {
+  padding: 9px 0;
+  font-size: 12.5px;
+  color: var(--text-color);
+  border-radius: 0;
+}
+.ovk-cal-day:hover {
+  background: var(--page-background-color--secondary);
+}
+.ovk-cal-day.ovk-cal-day-other,
+.ovk-cal-day.ovk-cal-day-other:hover {
+  background: var(--page-background-color--secondary);
+  color: var(--text-color--secondary);
+}
+.ovk-cal-day.ovk-cal-day-today {
+  background: var(--page-background-color--secondary);
+  font-weight: 500;
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--border-color--tertiary);
+}
+.ovk-cal-day.ovk-cal-day-selected,
+.ovk-cal-day.ovk-cal-day-selected:hover {
+  background: var(--accent-color--secondary);
+  color: var(--accent-text-color) !important;
+  font-weight: 500;
+  box-shadow: none;
+}
