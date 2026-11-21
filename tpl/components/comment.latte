@@ -11,6 +11,8 @@
 {var $canEditComment = isset($thisUser) && !$readOnly && !($noEdit ?? false) && $comment->canBeEditedBy($thisUser)}
 {var $canDeleteComment = isset($thisUser) && !$readOnly && $comment->canBeDeletedBy($thisUser)}
 {var $canReportComment = isset($thisUser) && $thisUser->getId() != $author->getRealId()}
+{var $hasCommentActions = $canEditComment || $canDeleteComment || $canReportComment}
+{var $canLikeComment = isset($thisUser) && !$readOnly && !($timeOnly ?? false)}
 <div data-id="1_{$comment->getId()}" n:class="post, reply, comment, $isScrollNode ? scroll_node" id="_comment{$comment->getId()}" data-comment-id="{$comment->getId()}" data-owner-id="{$author->getId()}" data-from-group="{$author instanceof $Club ? 'true' : 'false'}" n:attr="data-uniqueid => $isScrollNode ? ('reply_' . $comment->getId()) : null, data-post-id => $postId, data-mention-name => ($author instanceof $Club ? $author->getName() : $author->getFirstName())">
     <div class="reply_wrap">
         <a class="reply_image{if !$author instanceof $Club && $author->isOnline()} online{/if}" href="{$author->getURL()}">
@@ -23,13 +25,13 @@
                     <a n:if="$canDeleteComment" onclick="ajax_delete(event)" class="reply_action reply_delete_action" href="/comment{$comment->getId()}/delete" data-title="{_delete}" onmouseover="showTitle(this)"></a>
                     <a n:if="$canReportComment" class="reply_action reply_report_action" href="javascript:reportComment({$comment->getId()})" data-title="{_report}" onmouseover="showTitle(this)"></a>
                 </div>
-                <div class="reply_mobile_actions ui_actions_menu_wrap mobileonly" n:if="$canEditComment || $canDeleteComment || $canReportComment">
+                <div class="reply_mobile_actions ui_actions_menu_wrap mobileonly" n:if="$hasCommentActions || $canLikeComment" n:attr="data-likers-only => $hasCommentActions ? null : '1', hidden => !$hasCommentActions && $likesCount <= 0">
                     <button type="button" class="mobile_actions_trigger" aria-label="{_show_more}"><svg viewBox="0 0 8 16" width="16" height="16" fill="currentColor"><use href="#more-vertical-16"></use></svg></button>
                     <div class="ui_actions_menu">
                         <a n:if="$canEditComment" id="editPost" data-id="{$comment->getId()}">{_edit}</a>
                         <a n:if="$canDeleteComment" class="delete" onclick="ajax_delete(event)" href="/comment{$comment->getId()}/delete">{_delete}</a>
+                        <a class="reply_likers_action" n:attr="hidden => $likesCount <= 0" href="/comment/{$postId}_{$comment->getPrettyId()}/likes">{_likers_list}</a>
                         <a n:if="$canReportComment" href="javascript:reportComment({$comment->getId()})">{_report}</a>
-                        <a href="/comment/{$postId}_{$comment->getPrettyId()}/likes">{_likers_list}</a>
                     </div>
                 </div>
             </div>
@@ -65,7 +67,7 @@
             </div>
             <div class='post_edit'></div>
             <div class="reply_footer clear_fix" n:if="!($timeOnly ?? false)">
-                {if isset($thisUser) && !$readOnly}
+                {if $canLikeComment}
                     {var $isLiked = $comment->hasLikeFrom($thisUser)}
                     <a class="post_like like_wrap {if $isLiked}my_like{/if}" onmouseover="vkifyLikesShow(this)" href="/comment{$comment->getId()}/like?hash={rawurlencode($csrfToken)}" data-likes='{$likesCount}' data-id="1_{$comment->getPrettyId()}" data-type='comment'>
                         <i class="action_icon" id="{if $isLiked}liked{/if}"></i>

@@ -27,6 +27,26 @@ const errorTpl = Hb.compile(
     `<div class="like_tt_wrap"><div class="like_tt_header">{{message}}</div></div>`
 );
 
+const likersEmptyTpl = Hb.compile(
+    `<div class="content_page_error">
+        <img class="icon" src="{{icon_src}}" alt="{{description}}" loading="lazy"/>
+        <span class="text">
+            <div class="description">{{description}}</div>
+        </span>
+    </div>`
+);
+
+function renderLikersEmptyState() {
+    const description = tr('liked_by_x_people', 0)
+        || tr('no_data_description')
+        || tr('no_data')
+        || 'No data';
+    return likersEmptyTpl({
+        icon_src: vkify.resourceUrl('icons/no_posts.svg'),
+        description,
+    });
+}
+
 window.formatCompactCount = window.formatCompactCount || function (n) {
     n = Number(n) || 0;
     if (n >= 1e6) return (Math.round(n / 1e5) / 10) + 'M';
@@ -147,6 +167,12 @@ function updateButtonLikesCount(el, count) {
         el.appendChild(counter);
     }
     counter.textContent = count ? window.formatCompactCount(count) : '';
+    if (el.dataset.type === 'comment') {
+        const actions = el.closest('.reply_content')?.querySelector(':scope > .reply_actions_wrap > .reply_mobile_actions');
+        const item = actions?.querySelector('.reply_likers_action');
+        if (item) item.hidden = count === 0;
+        if (actions?.dataset.likersOnly) actions.hidden = count === 0;
+    }
 }
 
 function syncTooltipWithLikesList(el, tt, likesList) {
@@ -396,9 +422,10 @@ vkify.bindOnce('likeHandlers', () => {
                     ok = true;
                 }
             } else if (link) {
-                ok = window.ky
-                    ? (await window.ky.post(link), true)
-                    : (await fetch(link, { method: 'POST', credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } })).ok;
+                const response = window.ky
+                    ? await window.ky.post(link)
+                    : await fetch(link, { method: 'POST', credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+                ok = response.ok && (type !== 'comment' || (await response.json())?.success === true);
             }
         } catch { }
 
@@ -424,7 +451,11 @@ vkify.bindOnce('likeHandlers', () => {
             }
         }
 
-        btn.attr('data-vkify-like-pending', '0');
+        if (type !== 'comment') {
+            btn.attr('data-vkify-like-pending', '0');
+        } else if (ok) {
+            updateButtonLikesCount(el, nextLikes);
+        }
 
         let serverCount = ok ? nextLikes : currentLikes;
         let serverItems = null;
@@ -450,6 +481,7 @@ vkify.bindOnce('likeHandlers', () => {
             } catch { }
         }
 
+        if (type === 'comment') btn.attr('data-vkify-like-pending', '0');
         refreshLikeFaces(btn, ok ? nextLiked : isLiked, serverCount, serverItems);
         return false;
     });
@@ -627,6 +659,11 @@ vkify.bindOnce('likesTooltip', () => {
             const rowsEl = node.find('#wk_likes_rows').first();
             if (rowsEl && items.length) {
                 rowsEl.insertAdjacentHTML('beforeend', items.map(item => this._renderFanRow(item)).join(''));
+            } else if (this.totalCount === 0 && this.loadedCount === 0) {
+                const contentEl = node.find('#wk_likes_content').first();
+                if (contentEl && !contentEl.querySelector('.content_page_error')) {
+                    contentEl.insertAdjacentHTML('beforeend', renderLikersEmptyState());
+                }
             }
 
             node.find('#wk_likes_more_link').remove();
@@ -664,7 +701,7 @@ vkify.bindOnce('likesTooltip', () => {
             win.id = id;
 
             try {
-                const res = await win._loadLikers(0);
+                const [res] = await Promise.all([win._loadLikers(0), vkify.ensureStyle('likes')]);
                 const count = Number(res?.count) || 0;
                 const titleHtml = `<ul class="ui_tabs clear_fix ui_tabs_header ui_tabs_box">`
                     + `<li id="likes_tab_likes">`
