@@ -17,8 +17,8 @@ const yearDelimiterTpl = Hb.compile(
 );
 
 const photoElementTpl = Hb.compile(
-    `<div class="album-photo masonry-item scroll_node" data-photo-id="{{id}}">
-        <a href="/photo{{id}}" onclick="PhotoViewer.openById('{{viewer_id}}', event)">
+    `<div class="album-photo masonry-item scroll_node" data-photo-id="{{id}}" data-viewer-id="{{viewer_id}}">
+        <a href="{{photo_href}}">
             <img class="album-photo--image" src="{{url_small}}" alt="{{description}}" loading="lazy">
         </a>
     </div>`
@@ -47,7 +47,8 @@ vkify.once("initAlbumPhotosLoader", () => {
             photosLoaded: 0,
             totalPhotos: 0,
             isLoadingMore: false,
-            detachAutoLoader: null
+            detachAutoLoader: null,
+            photosByViewerId: new Map()
         };
 
         const elements = {
@@ -80,6 +81,8 @@ vkify.once("initAlbumPhotosLoader", () => {
                 byYear[year].push({
                     id: `${photo.owner_id}_${photo.id}`,
                     viewer_id: `${photo.owner_id}_${photo.id}${photo.access_key ? '_' + photo.access_key : ''}`,
+                    photo_href: `/photo${photo.owner_id}_${photo.id}${photo.access_key ? '?key=' + encodeURIComponent(photo.access_key) : ''}`,
+                    api_item: photo,
                     url_small: photo.src_big || photo.src,
                     url_large: photo.src_xbig || photo.src_big || photo.src,
                     description: photo.text || '',
@@ -133,7 +136,10 @@ vkify.once("initAlbumPhotosLoader", () => {
                     insertYearSection(periodDiv, parseInt(year));
                     yearContainer = container;
                 }
-                photos.forEach(photo => yearContainer.appendChild(createPhotoElement(photo)));
+                photos.forEach(photo => {
+                    state.photosByViewerId.set(photo.viewer_id, photo.api_item);
+                    yearContainer.appendChild(createPhotoElement(photo));
+                });
             });
         };
 
@@ -191,6 +197,7 @@ vkify.once("initAlbumPhotosLoader", () => {
 
                 elements.container.innerHTML = '';
                 state.photosLoaded = 0;
+                state.photosByViewerId.clear();
                 photosSection.style.display = 'block';
                 updateHeaderCount(state.totalPhotos);
             }
@@ -323,6 +330,33 @@ vkify.once("initAlbumPhotosLoader", () => {
         };
 
         elements.showMoreBtn?.addEventListener('click', () => handleLoadMore(elements.showMoreBtn));
+        elements.container?.addEventListener('click', (event) => {
+            const link = event.target.closest?.('.album-photo a[href^="/photo"]');
+            if (!link || !elements.container.contains(link) || event.defaultPrevented
+                || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey
+                || typeof PhotoViewer === 'undefined' || typeof PhotoViewer.openById !== 'function') return;
+            const viewerId = link.closest('.album-photo')?.dataset.viewerId;
+            if (!viewerId) return;
+            let offset = state.photosLoaded;
+            let total = state.totalPhotos;
+            PhotoViewer.openById(viewerId, event, {
+                type: 'custom',
+                customContext: Array.from(state.photosByViewerId.values()),
+                totalItemsCount: total,
+                async loadNextPage() {
+                    if (offset >= total) return { items: [], hasMore: false };
+                    const result = await fetchPhotos(offset);
+                    if (!Array.isArray(result?.items)) throw new Error('Could not load more recent photos');
+                    offset += result.items.length;
+                    total = result.count;
+                    return {
+                        items: result.items.filter(photo => !isSystemPhoto(photo)),
+                        total,
+                        hasMore: result.items.length > 0 && offset < total
+                    };
+                }
+            });
+        });
 
         init();
     };

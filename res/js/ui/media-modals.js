@@ -76,7 +76,55 @@ vkify.once('mediaModals', function () {
         top._viewer.slide(e.keyCode === 37 ? -1 : 1);
     });
 
-    PhotoViewer.openById = async function (ids, event = null) {
+    document.addEventListener('click', (e) => {
+        const link = e.target.closest?.('.ovk-photo-view-dimmer .sort_link');
+        if (!link) return;
+        const top = window.messagebox_stack?.at(-1);
+        const viewer = top?._viewer;
+        if (!top?.getNode().nodes[0]?.contains(link)
+            || !(viewer instanceof PhotoViewer || viewer instanceof VideoViewer || viewer instanceof PostViewer)
+            || !viewer.currentItem) return;
+        const sort = new URL(link.href, location.href).searchParams.get('sort');
+        if (sort !== 'asc' && sort !== 'desc') return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        viewer._updDetailsUrlForCurrentEntry(new URLSearchParams({ sort }));
+    }, true);
+
+    function paginatePhotoContext(viewer, context) {
+        viewer.totalItemsCount = context.totalItemsCount;
+        let hasMore = viewer.count < context.totalItemsCount;
+        let loading = false;
+        const slide = viewer.slide.bind(viewer);
+        viewer.slide = async function (direction) {
+            if (loading || viewer.isSliding) return;
+            // Don't wrap to the last loaded photo while there are still more pages.
+            if (hasMore && direction < 0 && viewer.currentIndex === 0) return;
+            if (hasMore && direction > 0 && viewer.currentIndex === viewer.count - 1) {
+                loading = true;
+                const currentId = viewer.currentId;
+                const count = viewer.count;
+                try {
+                    while (hasMore && viewer.count === count) {
+                        const page = await context.loadNextPage();
+                        if (!window.messagebox_stack?.includes(viewer.modal) || viewer.modal.hidden) return;
+                        if (page.total != null) viewer.totalItemsCount = page.total;
+                        hasMore = page.hasMore;
+                        page.items.forEach(item => viewer._appendApiItem(item));
+                    }
+                    if (viewer.currentId !== currentId) return;
+                } catch (error) {
+                    console.error(error);
+                    return;
+                } finally {
+                    loading = false;
+                }
+            }
+            return slide(direction);
+        };
+    }
+
+    PhotoViewer.openById = async function (ids, event = null, context = null) {
         if (ids && (typeof ids.preventDefault === 'function' || ids.target || ids instanceof Event)) {
             const t = ids;
             ids = event;
@@ -92,11 +140,12 @@ vkify.once('mediaModals', function () {
         CMessageBox.toggleLoader(true);
         try {
             const viewer = new PhotoViewer();
-            viewer.setContext({
-                type: 'ids',
-                id: openId,
-            });
+            const isCustomContext = context?.type === 'custom';
+            viewer.setContext(context || { type: 'ids', id: openId });
+            if (isCustomContext) viewer.context.customContext = context.customContext;
+            if (context?.post_type) viewer.context.post_type = context.post_type;
             await viewer.initalizeContext(null, openId);
+            if (isCustomContext && typeof context.loadNextPage === 'function') paginatePhotoContext(viewer, context);
             viewer.open();
             CMessageBox.toggleLoader(false);
 
@@ -113,6 +162,14 @@ vkify.once('mediaModals', function () {
         CMessageBox.toggleLoader(false);
     };
 
+    PhotoViewer.openCommentById = function (id, commentId, event = null) {
+        return PhotoViewer.openById(id, event, {
+            type: 'post',
+            id: `1_${commentId}`,
+            post_type: 'comment'
+        });
+    };
+
     function isMobilePhotoView() {
         try {
             return typeof window !== 'undefined' && !!window.isMobile && window.isMobile();
@@ -122,6 +179,9 @@ vkify.once('mediaModals', function () {
     }
 
     function createMobilePhotoFrame() {
+        const backIcon = document.documentElement.classList.contains('platform-ios')
+            ? '<svg width="24" height="24" viewBox="0 0 24 24"><use href="#chevron-left-outline-24"></use></svg>'
+            : '<svg width="28" height="28" viewBox="0 0 28 28"><use href="#arrow-left-outline-28"></use></svg>';
         return u(`
         <div class="ovk-photo-view-dimmer">
             <div class="ovk-photo-view-window">
@@ -129,7 +189,7 @@ vkify.once('mediaModals', function () {
                     <div class="mobile-photo-header">
                         <div class="mph-left">
                             <div id="__modal_photo_close" class="pv_back_btn" style="cursor:pointer;">
-                                <svg width="28" height="28" viewBox="0 0 28 28"><use href="#arrow-left-outline-28"></use></svg>
+                                ${backIcon}
                             </div>
                             <div class="pv_title_group">
                                 <div class="pv_album_name"><div id="photo_com_title_photos"></div></div>
@@ -172,6 +232,9 @@ vkify.once('mediaModals', function () {
                     <div class="pv_left">
                         <div class="pv_photo photo_viewer_wrapper">
                             <img id="ovk-photo-img" style="display:none">
+                            <div class="pv_fs_wrap" hidden>
+                                <button type="button" class="pv_fs_btn photo_top_fullscreen" aria-label="${window.vkifylang?.player_fullscreen_tip || 'Fullscreen'}" title="${window.vkifylang?.player_fullscreen_tip || 'Fullscreen'}"><span aria-hidden="true"></span></button>
+                            </div>
                             <div class="pv_nav_left ovk-photo-slide-left">
                                 <div class="pv_nav_btn"></div>
                                 <div class="pv_nav_arrow"></div>
@@ -191,9 +254,174 @@ vkify.once('mediaModals', function () {
                     </div>
                     <div class="pv_right ovk-photo-details ovk-modal-details"></div>
                 </div>
+                <div id="pv_fs_controls" hidden>
+                    <div id="pv_fs_topright" class="pv_fs_controls">
+                        <span id="pv_fs_num"></span>
+                        <button type="button" id="pv_fs_close" aria-label="${tr('close')}"><span id="pv_fs_close_btn"></span></button>
+                    </div>
+                    <div id="pv_fs_bottomleft" class="pv_fs_controls">
+                        <button type="button" id="pv_fs_slide_check"><span class="pv_fs_slide_check_icon"></span>${tr('show_slideshow')}</button>
+                        <div id="pv_fs_slide_speed_wrap">
+                            <div id="pv_fs_slide_about"></div>
+                            <div id="pv_fs_slide_speed">
+                                <div id="pv_fs_slide_speed_back"></div>
+                                <div id="pv_fs_slide_speed_line"><div id="pv_fs_slide_speed_ctrl"></div></div>
+                                <input type="range" min="1" max="15" value="5" aria-label="${tr('show_slideshow')}">
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" id="pv_fs_left_wrap" class="pv_fs_controls" aria-label="${tr('paginator_back')}"><span id="pv_fs_left"></span></button>
+                    <button type="button" id="pv_fs_right_wrap" class="pv_fs_controls" aria-label="${tr('show_more')}"><span id="pv_fs_right"></span></button>
+                </div>
             </div>
         </div>
         `);
+    }
+
+    function attachFullscreenPhotoControls(viewer) {
+        const node = viewer.modal.getNode().nodes[0];
+        const win = node.querySelector('.ovk-photo-view-window');
+        const controls = win?.querySelector('#pv_fs_controls');
+        if (!controls || !win.requestFullscreen) {
+            win?.querySelector('.photo_top_fullscreen')?.remove();
+            return null;
+        }
+        const speed = controls.querySelector('input[type="range"]');
+        const speedLine = controls.querySelector('#pv_fs_slide_speed_line');
+        const about = controls.querySelector('#pv_fs_slide_about');
+        const info = controls.querySelector('#pv_fs_num');
+        let active = false;
+        let playing = false;
+        let destroyed = false;
+        let hideTimer = null;
+        let slideTimer = null;
+        let suppressEscapeUntil = 0;
+        const savedSpeed = Number(localStorage.getItem('vkify.photo.slideSpeed'));
+        speed.value = String(savedSpeed >= 1 && savedSpeed <= 15 ? savedSpeed : 5);
+
+        const clearTimers = () => {
+            clearTimeout(hideTimer);
+            clearTimeout(slideTimer);
+            hideTimer = slideTimer = null;
+        };
+        const schedule = () => {
+            clearTimeout(slideTimer);
+            if (!active || !playing || viewer.count <= 1) return;
+            slideTimer = setTimeout(async () => {
+                if (!active || destroyed) return;
+                await viewer.slide(1);
+                schedule();
+            }, Number(speed.value) * 1000);
+        };
+        const reveal = () => {
+            if (!active) return;
+            win.classList.add('pv_fs_shown');
+            win.classList.remove('pv_fs_nocursor');
+            clearTimeout(hideTimer);
+            hideTimer = setTimeout(() => {
+                if (!active || controls.querySelector('.pv_fs_controls:hover')) return;
+                win.classList.remove('pv_fs_shown');
+                win.classList.add('pv_fs_nocursor');
+            }, 3000);
+        };
+        const update = () => {
+            const multiple = viewer.count > 1;
+            info.textContent = multiple ? `${viewer.currentIndex + 1} / ${viewer.totalItemsCount || viewer.count}` : '';
+            win.classList.toggle('pv_fs_one', !multiple);
+            controls.querySelector('#pv_fs_bottomleft').classList.toggle('pv_fs_slide_on', playing);
+            speedLine.style.width = `${(Number(speed.value) - 1) * 100 / 14}%`;
+            about.textContent = `${speed.value} s`;
+            schedule();
+        };
+        const onFullscreenChange = () => {
+            if (document.fullscreenElement === win) {
+                active = true;
+                viewer.setMode('pptx');
+                win.classList.add('vkify-fs-photo');
+                controls.hidden = false;
+                update();
+                reveal();
+            } else if (active) {
+                suppressEscapeUntil = performance.now() + 400;
+                active = false;
+                playing = false;
+                clearTimers();
+                win.classList.remove('vkify-fs-photo', 'pv_fs_shown', 'pv_fs_nocursor');
+                controls.hidden = true;
+                if (!destroyed && viewer.modal) viewer.setMode('vk');
+            }
+        };
+        const onKeydown = (e) => {
+            if (active && e.key === 'Escape') {
+                suppressEscapeUntil = performance.now() + 400;
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                document.exitFullscreen();
+                return;
+            }
+            if (!active || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+            if (e.target.closest?.('input, textarea, [contenteditable]')) return;
+            e.preventDefault();
+            if (viewer.count > 1) viewer.slide(e.key === 'ArrowLeft' ? -1 : 1);
+        };
+        const onKeyup = (e) => {
+            if (e.key === 'Escape' && (active || performance.now() < suppressEscapeUntil)) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+            }
+        };
+        const onMove = (e) => {
+            reveal();
+            const left = e.clientX < win.getBoundingClientRect().width / 2;
+            controls.querySelector('#pv_fs_left').classList.toggle('pv_fs_over', left);
+            controls.querySelector('#pv_fs_right').classList.toggle('pv_fs_over', !left);
+        };
+        document.addEventListener('fullscreenchange', onFullscreenChange);
+        document.addEventListener('keydown', onKeydown);
+        document.addEventListener('keyup', onKeyup, true);
+        win.addEventListener('pointermove', onMove);
+        win.querySelector('.pv_photo').addEventListener('click', (e) => {
+            if (!active || viewer.count <= 1) return;
+            const left = e.clientX < win.getBoundingClientRect().width / 2;
+            viewer.slide(left ? -1 : 1);
+        });
+        controls.addEventListener('pointerleave', reveal);
+        win.querySelector('.photo_top_fullscreen').addEventListener('click', async () => {
+            try {
+                await win.requestFullscreen();
+            } catch (err) {
+                console.warn('Photo fullscreen unavailable:', err);
+            }
+        });
+        controls.querySelector('#pv_fs_close').addEventListener('click', () => document.exitFullscreen());
+        controls.querySelector('#pv_fs_left_wrap').addEventListener('click', () => viewer.slide(-1));
+        controls.querySelector('#pv_fs_right_wrap').addEventListener('click', () => viewer.slide(1));
+        controls.querySelector('#pv_fs_slide_check').addEventListener('click', () => {
+            playing = !playing;
+            update();
+            reveal();
+        });
+        speed.addEventListener('input', () => {
+            localStorage.setItem('vkify.photo.slideSpeed', speed.value);
+            update();
+            about.classList.add('highlighted');
+            clearTimeout(about._highlightTimer);
+            about._highlightTimer = setTimeout(() => about.classList.remove('highlighted'), 3000);
+        });
+        return {
+            update,
+            destroy() {
+                destroyed = true;
+                clearTimers();
+                clearTimeout(about._highlightTimer);
+                document.removeEventListener('fullscreenchange', onFullscreenChange);
+                document.removeEventListener('keydown', onKeydown);
+                document.removeEventListener('keyup', onKeyup, true);
+                win.removeEventListener('pointermove', onMove);
+                controls.removeEventListener('pointerleave', reveal);
+                if (document.fullscreenElement === win) document.exitFullscreen();
+            }
+        };
     }
 
     function attachMobilePhotoGestures(viewer) {
@@ -448,6 +676,22 @@ vkify.once('mediaModals', function () {
             if (this.count > 1) this.slide(1);
         });
 
+        this._fsControls?.destroy();
+        this._fsControls = attachFullscreenPhotoControls(this);
+        const fullscreenButtonWrap = this.modal.getNode().find('.pv_fs_wrap').first();
+        if (this._fsControls && fullscreenButtonWrap) {
+            // The stylesheet must be ready before the click that grants fullscreen activation.
+            vkify.ensureStyle('fullscreen_pv').then(() => {
+                fullscreenButtonWrap.hidden = false;
+            }).catch(error => console.warn(error));
+        }
+        const originalExit = this.modal.__exitDialog.bind(this.modal);
+        this.modal.__exitDialog = (...args) => {
+            this._fsControls?.destroy();
+            this._fsControls = null;
+            return originalExit(...args);
+        };
+
         if (this._mobileGestures && typeof this._mobileGestures.destroy === 'function') {
             try {
                 this._mobileGestures.destroy();
@@ -479,6 +723,7 @@ vkify.once('mediaModals', function () {
         if (!this.modal) return;
         const show = this.count > 1;
         this.modal.getNode().find('.pv_nav_left, .pv_nav_right').nodes.forEach(n => { n.style.display = show ? '' : 'none'; });
+        this._fsControls?.update();
 
         const img = this.modal.getNode().find('#ovk-photo-img').nodes[0];
         const photo = this.modal.getNode().find('.pv_photo').nodes[0];
@@ -1048,6 +1293,7 @@ vkify.once('mediaModals', function () {
             const [htmls] = await Promise.all([
                 msg._downloadPage(id),
                 msg.loadWallContext(),
+                vkify.ensureStyle('wkview'),
             ]);
 
             CMessageBox.toggleLoader(false);
