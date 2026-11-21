@@ -4,10 +4,13 @@
     if (!window.vkify) return;
 
     vkify.bindOnce('leftMenuEditor', () => {
-        document.addEventListener('click', event => {
+        document.addEventListener('click', async event => {
             const trigger = event.target.closest('[data-left-menu-editor]');
             if (!trigger) return;
             event.preventDefault();
+            if (!document.querySelector('#settings_menu_options')) return;
+            await vkify.ensureStyle('menu-editor');
+            if (!trigger.isConnected) return;
             openEditor(trigger);
         });
         vkify.onPage(decorateSidebar);

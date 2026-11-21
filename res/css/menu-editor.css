@@ -83,7 +83,7 @@
     width: 34px;
     height: 34px;
     overflow: hidden;
-    border-radius: var(--tooltip-border-radius);
+    border-radius: var(--page-border-radius);
     background: var(--page-background-color--secondary);
     color: var(--post-attach-icon-color);
 }
