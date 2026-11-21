@@ -1,12 +1,17 @@
 {extends "../@listView.latte"}
 {var $Manager = openvk\Web\Models\Entities\Manager::class}
-{var $iterator = $onlyShowManagers ? $managers : $followers}
-{var $count    = $paginatorConf->count}
+{var $canManage = $club->canBeModifiedBy($thisUser ?? null)}
+{var $adminListDisplay = $club->getAdministratorsListDisplay()}
+{var $owner = $club->getOwner()}
+{var $ownerId = $owner->getId()}
+{var $publicAdmins = $canManage || $adminListDisplay == 1}
+{var $iterator = $onlyShowManagers
+    ? ($publicAdmins ? $managers : ($adminListDisplay == 0 && $owner ? [$owner] : []))
+    : $followers}
+{var $count    = $onlyShowManagers && !$publicAdmins ? sizeof($iterator) : ($onlyShowManagers && !$canManage && $adminListDisplay == 1 ? $club->getManagersCount(true) : $paginatorConf->count)}
 {var $page     = $paginatorConf->page}
 {var $perPage  = 6}
 {var $row_class = 'group_l_row group_member_row'}
-{var $canManage = $club->canBeModifiedBy($thisUser ?? null)}
-{var $ownerId = $club->getOwner()->getId()}
 
 {block title}{_followers} {$club->getCanonicalName()}{/block}
 
@@ -55,7 +60,9 @@
     {var $user    = $x instanceof $Manager ? $x->getUser() : $x}
     {var $manager = $x instanceof $Manager ? $x : $club->getManager($user, !$canManage)}
     {var $isOwner = $ownerId === $user->getId()}
-    {var $showAdministrator = $isOwner ? !$club->isOwnerHidden() || $canManage : $manager !== null}
+    {var $showAdministrator = ($isOwner || $manager !== null) && ($canManage
+        || ($adminListDisplay == 0 && $isOwner)
+        || ($adminListDisplay == 1 && ($isOwner ? !$club->isOwnerHidden() : true)))}
     <div class="group_u_info">
         <a class="group_u_title" href="{$user->getURL()}">{$user->getCanonicalName()}</a>
         {var $showAge = $user->getBirthday() && $user->getBirthdayPrivacy() == 0}
@@ -63,8 +70,14 @@
             {$user->getCity()}{if $user->getCity() && $showAge}, {/if}{if $showAge}{tr('years', $user->getAge())}{/if}
         </div>
         <div class="group_u_info_row" n:ifcontent>
-            <span n:if="$showAdministrator">{_administrator}</span>
-            {if $isOwner || $manager}
+            <span n:if="$showAdministrator">
+                {if $isOwner}
+                    {_owner}
+                {else}
+                    {_administrator}
+                {/if}
+            </span>
+            {if $canManage && ($isOwner || $manager)}
                 <span class="divider"></span>
                 {var $hidden = $isOwner ? $club->isOwnerHidden() : $manager->isHidden()}
                 <a href="/club{$club->getId()}/setAdmin?user={$user->getId()}&hidden={(int) !$hidden}&hash={rawurlencode($csrfToken)}">
@@ -72,7 +85,7 @@
                 </a>
             {/if}
         </div>
-        {if $manager && !empty($manager->getComment()) || $isOwner && !empty($club->getOwnerComment()) && (!$club->isOwnerHidden() || $canManage)}
+        {if $showAdministrator && !empty($isOwner ? $club->getOwnerComment() : $manager->getComment())}
             <div class="group_u_desc">{if $isOwner}{$club->getOwnerComment()}{else}{$manager->getComment()}{/if}</div>
         {/if}
         <div class="group_u_info_row group_u_member_links" n:if="$canManage && !$isOwner">
