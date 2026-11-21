@@ -361,23 +361,12 @@
         font-weight: 400;
         color: var(--text-color--secondary);
     }
-    .appbar-tabs-menu-item--active,
-    .appbar-tabs-menu-item--active .appbar-tabs-menu-link {
-        color: inherit;
-        opacity: 0.95;
-    }
     .appbar-tabs-menu-item--subitem .appbar-tabs-menu-link {
-        padding-left: 32px !important;
+        padding-inline-start: 32px !important;
         font-size: 14px;
     }
-    .appbar-tabs-menu-item--subitem .appbar-tabs-menu-label {
-        color: var(--text-color);
-        opacity: 0.9;
-    }
-    .appbar-tabs-menu-item--subitem.appbar-tabs-menu-item--active .appbar-tabs-menu-label {
-        color: var(--link-color);
+    .appbar-tabs-menu-link[aria-current="page"] {
         font-weight: 500;
-        opacity: 1;
     }
     .appbar-tabs-menu-extra {
         margin-left: auto;
@@ -4057,8 +4046,7 @@
         transition: background-color 250ms;
     }
     .mobile-info-row:hover,.mobile-scroll-card:hover,.ui_tabs .ui_tab:hover,.sidebar_inner .link:hover,
-    #ctx_menu a:hover,
-    .ui_actions_menu a.appbar-tabs-menu-item--active {
+    #ctx_menu a:hover {
         background-color: rgba(122,122,122,.1);
     }
     .mobile-info-row:active,.mobile-scroll-card:active,.ui_tabs .ui_tab:active,.sidebar_inner .link:active,

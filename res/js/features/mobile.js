@@ -500,7 +500,8 @@
         });
         if (items.length === 0) return;
 
-        const activeItem = items.find((item) => item.active) || null;
+        const activeItem = items.find((item) => item.active && item.isSubitem)
+            || items.find((item) => item.active);
         const originalTitleHTML = titleEl.innerHTML;
         const originalTitleText = (titleEl.textContent || '').trim();
 
@@ -514,7 +515,6 @@
         items.forEach((item) => {
             const row = document.createElement('div');
             let itemCls = 'appbar-tabs-menu-item';
-            if (item.active) itemCls += ' appbar-tabs-menu-item--active';
             if (item.isSubitem) itemCls += ' appbar-tabs-menu-item--subitem';
             row.className = itemCls;
 
@@ -522,7 +522,7 @@
             link.setAttribute('href', item.href);
             if (item.onclick) link.setAttribute('onclick', item.onclick);
             link.className = 'appbar-tabs-menu-link';
-            if (item.active) link.setAttribute('aria-current', 'page');
+            if (item === activeItem) link.setAttribute('aria-current', 'page');
 
             const labelSpan = document.createElement('span');
             labelSpan.className = 'appbar-tabs-menu-label';
@@ -605,8 +605,6 @@
                 appbarExtraEl = extraBtnWrap;
             }
         }
-
-        tabsRoot.remove();
 
         tabsMenuState = {
             wrap: wrap,
