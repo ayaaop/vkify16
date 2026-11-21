@@ -6,26 +6,13 @@
 }
 
 .medadd_poll .medadd_h {
-    margin: 12px 0 0;
     color: var(--text-color--tertiary);
     font-size: 12.5px;
     line-height: 12.5px;
     font-weight: 700;
 }
-
-.medadd_poll .medadd_poll_question,
-.medadd_poll .medadd_poll_answer,
-.medadd_poll .medadd_poll_answer_add {
-    box-sizing: border-box;
-    width: 100%;
-    min-width: 0;
-    height: 30px;
-    padding: 5px 9px 7px;
-    border: 1px solid var(--border-color--secondary);
-    border-radius: 3px;
-    background: var(--page-background-color);
-    color: var(--text-color);
-    font: inherit;
+.medadd_poll .medadd_h:not(:first-child) {
+    margin-top: 12px;
 }
 
 .medadd_poll .medadd_poll_question {
@@ -57,7 +44,7 @@
 }
 
 .medadd_poll .medadd_poll_remove {
-    top: 17px;
+    top: 8px;
     right: 9px;
     z-index: 1;
     width: 14px;
@@ -78,7 +65,7 @@
     width: 12px;
     height: 12px;
     display: block;
-    margin: 0;
+    margin: 0 auto;
 }
 
 .medadd_poll .medadd_poll_answer_wrap:hover .page_media_x {
@@ -118,6 +105,23 @@
 
 .medadd_poll .medadd_c_pollerror:not(:empty) {
     margin-top: 10px;
+}
+
+@media (max-width: 768px) {
+    .composer .medadd_poll {
+        margin-inline: 12px;
+    }
+    .medadd_poll :is(.medadd_poll_question, .medadd_poll_answer, .medadd_poll_answer_add) {
+        min-height: 44px;
+    }
+    .medadd_poll .medadd_poll_answer {
+        padding-right: 44px;
+    }
+    .medadd_poll .medadd_poll_answer_remove {
+        width: 44px;
+        height: 44px;
+        margin: auto 0;
+    }
 }
 
 @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {

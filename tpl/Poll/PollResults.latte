@@ -15,8 +15,10 @@
 {/if}
 
 <div class="poll" data-id="{$id}">
-    <span class="nobold meta">{$meta}</span>
-    <h4>{$title}</h4>
+    <div class="poll-header">
+        <h4>{$title}</h4>
+        <span class="nobold meta">{$meta}</span>
+    </div>
     <div class="poll-results">
         <div n:foreach="$results->options as $option" class="poll-result">
             {if $isAnon}

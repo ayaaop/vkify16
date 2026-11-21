@@ -133,7 +133,7 @@
             const answer = document.createElement('input');
             answer.type = 'text';
             answer.className = 'text dark medadd_c_polla medadd_poll_answer';
-            answer.placeholder = tr('poll_add_option');
+            answer.placeholder = tr('text');
             answer.maxLength = 255;
             answer.value = value;
             const removeAnswer = document.createElement('button');
@@ -177,7 +177,6 @@
         while (answers.childElementCount < 2) addAnswer();
         add.addEventListener('click', () => addAnswer()?.focus());
         editor.addEventListener('input', sync);
-        editor.addEventListener('change', sync);
         editor.addEventListener('keydown', event => {
             if (event.key !== 'Enter' || !event.target.matches('.medadd_c_pollq, .medadd_c_polla')) return;
             event.preventDefault();
@@ -221,11 +220,13 @@
         return true;
     }
 
-    document.addEventListener('click', event => {
+    document.addEventListener('click', async event => {
         const trigger = event.target.closest('.attach_poll');
         const form = trigger?.closest('.post-buttons')?.closest('form');
-        if (!form || !openPoll(form)) return;
+        if (!form || !form.querySelector('input[name="poll"]')) return;
         event.preventDefault();
         event.stopPropagation();
+        await vkify.ensureStyle('poll-editor');
+        if (form.isConnected) openPoll(form);
     }, true);
 })();

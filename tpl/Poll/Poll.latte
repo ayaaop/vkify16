@@ -15,8 +15,10 @@
 {/if}
 
 <div class="poll">
-    <span class="nobold meta">{$meta}</span>
-    <h4>{$title}</h4>
+    <div class="poll-header">
+        <h4>{$title}</h4>
+        <span class="nobold meta">{$meta}</span>
+    </div>
     <form onsubmit="pollFormSubmit(event, this)" data-multi="{$multiple ? '1' : '0'}" data-pid="{$id}">
         <div class="poll-options">
             <div n:foreach="$options as $oid => $option" class="poll-option">
