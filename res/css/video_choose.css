@@ -53,6 +53,12 @@
 .ovk-msg-all:has(#video_choose_box) .ovk-diag-action:empty {
   display: none;
 }
+#video_choose_box .video_subtab_pane_all:has(.ui_load_more_btn_wrap) {
+  padding-bottom: 0;
+}
+#video_choose_box .picker-items > .ui_load_more_btn_wrap {
+  margin-inline: -20px;
+}
 @media (min-resolution: 192dpi) {
   #video_choose_box .video_item .video_item_thumb_wrap {
     background-image: url("../icons/video_empty_2x.png");

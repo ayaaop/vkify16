@@ -2184,6 +2184,9 @@
     #photos_choose_wrap .photos_choose_rows {
         padding: 8px;
     }
+    #photos_choose_wrap .ui_load_more_btn_wrap {
+        padding-inline: 8px;
+    }
     #photos_choose_wrap .photos_choose_row {
         width: calc(33.333% - 5px);
         height: auto;

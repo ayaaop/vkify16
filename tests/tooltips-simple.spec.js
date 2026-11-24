@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const script = fs.readFileSync(path.join(__dirname, '../res/js/ui/tooltips-simple.js'), 'utf8');
+const script = fs.readFileSync(path.join(__dirname, '../res/js/ui/tooltips_simple.js'), 'utf8');
 
 test.beforeEach(async ({ page }) => {
     await page.setContent(`

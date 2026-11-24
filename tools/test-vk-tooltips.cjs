@@ -15,13 +15,13 @@ test('themed tooltip call sites use VK-style inline showTitle/showTooltip', () =
         '../tpl/Support/View.latte',
         '../tpl/components/comment.latte',
         '../tpl/components/textArea.latte',
-        '../res/js/ui/music-popup.js',
+        '../res/js/ui/audioplayer.js',
         '../res/js/features/wall.js',
-        '../res/js/features/player.js',
-        '../res/js/features/photo-editor.js',
-        '../res/js/features/attachment-picker.js',
+        '../res/js/features/html5video.js',
+        '../res/js/features/pe.js',
+        '../res/js/features/ui_media_selector.js',
         '../res/js/messenger/components/fastchats.js',
-        '../res/js/messenger/components/attachment-menu.js',
+        '../res/js/messenger/components/attachment_menu.js',
     ];
     for (const file of files) {
         const source = fs.readFileSync(path.join(__dirname, file), 'utf8');
@@ -87,7 +87,7 @@ test('VK title tooltips use live text, direction, and hover-aware hiding', async
         setTimeout,
         clearTimeout,
     };
-    vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../res/js/ui/tooltips-simple.js'), 'utf8'), context);
+    vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../res/js/ui/tooltips_simple.js'), 'utf8'), context);
 
     context.window.showTitle(el, null, null, { dir: 'down' });
     await new Promise((resolve) => setTimeout(resolve, 5));

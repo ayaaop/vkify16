@@ -5,29 +5,6 @@
     color: var(--text-color--tertiary)
 }
 
-.footer_wrap {
-    margin: 0;
-    line-height: 1.36em;
-    padding: 16px 10px 35px;
-    text-align: center;
-}
-
-.footer_wrap .footer_copy {
-    float: left;
-}
-
-.footer_wrap .footer_lang {
-    float: right;
-}
-
-.footer_wrap .footer_lang a {
-    margin-left: 5px;
-}
-
-.footer_wrap .footer_links a {
-    padding: 2px 5px;
-}
-
 div.container_gray > form > table {
     width: 45%;
 }

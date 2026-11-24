@@ -3,7 +3,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const routerScript = fs.readFileSync(path.join(__dirname, '../res/js/core/router.js'), 'utf8');
+const vkifyScript = fs.readFileSync(path.join(__dirname, '../res/js/core/vkify.js'), 'utf8');
+const bootstrapScript = fs.readFileSync(path.join(__dirname, '../res/js/core/static_bootstrap.js'), 'utf8');
 const origin = 'http://router.test';
+const assets = '/themepack/vkify16/test/resource';
 
 function pageHtml(body, assets = '') {
     return `<!doctype html><html><head><title>Test</title>
@@ -34,9 +37,11 @@ function pageWithHeader(body, userId, name = '', count = 0) {
 
 test.beforeEach(async ({ page }) => {
     await page.route(`${origin}/start`, route => route.fulfill({ contentType: 'text/html', body: pageHtml('old page') }));
+    await page.route(`${origin}${assets}/js/core/vkify.js`, route => route.fulfill({ contentType: 'application/javascript', body: vkifyScript }));
     await page.goto(`${origin}/start`);
+    await page.addScriptTag({ url: `${origin}${assets}/js/core/vkify.js` });
     await page.evaluate(() => {
-        window.vkify = { ready: () => {}, onPageLifecycle: () => {}, runPageLifecycle: async () => {} };
+        Object.assign(window.vkify, { ready: () => {}, onPageLifecycle: () => {}, runPageLifecycle: async () => {} });
         window.setBaseTitle = title => { document.title = title; };
         window.makeError = message => {
             const error = document.createElement('div');
@@ -66,6 +71,40 @@ test.beforeEach(async ({ page }) => {
     await page.addScriptTag({ content: routerScript });
 });
 
+test('router Back targets only a known page entry and restores it through popstate', async ({ page }) => {
+    expect(await page.evaluate(() => router.canNavigateBack())).toBe(false);
+    await page.route(`${origin}/next`, route => route.fulfill({
+        contentType: 'text/html', body: pageHtml('next page')
+    }));
+    await page.evaluate(() => router.route({ url: '/next' }));
+    expect(await page.evaluate(() => ({
+        canGoBack: router.canNavigateBack(),
+        target: history.state.vkify.back.url,
+        kind: history.state.vkify.kind
+    }))).toEqual({ canGoBack: true, target: `${origin}/start`, kind: 'page' });
+    expect(await page.evaluate(() => router.navigateBack())).toBe(true);
+    await expect(page).toHaveURL(`${origin}/start`);
+    await expect(page.locator('.page_body')).toContainText('old page');
+    expect(await page.evaluate(() => router.canNavigateBack())).toBe(false);
+});
+
+test('router Back skips UI history entries instead of reopening a modal URL', async ({ page }) => {
+    await page.route(`${origin}/next`, route => route.fulfill({
+        contentType: 'text/html', body: pageHtml('next page')
+    }));
+    await page.evaluate(() => {
+        router.updateHistory('/start?w=photo1', { kind: 'ui' });
+        router.updateHistory('/start?w=photo2', { kind: 'ui' });
+    });
+    await page.evaluate(() => router.route('/next'));
+    expect(await page.evaluate(() => history.state.vkify.back)).toMatchObject({
+        url: `${origin}/start`, steps: 3
+    });
+    expect(await page.evaluate(() => router.navigateBack())).toBe(true);
+    await expect(page).toHaveURL(`${origin}/start`);
+    await expect(page.locator('.page_body')).toContainText('old page');
+});
+
 test('waits for styles and scripts before swapping and executes scripts against the new page', async ({ page }) => {
     let releaseScript;
     let releaseStyle;
@@ -73,13 +112,13 @@ test('waits for styles and scripts before swapping and executes scripts against 
     const styleGate = new Promise(resolve => { releaseStyle = resolve; });
     await page.route(`${origin}/next`, route => route.fulfill({
         contentType: 'text/html',
-        body: pageHtml('new page<script src="/next.js"></script>', '<link rel="stylesheet" data-vkify-route-style="next" href="/next.css">'),
+        body: pageHtml('new page<script src="/assets/packages/static/next.js"></script>', '<link rel="stylesheet" data-vkify-route-style="next" href="/assets/packages/static/next.css">'),
     }));
-    await page.route(`${origin}/next.js`, async route => {
+    await page.route(`${origin}/assets/packages/static/next.js`, async route => {
         await scriptGate;
         await route.fulfill({ contentType: 'application/javascript', body: 'window.scriptPage = document.querySelector(".page_body").textContent;' });
     });
-    await page.route(`${origin}/next.css`, async route => {
+    await page.route(`${origin}/assets/packages/static/next.css`, async route => {
         await styleGate;
         await route.fulfill({ contentType: 'text/css', body: '.page_body { color: red; }' });
     });
@@ -101,10 +140,10 @@ test('reports failed assets and loads new versions on a later visit', async ({ p
     let fail = true;
     await page.route(`${origin}/next`, route => route.fulfill({
         contentType: 'text/html',
-        body: pageHtml(`new page<script src="/next.js${fail ? '' : '?v=2'}"></script>`, `<link rel="stylesheet" data-vkify-route-style="next" href="/next.css${fail ? '' : '?v=2'}">`),
+        body: pageHtml(`new page<script src="/assets/packages/static/next.js${fail ? '' : '?v=2'}"></script>`, `<link rel="stylesheet" data-vkify-route-style="next" href="/assets/packages/static/next.css${fail ? '' : '?v=2'}">`),
     }));
-    await page.route(`${origin}/next.js**`, route => fail ? route.abort() : route.fulfill({ contentType: 'application/javascript', body: 'window.scriptLoaded = true;' }));
-    await page.route(`${origin}/next.css**`, route => fail ? route.abort() : route.fulfill({ contentType: 'text/css', body: '.page_body { color: red; }' }));
+    await page.route(`${origin}/assets/packages/static/next.js**`, route => fail ? route.abort() : route.fulfill({ contentType: 'application/javascript', body: 'window.scriptLoaded = true;' }));
+    await page.route(`${origin}/assets/packages/static/next.css**`, route => fail ? route.abort() : route.fulfill({ contentType: 'text/css', body: '.page_body { color: red; }' }));
     await page.route(`${origin}/other`, route => route.fulfill({ contentType: 'text/html', body: pageHtml('other page') }));
 
     expect(await page.evaluate(() => router.route({ url: '/next' }))).toMatchObject({ committed: true });
@@ -112,7 +151,7 @@ test('reports failed assets and loads new versions on a later visit', async ({ p
     await expect(page.locator('.upLeftErrors')).toContainText('Failed to load script:');
     await expect(page.locator('.upLeftErrors')).toContainText('Failed to load style:');
     expect(await page.evaluate(() => router.managedStyleLinks.has('next'))).toBe(false);
-    expect(await page.evaluate(() => router._loadedScriptPaths.has(`${location.origin}/next.js`))).toBe(false);
+    expect(await page.evaluate(() => stManager.has('/assets/packages/static/next.js'))).toBe(false);
     fail = false;
     await page.evaluate(() => router.route({ url: '/other' }));
     await page.evaluate(() => router.route({ url: '/next' }));
@@ -123,14 +162,14 @@ test('reports failed assets and loads new versions on a later visit', async ({ p
 test('waits for assets when restoring a cached page', async ({ page }) => {
     let release;
     const gate = new Promise(resolve => { release = resolve; });
-    await page.route(`${origin}/cached.css`, async route => {
+    await page.route(`${origin}/assets/packages/static/cached.css`, async route => {
         await gate;
         await route.fulfill({ contentType: 'text/css', body: '.page_body { color: red; }' });
     });
     await page.evaluate(html => {
         router._pageCacheSet(`${location.origin}/cached`, html);
         window.routeResult = router.route({ url: '/cached', history: 'none' });
-    }, pageHtml('cached page', '<link rel="stylesheet" data-vkify-route-style="cached" href="/cached.css">'));
+    }, pageHtml('cached page', '<link rel="stylesheet" data-vkify-route-style="cached" href="/assets/packages/static/cached.css">'));
     await expect(page.locator('link[rel="preload"]')).toHaveCount(1);
     await expect(page.locator('.page_body')).toHaveText('old page');
     release();
@@ -186,9 +225,9 @@ test('waits for module scripts and executes them after the swap', async ({ page 
     let release;
     const gate = new Promise(resolve => { release = resolve; });
     await page.route(`${origin}/next`, route => route.fulfill({
-        contentType: 'text/html', body: pageHtml('module page<script type="module" src="/module.js"></script>'),
+        contentType: 'text/html', body: pageHtml('module page<script type="module" src="/assets/packages/static/module.js"></script>'),
     }));
-    await page.route(`${origin}/module.js`, async route => {
+    await page.route(`${origin}/assets/packages/static/module.js`, async route => {
         await gate;
         await route.fulfill({ contentType: 'application/javascript', body: 'window.modulePage = document.querySelector(".page_body").textContent;' });
     });
@@ -202,15 +241,158 @@ test('waits for module scripts and executes them after the swap', async ({ page 
 
 test('replaces a managed stylesheet when its URL changes', async ({ page }) => {
     await page.route(`${origin}/first`, route => route.fulfill({
-        contentType: 'text/html', body: pageHtml('first', '<link rel="stylesheet" data-vkify-route-style="shared" href="/first.css">'),
+        contentType: 'text/html', body: pageHtml('first', '<link rel="stylesheet" data-vkify-route-style="shared" href="/assets/packages/static/first.css">'),
     }));
     await page.route(`${origin}/second`, route => route.fulfill({
-        contentType: 'text/html', body: pageHtml('second', '<link rel="stylesheet" data-vkify-route-style="shared" href="/second.css">'),
+        contentType: 'text/html', body: pageHtml('second', '<link rel="stylesheet" data-vkify-route-style="shared" href="/assets/packages/static/second.css">'),
     }));
-    await page.route(`${origin}/*.css`, route => route.fulfill({ contentType: 'text/css', body: '.page_body { color: red; }' }));
+    await page.route(`${origin}/assets/packages/static/*.css`, route => route.fulfill({ contentType: 'text/css', body: '.page_body { color: red; }' }));
     await page.evaluate(() => router.route({ url: '/first' }));
     await page.evaluate(() => router.route({ url: '/second' }));
-    await expect(page.locator('link[data-vkify-route-style="shared"]')).toHaveAttribute('href', '/second.css');
+    await expect(page.locator('link[data-vkify-route-style="shared"]')).toHaveAttribute('href', `${origin}/assets/packages/static/second.css`);
+});
+
+test('loads declared source files on the destination page and preserves the declaration on Back', async ({ page }) => {
+    await page.addScriptTag({ content: bootstrapScript });
+    const file = `${assets}/js/features/route-test.js`;
+    await page.route(`${origin}${file}`, route => route.fulfill({
+        contentType: 'application/javascript',
+        body: `window.routeInitializations = (window.routeInitializations || 0) + 1;
+            window.routeBootText = document.querySelector('.page_body').textContent;`,
+    }));
+    await page.route(`${origin}/feature`, route => route.fulfill({
+        contentType: 'text/html',
+        body: pageHtml('feature page', '<meta name="vkify-route-files" content="js/features/route-test.js">'),
+    }));
+    await page.route(`${origin}/other`, route => route.fulfill({ contentType: 'text/html', body: pageHtml('other page') }));
+    expect(await page.evaluate(() => stManager.has('js/features/route-test.js'))).toBe(false);
+    await page.evaluate(() => router.route('/feature'));
+    expect(await page.evaluate(() => window.routeBootText)).toBe('feature page');
+    await page.evaluate(() => router.route('/other'));
+    await page.goBack();
+    await expect(page.locator('.page_body')).toHaveText('feature page');
+    expect(await page.evaluate(() => window.routeInitializations)).toBe(1);
+    expect(await page.evaluate(() => router._routeFiles)).toEqual(['js/features/route-test.js']);
+});
+
+test('shares one stylesheet between route and dialog owners', async ({ page }) => {
+    const href = '/assets/packages/static/shared.css';
+    await page.route(`${origin}${href}`, route => route.fulfill({ contentType: 'text/css', body: '' }));
+    await page.route(`${origin}/feature`, route => route.fulfill({
+        contentType: 'text/html',
+        body: pageHtml('feature page', `<link rel="stylesheet" data-vkify-route-style="shared" href="${href}">`),
+    }));
+    await page.evaluate(href => stManager.add({ url: href, owner: 'dialog' }), href);
+    await page.evaluate(() => router.route('/feature'));
+    const link = page.locator('link[href$="/shared.css"]');
+    await expect(link).toHaveCount(1);
+    await page.evaluate(() => router.route('/start'));
+    await expect(link).toHaveCount(1);
+    await page.evaluate(() => stManager.release('dialog'));
+    await expect(link).toHaveCount(0);
+});
+
+test('does not report a failed preload if the stylesheet mounts successfully', async ({ page }) => {
+    const href = '/assets/packages/static/profile.css';
+    let requests = 0;
+    await page.route(`${origin}${href}`, route => {
+        requests++;
+        return route.fulfill({ contentType: 'text/css', body: '.page_body { color: red; }' });
+    });
+    for (const path of ['/profile', '/groups']) {
+        await page.route(`${origin}${path}`, route => route.fulfill({
+            contentType: 'text/html',
+            body: pageHtml(path, `<link rel="stylesheet" data-vkify-route-style="profile" href="${href}">`),
+        }));
+    }
+    await page.evaluate(() => {
+        localStorage.setItem('vkify_debug', '1');
+        stManager.preload = async () => { throw new Error('preload failed'); };
+        return router.route('/profile');
+    });
+    await expect(page.locator('.page_body')).toHaveCSS('color', 'rgb(255, 0, 0)');
+    const sameLink = await page.evaluate(async () => {
+        const before = document.querySelector('[data-vkify-route-style="profile"]');
+        await router.route('/groups');
+        return before === document.querySelector('[data-vkify-route-style="profile"]');
+    });
+    expect(sameLink).toBe(true);
+    expect(requests).toBe(1);
+    await expect(page.locator('.upLeftErrors')).toBeEmpty();
+});
+
+test('runs grouped scripts in order and reuses their readiness for callbacks', async ({ page }) => {
+    const first = `${assets}/js/first.js`;
+    const second = `${assets}/js/second.js`;
+    await page.route(`${origin}${first}`, route => route.fulfill({
+        contentType: 'application/javascript', body: `window.order = ['first'];`,
+    }));
+    await page.route(`${origin}${second}`, route => route.fulfill({
+        contentType: 'application/javascript', body: `window.order.push('second');`,
+    }));
+    const results = await page.evaluate(async urls => {
+        await stManager.add(urls, () => window.order.push('initial'));
+        const later = stManager.add(urls, () => window.order.push('async'), true);
+        stManager.add(urls, () => window.order.push('cached'));
+        await later;
+        return window.order;
+    }, [first, second]);
+    expect(results).toEqual(['first', 'second', 'initial', 'cached', 'async']);
+});
+
+test('does not rerun a source module that threw during evaluation', async ({ page }) => {
+    const url = `${assets}/js/broken.js`;
+    await page.route(`${origin}${url}`, route => route.fulfill({
+        contentType: 'application/javascript',
+        body: `window.moduleAttempts = (window.moduleAttempts || 0) + 1; throw new Error('broken module');`,
+    }));
+    const result = await page.evaluate(async url => {
+        const add = () => stManager.add({ url, module: true }).then(() => true, () => false);
+        return { first: await add(), second: await add(), attempts: window.moduleAttempts };
+    }, url);
+    expect(result).toEqual({ first: false, second: false, attempts: 1 });
+});
+
+test('keeps deferred styles in cascade order across navigation', async ({ page }) => {
+    await page.evaluate(() => {
+        document.head.insertAdjacentHTML('beforeend', `
+            <meta id="vkify-css-slot-feed">
+            <meta id="vkify-css-slot-likes">
+            <style>.page_body { color: green; }</style>`);
+    });
+
+    let failed = true;
+    let requests = 0;
+    await page.route(`${origin}/assets/packages/static/css/likes.css`, route => {
+        requests++;
+        return failed ? route.abort() : route.fulfill({ contentType: 'text/css', body: '.page_body { color: red; }' });
+    });
+    expect(await page.evaluate(() => stManager.add({ url: '/assets/packages/static/css/likes.css', id: 'vkify-style-likes' }).then(() => false, () => true))).toBe(true);
+    await expect(page.locator('#vkify-style-likes')).toHaveCount(0);
+    failed = false;
+    expect(await page.evaluate(async () => {
+        const first = stManager.add({ url: '/assets/packages/static/css/likes.css', id: 'vkify-style-likes' });
+        const second = stManager.add({ url: '/assets/packages/static/css/likes.css', id: 'vkify-style-likes' });
+        const shared = first === second;
+        await Promise.all([first, second]);
+        return shared;
+    })).toBe(true);
+    expect(requests).toBe(2);
+
+    await page.route(`${origin}/feed`, route => route.fulfill({
+        contentType: 'text/html',
+        body: pageHtml('feed', '<link rel="stylesheet" data-vkify-route-style="feed" href="/assets/packages/static/feed.css">'),
+    }));
+    await page.route(`${origin}/assets/packages/static/feed.css`, route => route.fulfill({ contentType: 'text/css', body: '.page_body { color: blue; }' }));
+    expect(await page.evaluate(() => router.route('/feed'))).toMatchObject({ committed: true });
+    await expect(page.locator('link[data-vkify-route-style="feed"] + #vkify-css-slot-feed')).toHaveCount(1);
+    await expect(page.locator('#vkify-style-likes + #vkify-css-slot-likes')).toHaveCount(1);
+    await expect(page.locator('.page_body')).toHaveCSS('color', 'rgb(0, 128, 0)');
+
+    expect(await page.evaluate(() => router.route('/start'))).toMatchObject({ committed: true });
+    await expect(page.locator('link[data-vkify-route-style="feed"]')).toHaveCount(0);
+    await expect(page.locator('#vkify-style-likes')).toHaveCount(1);
+    expect(requests).toBe(2);
 });
 
 test('keeps the music control attached while refreshing the rest of the header', async ({ page }) => {
@@ -291,9 +473,9 @@ test('a superseded navigation cannot swap the page after its assets load', async
     let release;
     const gate = new Promise(resolve => { release = resolve; });
     await page.route(`${origin}/slow`, route => route.fulfill({
-        contentType: 'text/html', body: pageHtml('slow page<script src="/slow.js"></script>'),
+        contentType: 'text/html', body: pageHtml('slow page<script src="/assets/packages/static/slow.js"></script>'),
     }));
-    await page.route(`${origin}/slow.js`, async route => {
+    await page.route(`${origin}/assets/packages/static/slow.js`, async route => {
         await gate;
         await route.fulfill({ contentType: 'application/javascript', body: 'window.slowScript = true;' }).catch(() => {});
     });

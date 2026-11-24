@@ -486,3 +486,7 @@ body:not(.mode-2018) .video_info_actions .video_share_button .action_icon {
   height: inherit;
   width: inherit;
 }
+
+.bsdn-player {
+    height: 100%;
+}

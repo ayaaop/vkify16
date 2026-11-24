@@ -7,6 +7,7 @@
 {/block}
 
 {block headIncludes}
+    <meta n:if="isset($thisUser)" name="vkify-route-files" content="js/features/friends.js js/features/pin_group.js" />
     <link rel="stylesheet" href="/themepack/{$theme->getId()}/{$theme->getVersion()}/resource/css/profile.css" data-vkify-route-style="profile" />
 {/block}
 

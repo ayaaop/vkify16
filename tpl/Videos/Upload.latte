@@ -1,4 +1,8 @@
 {extends "../@layout.latte"}
+{block bodyScripts}
+    <script type="module" src="/themepack/{$theme->getId()}/{$theme->getVersion()}/resource/js/features/video_upload.js"></script>
+{/block}
+
 {block title}{_upload_video}{/block}
 
 {block headIncludes}

@@ -190,3 +190,128 @@
     margin: 20px 20px 5px !important;
     width: unset !important;
 }
+
+.document_actions .post_full_like_wrap {
+    border: 0;
+    padding: 0 15px 15px;
+    margin: 0;
+}
+
+.post_download .action_icon {
+    width: 12px;
+    height: 14px;
+    opacity: .85;
+}
+
+.AudioPlaylistSnippet__actions .post_add .action_icon,
+.AudioPlaylistSnippet__actions .post_remove .action_icon {
+	width: 14px;
+}
+.AudioPlaylistSnippet__actions .post_remove .action_icon {
+    opacity: 1;
+}
+.document_actions .post_add .action_icon,
+.document_actions .post_remove .action_icon,
+.document_actions .post_edit .action_icon {
+	background-image: url(../icons/video_actions.png);
+	background-repeat: no-repeat;
+}
+.document_actions .post_add .action_icon {
+	background-position: 0 -15px;
+}
+.document_actions .post_remove .action_icon {
+	background-position: 0 -29px;
+}
+.document_actions .post_edit .action_icon {
+	background-position: 0 -60px;
+}
+.document_actions .post_download .action_icon {
+	background-image: url(../icons/download_icon.png);
+	background-repeat: no-repeat;
+}
+
+/* docs */
+.docListViewItem:hover,
+.attachButton:hover {
+    background: none;
+}
+.docListViewItem .doc_volume > div {
+    height: unset;
+    width: unset;
+    background: none;
+}
+.docListViewItem .doc_volume .doc_action {
+    height: 13px;
+    width: 13px;
+    background: url("../icons/common.png");
+}
+.docListViewItem .doc_volume .doc_action,
+.docGalleryItem .doc_top_panel > div {
+    opacity: 0.7;
+    transition: 0.2s;
+}
+.docListViewItem .doc_volume .doc_action:hover,
+.docGalleryItem .doc_top_panel > div:hover {
+    opacity: 1;
+}
+.docListViewItem .doc_volume #edit_icon {
+    background-position: 0px -276px;
+}
+.docListViewItem .doc_volume #add_icon {
+    background-position-x: -63px;
+}
+.docListViewItem .doc_volume #add_icon:hover {
+    background-position-y: 0px;
+}
+.docListViewItem .doc_volume #mark_icon {
+    background-position: left -15px;
+}
+.docListViewItem .doc_volume #report_icon {
+    background-position: left -125px;
+    background-size: 28px;
+}
+.docListViewItem .doc_volume #remove_icon {
+    background-position: 1px -28px;
+}
+.docListViewItem .doc_content {
+    justify-content: center;
+    gap: 2px;
+    margin: 0;
+    flex: 1;
+}
+.docListViewItem .doc_content b,.docListViewItem .doc_content span {
+    color: var(--text-color);
+}
+.docListViewItem .doc_content .doc_content_info,
+.docListViewItem .doc_content .doc_content_info span {
+    color: var(--text-color--secondary);
+}
+.docGalleryItem {
+    display: block;
+}
+.docGalleryItem .doc_top_panel,
+.docGalleryItem .doc_bottom_panel {
+    background: var(--overlay-background-color);
+}
+.docListViewItem .doc_icon {
+    background: var(--page-background-color--secondary);
+    display: block;
+}
+.doc_icon.no_image span::before {
+    content: "";
+}
+.docListViewItem .doc_icon.no_image span {
+    color: var(--post-action-color);
+}
+
+.attachments .docGalleryItem.embeddable {
+    width: 100%;
+    height: auto;
+}
+.attachments .docGalleryItem.embeddable img {
+    max-height: clamp(320px, 60vh, 900px);
+}
+
+.reply .attachments .docGalleryItem.embeddable {
+    max-width: 180px;
+}

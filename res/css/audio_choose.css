@@ -74,3 +74,16 @@
   min-width: 78px;
   text-align: center;
 }
+
+.ovk-diag-body .audio_pl_edit_box .audiosInsert.ape_item_list:has(.ui_load_more_btn_wrap) {
+  padding-bottom: 0;
+}
+.audio_pl_edit_box ._ape_item_list > .ui_load_more_btn_wrap {
+  margin-top: 8px;
+}
+.audio_pl_edit_box.attachment_selector .button.ui_load_more_btn {
+  padding: 8px 0;
+  min-height: 0;
+  border-top: 0;
+  color: var(--link-color--secondary);
+}

@@ -513,3 +513,291 @@ body:not(.no-post-views) .post .post_full_like .post_share .action_label {
 [id^="poll_editor"] label {
     align-items: center;
 }
+
+.page_block.wall_posts_tabs {
+    margin: 0;
+    border-radius: var(--page-border-radius) var(--page-border-radius) 0 0;
+}
+
+.page_block.archive_banner {
+    border-radius: 0 0 var(--page-border-radius) var(--page-border-radius);
+    padding: 14px 16px;
+    line-height: 1.462;
+    width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+    display: block;
+    min-height: unset;
+}
+.archive_banner_text {
+    line-height: 1.462;
+}
+.archive_banner_title {
+    margin-bottom: 4px;
+}
+.archive_banner_text {
+    color: var(--text-color)
+}
+.archive_banner_description {
+    margin-top: 5px;
+    color: var(--text-color--tertiary);
+}
+.button.archive_banner_link {
+    margin-top: 10px;
+}
+.archive_actions_button {
+    padding: 8px 6px;
+    margin-top: 7px;
+    margin-right: 4px;
+    color: var(--link-color);
+    font-size: 12px;
+    cursor: pointer;
+}
+.ui_rmenu_extra_item.archive_actions {
+	margin-top: 9px;
+}
+.archive_actions_icon {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    background: url(../icons/filter_cog.png) no-repeat 15px 8px;
+    background-position: 0 0px;
+}
+
+.ui_actions_menu form {
+    margin: 0;
+}
+
+.ui_actions_menu label.checkbox input[type="checkbox"], .ui_actions_menu label.checkbox input[type="radio"] {
+    margin: 1px 0 0 4px;
+}
+
+.post_view_page.with_comments .post:not(.reply) {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    box-shadow:
+        0 -1px 0 0 var(--shadow-outline-color),
+        -1px 0 0 0 var(--shadow-outline-color),
+        1px 0 0 0 var(--shadow-outline-color),
+        0 1px 0 0 var(--border-color);
+    margin-bottom: 0;
+}
+
+/* replies */
+.reply {
+    padding: 0 20px;
+    line-height: 14px;
+}
+.reply_wrap {
+    padding: 12px 0;
+}
+.reply_author {
+    font-size: 12.5px;
+    margin-bottom: 5px;
+    background: none;
+    border: 0;
+    padding: 0;
+    line-height: inherit;
+}
+.reply_author .author {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.reply .post-content {
+    margin: 0;
+}
+.reply .attachments {
+    padding-top: 5px;
+    margin-bottom: 5px;
+}
+.reply .post-content .attachments_m:last-child .attachment {
+    padding-bottom: 0;
+}
+.reply_image {
+    display: block;
+    float: left;
+}
+.reply_content {
+    margin-left: 44px;
+    word-wrap: break-word;
+    min-height: 34px;
+}
+.reply_content .post-content .text {
+    line-height: 1.36;
+}
+.reply_img {
+    width: 34px;
+    height: 34px;
+    vertical-align: top;
+}
+.reply .action_icon {
+    background: url(../icons/post_icon.png) no-repeat 0 -29px;
+    width: 12px;
+    height: 10px;
+    margin: 2px 0 0;
+}
+.reply_date {
+    float: left;
+    padding-right: 8px;
+}
+.reply .like_wrap {
+    padding: 5px 10px 10px;
+    margin: -5px -10px -10px;
+    transition: opacity 0.1s;
+    line-height: 1;
+    opacity: 0;
+}
+.reply:hover .like_wrap,
+.reply .like_wrap[data-likes] {
+    opacity: 0.5;
+}
+.reply .like_wrap:hover {
+    text-decoration: none;
+}
+
+.reply .like_wrap .action_icon,
+.reply .like_wrap:hover .action_icon,
+.reply .like_wrap:hover,
+.reply .like_wrap.my_like {
+    opacity: 1!important;
+}
+
+.action_icon:not(#liked) + .action_count {
+    color: var(--text-color--secondary);
+}
+.reply_actions_wrap {
+    position: relative;
+    z-index: 4;
+}
+.reply_actions {
+    height: 11px;
+    padding-top: 1px;
+    position: absolute;
+    right: 0;
+    white-space: nowrap;
+    display: inline-flex;
+}
+.reply_action {
+    background: url(../icons/post_icon.png) no-repeat 1px -52px;
+    opacity: 0;
+    cursor: pointer;
+    height: 13px;
+    width: 13px;
+    margin-left: 7px;
+    display: inline-block;
+    transition: 0.1s;
+}
+.reply_action.reply_edit_action {
+    background-position: 0 -40px;
+}
+.reply:hover .reply_action {
+    visibility: visible;
+    opacity: 0.7;
+}
+.reply .reply_action:hover {
+    opacity: 1;
+}
+.reply_action.reply_report_action {
+    background: url(../icons/common.png) 0px -454px;
+    background-size: 24px;
+}
+.reply .reply_action.reply_report_action:hover {
+    opacity: 0.9;
+}
+.post.reply .reply_text {
+    padding: 0;
+    line-height: 16px;
+}
+.reply .edit_menu {
+    padding: 6px 0 0;
+}
+.edit-menu .post-buttons {
+    margin-top: 10px;
+}
+.reply_footer {
+    font-size: 12.5px;
+    padding: 5px 0 0;
+    margin-bottom: -1px;
+}
+.reply_footer .action_count {
+    margin-left: 3px;
+    margin-top: 1px;
+}
+
+.post-menu {
+    font-size: 12.5px;
+    color: var(--text-color--secondary);
+    padding: 0;
+}
+.edit_menu .edit_menu_buttons {
+    margin: 0;
+}
+
+#standaloneCommentBox {
+    background: var(--page-background-color);
+    border-bottom: 0;
+    border-radius: 0 0 var(--page-border-radius) var(--page-border-radius);
+    box-shadow:
+        0 1px 0 0 var(--shadow-bottom-color),
+        0 0 0 1px var(--shadow-outline-color);
+    bottom: 0;
+    top: unset;
+    z-index: unset;
+}
+
+/* Avatar flip animation for post as group functionality */
+@keyframes avatar-flip-out {
+    0% {
+        transform: scaleX(1);
+        opacity: 1;
+    }
+    100% {
+        transform: scaleX(0);
+        opacity: 0;
+    }
+}
+
+@keyframes avatar-flip-in {
+    0% {
+        transform: scaleX(0);
+        opacity: 0;
+    }
+    100% {
+        transform: scaleX(1);
+        opacity: 1;
+    }
+}
+
+.post_field_user_image.avatar-flipping {
+    animation: avatar-flip-out 0.1s ease-out forwards;
+}
+.post_field_user_image.avatar-showing {
+    animation: avatar-flip-in 0.1s ease-out forwards;
+}
+
+.content_page_error {
+    background: var(--page-background-color);
+    border: 0;
+    text-align: center;
+    color: var(--text-color--tertiary);
+    padding: 40px 15px;
+    min-height: 100px;
+    flex-direction: column;
+}
+.post .content_page_error {
+    min-height: 250px;
+    margin: 0;
+    width: unset;
+}
+.content_page_error .icon {
+    margin-bottom: 15px;
+}
+.content_page_error span > b {
+    display: block;
+    margin-bottom: 10px;
+    font-weight: 500;
+}
+.content_page_error .text {
+    color: var(--text-color--tertiary);
+}

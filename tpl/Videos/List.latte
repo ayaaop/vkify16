@@ -6,11 +6,15 @@
 {var $uploadClubId = $user->getRealId() < 0 ? $user->getId() : 0}
 {var $uploadUrl = $uploadClubId ? '/videos/upload?gid=' . $uploadClubId : '/videos/upload'}
 
+{block bodyScripts}
+    <script n:if="$canUpload" type="module" src="/themepack/{$theme->getId()}/{$theme->getVersion()}/resource/js/features/video_upload.js"></script>
+{/block}
+
 {block title}{_videos} {$user->getCanonicalName()}{/block}
 
 {block appbar_extra}
 <div n:if="$canUpload" class="mobileonly appbar-extra-btn-wrap" id="group_appbar_extra">
-    <a class="appbar-extra-btn" href="{$uploadUrl}" onclick="return !window.openVideoUploadDialog || !openVideoUploadDialog(null, event, {$uploadClubId}, 'select-file');" aria-label="{_video_file_upload}">
+    <a class="appbar-extra-btn" href="{$uploadUrl}" onclick="return !window.openVideoUploadDialog || !openVideoUploadDialog(null, event, {$uploadClubId}, 'file');" aria-label="{_video_file_upload}">
         <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><use href="#upload-24"></use></svg>
     </a>
 </div>

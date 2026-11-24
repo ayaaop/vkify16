@@ -5,7 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 test('switching away from a chat closes its portaled header menu immediately', async () => {
-    const source = fs.readFileSync(path.join(__dirname, '../res/js/messenger/messenger-page.js'), 'utf8')
+    const source = fs.readFileSync(path.join(__dirname, '../res/js/messenger/messenger_page.js'), 'utf8')
         .replace(/^import .*;\r?$/gm, '')
         .replace(/^export /gm, '');
     const calls = [];

@@ -7,13 +7,28 @@
     window.geByClass = function (el) { return document.querySelector('.' + el); };
     window.geByClass1 = function (el) { return document.querySelectorAll('.' + el); };
 
-    const loadedStyles = {};
-    const pendingStyles = {};
-    const pendingScripts = {};
     const hookedFunctions = {};
     const onceRegistry = {};
+    const StaticFiles = new Map();
+    const staticEvents = new WeakMap();
+    for (const event of ['load', 'error']) {
+        document.addEventListener(event, ({ target }) => {
+            if (target?.matches?.('script[src], link[rel="stylesheet"]')) staticEvents.set(target, event);
+        }, true);
+    }
     let resourceBase = null;
     let themeBase = null;
+    function debugEnabled() {
+        if (new URLSearchParams(location.search).has('vkify_debug')) return true;
+        try {
+            return localStorage.getItem('vkify_debug') === '1';
+        } catch {
+            return false;
+        }
+    }
+    function debug(...args) {
+        if (debugEnabled()) console.log('[stManager]', ...args);
+    }
 
     function genHash(str) {
         let hash = 0;
@@ -100,116 +115,201 @@
         }
     }
 
-    function loadStyle(style, id, remoteUrl) {
-        if (!id) {
-            id = 'vkify_stl_' + genHash(style || remoteUrl || '');
+    function staticAsset(file) {
+        const asset = typeof file === 'string' ? { url: file } : file;
+        const source = asset.node;
+        const inline = source?.tagName === 'STYLE';
+        const path = asset.url || source?.getAttribute('src') || source?.getAttribute('href');
+        const url = inline ? null : new URL(path?.startsWith('/') || /^https?:/i.test(path)
+            ? path : getResourceUrl(path), location.href);
+        if (!inline && (!path || url.origin !== location.origin
+            || ![resourceBase && new URL(resourceBase, location.href).pathname + '/', '/assets/packages/static/']
+                .some(base => base && url.pathname.startsWith(base))
+            && !/^\/language\/[\w.-]+\.js$/.test(url.pathname))) {
+            throw new Error('Unknown static asset: ' + path);
         }
-        if (!ge(id)) {
-            if (!style && remoteUrl) {
-                const link = document.createElement('link');
-                link.rel = 'stylesheet';
-                link.className = 'vkify_style';
-                link.id = id;
-                link.href = remoteUrl;
-                insertHeadNodeBeforeOverrides(link);
-            } else if (style) {
-                const styleEl = document.createElement('style');
-                styleEl.className = 'vkify_style';
-                styleEl.id = id;
-                styleEl.textContent = style;
-                insertHeadNodeBeforeOverrides(styleEl);
+        const type = inline || url.pathname.endsWith('.css') ? 'style'
+            : (asset.module || source?.type === 'module' ? 'module' : 'script');
+        const attributes = ['crossorigin', 'integrity', 'referrerpolicy', 'media', 'nonce'];
+        const key = inline ? JSON.stringify(['inline', asset.slot, source.textContent])
+            : JSON.stringify([type, url.href, ...attributes.map(name => source?.getAttribute(name) ?? null)]);
+        return { ...asset, url, type, inline, key };
+    }
+
+    function waitForStatic(node, label, insert, signal) {
+        return new Promise((resolve, reject) => {
+            const finish = error => {
+                clearTimeout(timer);
+                node.removeEventListener('load', loaded);
+                node.removeEventListener('error', failed);
+                signal?.removeEventListener('abort', aborted);
+                window.removeEventListener('error', evaluationFailed);
+                if (error) reject(error);
+                else resolve(node);
+            };
+            const loaded = () => finish();
+            const failed = () => finish(new Error('Failed to load ' + label));
+            const aborted = () => finish(signal.reason);
+            const evaluationFailed = event => {
+                if (node.tagName !== 'SCRIPT' || event.filename !== node.src) return;
+                const error = new Error('Script evaluation failed: ' + label);
+                error.evaluationFailed = true;
+                finish(error);
+            };
+            const timer = setTimeout(failed, 15000);
+            node.addEventListener('load', loaded);
+            node.addEventListener('error', failed);
+            signal?.addEventListener('abort', aborted, { once: true });
+            if (node.tagName === 'SCRIPT') window.addEventListener('error', evaluationFailed);
+            if (signal?.aborted) aborted();
+            else insert?.();
+        });
+    }
+
+    function ensureStatic(asset, adopted) {
+        const { key, type, url, inline, slot } = asset;
+        const owner = asset.owner ?? 'shared';
+        let entry = StaticFiles.get(key);
+        if (entry) {
+            if (owner) entry.owners.add(owner);
+            debug('cache hit', asset.url?.href ?? key, 'owners:', entry.owners);
+            return entry;
+        }
+        debug('register', asset.url?.href ?? key, 'type:', type ?? asset.type ?? '?', 'owner:', owner);
+        const node = adopted || document.createElement(inline ? 'style' : type === 'style' ? 'link' : 'script');
+        if (!adopted && asset.node) {
+            for (const { name, value } of asset.node.attributes) {
+                if (!['src', 'href', 'async', 'defer'].includes(name) && !name.startsWith('on')) {
+                    node.setAttribute(name, value);
+                }
+            }
+            if (inline) node.textContent = asset.node.textContent;
+        }
+        entry = { node, owners: new Set(owner ? [owner] : []), ready: false, controller: new AbortController() };
+        StaticFiles.set(key, entry);
+        if (asset.id) node.id = asset.id;
+        if (!adopted && !inline) {
+            if (type === 'style') {
+                node.rel = 'stylesheet';
+                node.href = url.href;
+            } else {
+                if (type === 'module') node.type = 'module';
+                node.src = url.href;
+                node.async = false;
             }
         }
-        loadedStyles[id] = style || remoteUrl;
-        return id;
+        const insert = () => {
+            if (type !== 'style') {
+                document.body.appendChild(node);
+            } else if (asset.after && ge(asset.after)) {
+                ge(asset.after).after(node);
+            } else {
+                const anchor = ge('vkify-css-slot-' + (slot || url?.pathname.split('/').pop().slice(0, -4)));
+                if (anchor) anchor.before(node);
+                else insertHeadNodeBeforeOverrides(node);
+            }
+        };
+        if (inline || (adopted && (asset.ready || adopted.sheet || staticEvents.get(adopted) === 'load'))) {
+            if (!adopted) insert();
+            entry.ready = true;
+            entry.promise = Promise.resolve(node);
+        } else if (adopted && staticEvents.get(adopted) === 'error') {
+            StaticFiles.delete(key);
+            entry.promise = Promise.reject(new Error('Failed to load ' + url.href));
+        } else {
+            entry.promise = waitForStatic(node, url.href, adopted ? null : insert, entry.controller.signal).then(() => {
+                entry.ready = true;
+                debug('ready', url.href);
+                return node;
+            }, error => {
+                debug('failed', url.href, error?.message ?? error);
+                if (!error.evaluationFailed && StaticFiles.get(key) === entry) StaticFiles.delete(key);
+                node.remove();
+                throw error;
+            });
+        }
+        return entry;
     }
 
-    function unloadStyle(id) {
-        const el = ge(id);
-        if (el) el.remove();
-        if (!loadedStyles[id]) return false;
-
-        delete loadedStyles[id];
-        delete pendingStyles[id];
-        return true;
-    }
-
-    function ensureStyle(nameOrUrl, id) {
-        const isPath = /[/.]/.test(nameOrUrl);
-        const rel = isPath ? nameOrUrl : ('css/' + nameOrUrl + '.css');
-        const key = String(nameOrUrl).replace(/^.*\/|\.css(?:\?.*)?$/g, '');
-        const styleId = id || ('vkify-style-' + key);
-
-        if (pendingStyles[styleId]) {
-            return pendingStyles[styleId];
-        }
-        const existingRoute = document.querySelector('link[rel="stylesheet"][data-vkify-route-style="' + key + '"]');
-        if (existingRoute || ge(styleId)) {
-            return Promise.resolve(existingRoute || ge(styleId));
-        }
-
-        const href = /^https?:\/\/|^\//.test(rel) && rel.includes('/themepack/')
-            ? rel
-            : getResourceUrl(rel);
-        const slot = ge('vkify-css-slot-' + key);
-        const link = document.createElement('link');
-        link.rel = 'stylesheet';
-        // Slotted interaction styles stay available across route changes.
-        if (!slot) link.className = 'vkify_style';
-        link.id = styleId;
-        link.href = href;
-        loadedStyles[styleId] = href;
-
-        const promise = new Promise((resolve, reject) => {
-            const done = () => {
-                delete pendingStyles[styleId];
-                resolve(link);
-            };
-            link.addEventListener('load', done, { once: true });
-            link.addEventListener('error', () => {
-                if (!slot) {
-                    done();
-                    return;
+    window.stManager = {
+        add(files, callback, async) {
+            try {
+                if (!Array.isArray(files) && !callback) {
+                    debug('add', files?.url ?? files?.node?.src ?? files?.node?.href ?? files);
+                    return ensureStatic(staticAsset(files)).promise;
                 }
-                unloadStyle(styleId);
-                reject(new Error('Failed to load stylesheet: ' + href));
-            }, { once: true });
-            if (slot) slot.before(link);
-            else insertHeadNodeBeforeOverrides(link);
-        });
-        pendingStyles[styleId] = promise;
-        return promise;
-    }
-
-    function ensureScript(pathOrUrl, opts) {
-        opts = opts || {};
-        const href = /^https?:\/\/|^\//.test(pathOrUrl) && (pathOrUrl.includes('/themepack/') || pathOrUrl.includes('/assets/'))
-            ? pathOrUrl
-            : getResourceUrl(pathOrUrl.startsWith('js/') || pathOrUrl.startsWith('/js/') ? pathOrUrl : ('js/' + pathOrUrl));
-
-        if (window.router && typeof window.router.loadScriptOnce === 'function') {
-            return window.router.loadScriptOnce(href, opts);
-        }
-        if (pendingScripts[href]) {
-            return pendingScripts[href];
-        }
-        const promise = new Promise((resolve, reject) => {
-            const s = document.createElement('script');
-            if (opts.id) s.id = opts.id;
-            s.src = href;
-            s.async = true;
-            s.onload = () => resolve(s);
-            s.onerror = reject;
-            document.head.appendChild(s);
-        });
-        pendingScripts[href] = promise;
-        return promise;
-    }
-
-    const settingsCookieDays = 365;
-    let settings = {};
-    const defaults = {};
-    const cookieNames = {};
+                const assets = (Array.isArray(files) ? files : [files]).map(staticAsset);
+                debug('add', assets.map(a => a.url?.href ?? 'inline'), 'callback:', !!callback, 'async:', async === true);
+                const cached = assets.map(asset => StaticFiles.get(asset.key));
+                if (callback && cached.every(entry => entry?.ready) && async !== true) {
+                    assets.forEach(asset => ensureStatic(asset));
+                    return Promise.resolve(callback());
+                }
+                const loaded = [];
+                let sequence = Promise.resolve();
+                for (const asset of assets) {
+                    const request = asset.type === 'style' ? ensureStatic(asset).promise
+                        : sequence.then(() => ensureStatic(asset).promise);
+                    loaded.push(request);
+                    if (asset.type !== 'style') sequence = request;
+                }
+                return Promise.all(loaded).then(nodes => {
+                    if (!callback) return Array.isArray(files) ? nodes : nodes[0];
+                    if (async === true && cached.every(entry => entry?.ready)) {
+                        return new Promise(resolve => setTimeout(resolve, 0)).then(callback);
+                    }
+                    return callback();
+                });
+            } catch (error) {
+                return Promise.reject(error);
+            }
+        },
+        done(file) {
+            const entry = StaticFiles.get(staticAsset(file).key);
+            if (entry && !entry.ready) {
+                entry.ready = true;
+                entry.node.dispatchEvent(new Event('load'));
+            }
+        },
+        async adopt(node, options = {}) {
+            debug('adopt', node?.src || node?.href || node?.tagName, 'owner:', options.owner);
+            return ensureStatic(staticAsset({ node, ...options }), node).promise;
+        },
+        has(file) {
+            try {
+                return Boolean(StaticFiles.get(staticAsset(file).key)?.ready);
+            } catch {
+                return false;
+            }
+        },
+        release(owner) {
+            debug('release', owner);
+            for (const [key, entry] of StaticFiles) {
+                if (entry.owners.delete(owner) && !entry.owners.size && (!entry.ready || entry.node.tagName !== 'SCRIPT')) {
+                    StaticFiles.delete(key);
+                    debug('unload', entry.node.src || entry.node.href || 'inline', 'owner:', owner);
+                    if (!entry.ready) entry.controller.abort();
+                    entry.node.remove();
+                }
+            }
+        },
+        async preload(file, signal) {
+            const asset = staticAsset(file);
+            if (asset.inline || StaticFiles.has(asset.key)) return;
+            const link = document.createElement('link');
+            link.rel = asset.type === 'module' ? 'modulepreload' : 'preload';
+            link.as = asset.type === 'style' ? 'style' : 'script';
+            link.href = asset.url.href;
+            for (const attr of ['crossorigin', 'integrity', 'referrerpolicy']) {
+                if (asset.node?.hasAttribute(attr)) link.setAttribute(attr, asset.node.getAttribute(attr));
+            }
+            try {
+                await waitForStatic(link, link.href, () => document.head.appendChild(link), signal);
+            } finally {
+                link.remove();
+            }
+        },
+    };
 
     function getCookie(name) {
         const m = document.cookie.match(new RegExp('(?:^|; )' + name.replace(/([.$?*|{}()[\]\\\/+^])/g, '\\$1') + '=([^;]*)'));
@@ -224,50 +324,6 @@
             expires = '; expires=' + d.toUTCString();
         }
         document.cookie = name + '=' + encodeURIComponent(value) + expires + '; path=/; SameSite=Lax';
-    }
-
-    function registerSetting(key, defaultValue, cookieName) {
-        defaults[key] = defaultValue;
-        cookieNames[key] = cookieName || ('vkify_' + key);
-        const stored = getCookie(cookieNames[key]);
-        if (stored !== null) {
-            settings[key] = stored === '1' || stored === 'true';
-        } else {
-            settings[key] = defaultValue;
-        }
-    }
-
-    function loadSettings() {
-        for (const key in cookieNames) {
-            const stored = getCookie(cookieNames[key]);
-            if (stored !== null) {
-                settings[key] = stored === '1' || stored === 'true';
-            } else if (!settings.hasOwnProperty(key)) {
-                settings[key] = defaults[key];
-            }
-        }
-    }
-
-    function saveSettings() {
-        for (const key in cookieNames) {
-            setCookie(cookieNames[key], settings[key] ? '1' : '0', settingsCookieDays);
-        }
-    }
-
-    function setSetting(key, value) {
-        settings[key] = value;
-        if (cookieNames[key]) {
-            setCookie(cookieNames[key], value ? '1' : '0', settingsCookieDays);
-        }
-    }
-
-    function getSetting(key) {
-        return settings.hasOwnProperty(key) ? settings[key] : defaults[key];
-    }
-
-    function restoreDefaults() {
-        settings = Object.assign({}, defaults);
-        saveSettings();
     }
 
     function detectBasePaths() {
@@ -336,152 +392,6 @@
         };
     }
 
-    // Shared by tooltip/menu systems picking a trigger side with viewport room
-    // (tooltips.js, tooltips-simple.js, action-menu.js).
-    function getOptimalPlacement(element) {
-        const rect = element.getBoundingClientRect();
-        const viewportWidth = window.innerWidth || document.documentElement.clientWidth;
-        const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
-
-        const space = {
-            top: rect.top,
-            bottom: viewportHeight - rect.bottom,
-            left: rect.left,
-            right: viewportWidth - rect.right,
-        };
-
-        const minSpace = 100;
-        let placement = 'top';
-
-        if (space.bottom > space.top && space.bottom > minSpace) {
-            placement = 'bottom';
-        } else if (space.top > minSpace) {
-            placement = 'top';
-        } else if (space.right > space.left && space.right > minSpace) {
-            placement = 'right';
-        } else if (space.left > minSpace) {
-            placement = 'left';
-        }
-
-        if (rect.top < 50 && placement === 'top') {
-            placement = 'bottom';
-        }
-
-        return placement;
-    }
-
-    const PUBLIC_API_METHODS = new Set([
-        'execute',
-        'auth.validateAccount',
-        'auth.getTokenSecure',
-        'ovk.version',
-        'ovk.test',
-        'ovk.chickenWings',
-        'ovk.nuggets',
-        'ovk.getMirrors',
-        'ovk.aboutInstance',
-        'users.get',
-        'users.search',
-        'groups.getById',
-        'groups.search',
-        'wall.getById',
-        'video.get',
-        'video.getUserVideos',
-        'audio.getRecommendations',
-        'audio.getPlaylistById',
-        'utils.getServerTime',
-        'utils.resolveScreenName',
-        'utils.resolveGuid',
-        'stickers.getProducts',
-        'stickers.getStockItems',
-        'stickers.getStickersKeywords',
-    ]);
-
-    function isLoggedIn() {
-        return Number(window.openvk?.current_id || 0) > 0;
-    }
-
-    function getAuthRequiredMessage() {
-        return window.vkifylang?.auth_required_action
-            || 'Please <a href="/">log in</a> or <a href="/register">register</a> to do that.';
-    }
-
-    let authRequiredNoticeAt = 0;
-    let lastUserActionAt = 0;
-    for (const eventName of ['pointerdown', 'keydown', 'submit']) {
-        document.addEventListener(eventName, event => {
-            if (event.isTrusted) lastUserActionAt = Date.now();
-        }, { capture: true, passive: true });
-    }
-
-    function showAuthRequiredNotification() {
-        const now = Date.now();
-        if (now - authRequiredNoticeAt < 4000) return;
-        if (document.readyState !== 'complete' || window.router?.isNavigationInProgress?.()) return;
-        if (now - lastUserActionAt > 5000) return;
-        if (navigator.userActivation && !navigator.userActivation.isActive) return;
-        authRequiredNoticeAt = now;
-
-        const title = typeof tr === 'function' ? tr('login_required_error') : 'Not enough permissions';
-        if (typeof NewNotification === 'function') {
-            NewNotification(title, getAuthRequiredMessage(), null, () => {}, 5000, false);
-        }
-    }
-
-    function requireAuth() {
-        if (isLoggedIn()) return true;
-        showAuthRequiredNotification();
-        return false;
-    }
-
-    function waitForOpenvkConfig() {
-        if (window.openvk || document.readyState === 'complete') return Promise.resolve();
-        return new Promise(resolve => window.addEventListener('load', resolve, { once: true }));
-    }
-
-    function apiMethodNeedsAuth(method, params) {
-        const methodName = String(method);
-        if (methodName === 'execute') {
-            const code = String(params?.code || '');
-            const apiCallPattern = /\bAPI\.([a-z_][a-z0-9_]*)\.([a-z_][a-z0-9_]*)/gi;
-            let match;
-            while ((match = apiCallPattern.exec(code)) !== null) {
-                if (!PUBLIC_API_METHODS.has(`${match[1]}.${match[2]}`)) return true;
-            }
-            return false;
-        }
-
-        return !PUBLIC_API_METHODS.has(methodName);
-    }
-
-    function installApiAuthGate() {
-        if (!window.OVKAPI?.call || window.OVKAPI.call.__vkifyAuthGate) return;
-
-        const originalCall = window.OVKAPI.call.bind(window.OVKAPI);
-        window.OVKAPI.call = async function (method, params = {}, return_exception = false, version = null) {
-            if (!method) return originalCall(method, params, return_exception, version);
-
-            await waitForOpenvkConfig();
-            const hasAccessToken = params && typeof params === 'object' && !!params.access_token;
-            if (isLoggedIn() || hasAccessToken || !apiMethodNeedsAuth(method, params)) {
-                return originalCall(method, params, return_exception, version);
-            }
-
-            const apiMessage = getAuthRequiredMessage().replace(/<[^>]+>/g, '');
-            showAuthRequiredNotification();
-            if (return_exception == true) {
-                return { error: { error_code: 5, error_msg: apiMessage } };
-            }
-
-            const error = new Error(apiMessage);
-            error.error_code = 5;
-            error.error = { error_code: 5, error_msg: apiMessage };
-            throw error;
-        };
-        window.OVKAPI.call.__vkifyAuthGate = true;
-    }
-    installApiAuthGate();
-
     function ready(fn) {
         if (document.readyState === 'loading') {
             document.addEventListener('DOMContentLoaded', fn, { once: true });
@@ -490,7 +400,6 @@
         }
     }
 
-    function onPageReady() {}
 
     function createRequestScope() {
         let active = null;
@@ -600,29 +509,12 @@
     }
 
     window.vkify = {
-        onPageReady: onPageReady,
         onPage: onPage,
         onPageLifecycle: onPageLifecycle,
         runPageLifecycle: runPageLifecycle,
 
         hook: hookFunc,
         unhook: unhookFunc,
-
-        loadStyle: loadStyle,
-        unloadStyle: unloadStyle,
-        ensureStyle: ensureStyle,
-        ensureScript: ensureScript,
-        get loadedStyles() { return Object.assign({}, loadedStyles); },
-
-        get settings() { return settings; },
-        set settings(val) { settings = val; },
-        registerSetting: registerSetting,
-        getSetting: getSetting,
-        setSetting: setSetting,
-        loadSettings: loadSettings,
-        saveSettings: saveSettings,
-        restoreDefaults: restoreDefaults,
-        get defaults() { return Object.assign({}, defaults); },
 
         hash: genHash,
 
@@ -632,9 +524,6 @@
         navigate: navigate,
         getCsrf: getCsrf,
         debounce: debounce,
-        getOptimalPlacement: getOptimalPlacement,
-        isLoggedIn: isLoggedIn,
-        requireAuth: requireAuth,
 
         resourceUrl: getResourceUrl,
         themeUrl: getThemeUrl,
@@ -664,37 +553,3 @@
     };
 
 })();
-
-vkify.ready(() => {
-    const currentTheme = document.body.getAttribute('data-themepack');
-    if (currentTheme !== 'vkify16') {
-        if (typeof NewNotification === 'function') {
-            NewNotification(
-                window.vkifylang?.something_not_right || "Something isn't right.",
-                window.vkifylang?.themepack_warn || "Please set \"VKify16\" in the styles settings again, or reload the page.",
-                null,
-                () => {},
-                2147483647,
-                false
-            );
-        }
-    }
-
-
-
-    const musicKeysDown = [32, 37, 39, 107, 109];
-    const musicKeysUp = [87, 65, 83, 68, 82, 77];
-
-    const handleKeyPropagation = (e) => {
-        const target = e.target;
-        if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) {
-            const keysToBlock = e.type === 'keydown' ? musicKeysDown : (e.type === 'keyup' ? musicKeysUp : []);
-            if (keysToBlock.includes(e.keyCode || e.which)) {
-                e.stopPropagation();
-            }
-        }
-    };
-
-    document.documentElement.addEventListener('keydown', handleKeyPropagation, false);
-    document.documentElement.addEventListener('keyup', handleKeyPropagation, false);
-});

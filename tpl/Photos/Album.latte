@@ -3,8 +3,8 @@
 
 {block title}{_album} {$album->getName()}{/block}
 
-{block bodyScripts}
-    <script src="/themepack/vkify16/{$theme->getVersion()}/resource/js/ui/masonry.js"></script>
+{block headIncludes}
+    <meta name="vkify-route-files" content="js/features/photos.js" />
 {/block}
 
 {block content}

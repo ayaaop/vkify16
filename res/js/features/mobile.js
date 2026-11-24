@@ -7,14 +7,7 @@
     if (IS_IOS) {
         document.documentElement.classList.add('platform-ios');
         // ios.css ships separately so non-iOS devices never download it.
-        const mobileCss = document.querySelector('link[href*="/resource/css/mobile.css"]');
-        if (mobileCss) {
-            const iosCss = document.createElement('link');
-            iosCss.id = 'ios-css';
-            iosCss.rel = 'stylesheet';
-            iosCss.href = mobileCss.href.replace('mobile.css', 'ios.css');
-            mobileCss.after(iosCss);
-        }
+        stManager.add({ url: 'css/ios.css', id: 'ios-css', after: 'vkify-mobile-css' }).catch(vkify.warn);
         // iOS only fires :active while a touch listener exists on the page.
         document.addEventListener('touchstart', () => {}, { passive: true });
     }

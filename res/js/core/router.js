@@ -42,13 +42,13 @@ window.router = new class Router {
     constructor() {
         this.managedStyleLinks = new Map();
         this.managedRouteScripts = new Map();
-        this._loadedScriptPaths = new Set();
-        this._pendingScripts = new Map();
+        this._routeStyleOwners = new Map();
         this._activeNavigation = null;
         this._navigationId = 0;
         this._historyEntryId = 0;
         this._historyInitialized = false;
         this._pageCache = new Map();
+        this._routeFiles = window.vkifyRouteFiles?.(document) || [];
         this._captureExistingManagedStyles();
         this._cacheExistingScripts();
         this.replaceHistory(location.href, 'page');
@@ -67,10 +67,6 @@ window.router = new class Router {
     }
 
     _cacheExistingScripts() {
-        for (const script of document.querySelectorAll('script[src]')) {
-            const path = this._normalizeScriptPath(script.src);
-            if (path) this._loadedScriptPaths.add(path);
-        }
         for (const script of document.querySelectorAll('script[data-vkify-route-script]')) {
             const key = script.getAttribute('data-vkify-route-script');
             if (key) this.managedRouteScripts.set(key, script);
@@ -152,17 +148,23 @@ window.router = new class Router {
             snapshotTextarea.textContent = editable.getText();
         });
 
-        const styles = Array.from(document.querySelectorAll('link[rel="stylesheet"][data-vkify-route-style], style[data-vkify-route-style]'))
-            .map(l => l.outerHTML).join('');
+        const styles = Array.from(this.managedStyleLinks, ([key, node]) => {
+            const clone = node.cloneNode(true);
+            clone.dataset.vkifyRouteStyle = key;
+            return clone.outerHTML;
+        }).join('');
         const routeScripts = Array.from(document.querySelectorAll('script[data-vkify-route-script]'))
             .filter(s => !pageBody.contains(s))
             .map(s => s.outerHTML).join('');
         const backdrop = document.querySelector('#backdrop');
         const runtimeConfig = document.getElementById('_js_ep_script')?.outerHTML || '';
+        const routeAssets = document.createElement('meta');
+        routeAssets.name = 'vkify-route-files';
+        routeAssets.content = this._routeFiles.join(' ');
         const title = document.title.replace(/&/g, '&amp;').replace(/</g, '&lt;');
         const bodyClasses = ['no-sidebar', 'logged-out'].filter(cls => document.body.classList.contains(cls));
         const bodyClass = bodyClasses.length ? ` class="${bodyClasses.join(' ')}"` : '';
-        const html = `<!doctype html><html><head><title>${title}</title><meta name="vkify-router" content="vkify16"><meta name="csrf" content="${this.csrf}">${styles}</head>` +
+        const html = `<!doctype html><html><head><title>${title}</title><meta name="vkify-router" content="vkify16"><meta name="csrf" content="${this.csrf}">${styles}${routeAssets.outerHTML}</head>` +
             `<body data-themepack="vkify16"${bodyClass}>${snapshotBody.outerHTML}${sidebar ? sidebar.outerHTML : ''}${header.outerHTML}${appbar.outerHTML}${backdrop ? backdrop.outerHTML : ''}${runtimeConfig}${routeScripts}</body></html>`;
         this._pageCacheSet(url, html);
     }
@@ -230,45 +232,13 @@ window.router = new class Router {
         const scriptPath = this._normalizeScriptPath(script.src);
         if (!scriptPath) return false;
 
+        if (new URL(scriptPath).searchParams.has('_tracy_bar')) return true;
+
         if (scriptPath.includes('monaco-editor') && scriptPath.includes('loader.js')) {
             return typeof window.require !== 'undefined' && typeof window.require.config === 'function';
         }
 
-        return this._loadedScriptPaths.has(scriptPath);
-    }
-
-    loadScriptOnce(src, { id = null, crossorigin = 'anonymous', integrity = null } = {}) {
-        const scriptPath = this._normalizeScriptPath(src);
-        if (!scriptPath) {
-            return Promise.reject(new Error('Invalid script src'));
-        }
-
-        if (this._loadedScriptPaths.has(scriptPath)) {
-            return Promise.resolve(null);
-        }
-
-        const pending = this._pendingScripts.get(scriptPath);
-        if (pending) return pending;
-
-        const promise = new Promise((resolve, reject) => {
-            const s = document.createElement('script');
-            if (id) s.id = id;
-            if (crossorigin) s.crossOrigin = crossorigin;
-            if (integrity) s.integrity = integrity;
-            s.async = false;
-            s.src = src;
-            s.onload = () => {
-                this._loadedScriptPaths.add(scriptPath);
-                resolve(s);
-            };
-            s.onerror = () => reject(new Error(`Failed to load script: ${src}`));
-            document.body.appendChild(s);
-        }).finally(() => {
-            this._pendingScripts.delete(scriptPath);
-        });
-
-        this._pendingScripts.set(scriptPath, promise);
-        return promise;
+        return stManager.has({ node: script });
     }
 
     _reportAssetError(type, url, navigation) {
@@ -286,106 +256,64 @@ window.router = new class Router {
 
         for (const script of scripts) {
             if (!this._isScriptAlreadyLoaded(script)) {
-                assets.set(`script:${script.src}`, { type: 'script', url: script.src, source: script });
+                assets.set(`script:${script.src}`, { node: script });
             }
         }
         for (const style of styles) {
             const key = style.getAttribute('data-vkify-route-style') || style.href;
             const existing = this.managedStyleLinks.get(key);
             if (!existing?.isConnected || existing.href !== style.href) {
-                assets.set(`style:${style.href}`, { type: 'style', url: style.href, source: style });
+                assets.set(`style:${style.href}`, { node: style });
             }
         }
 
-        await Promise.all(Array.from(assets.values(), ({ type, url, source }) => new Promise(resolve => {
-            const link = document.createElement('link');
-            link.rel = type === 'script' && source.type === 'module' ? 'modulepreload' : 'preload';
-            link.as = type;
-            link.href = url;
-            if (type === 'script') link.crossOrigin = 'anonymous';
-            else if (source.hasAttribute('crossorigin')) link.crossOrigin = source.crossOrigin;
-            if (source.integrity) link.integrity = source.integrity;
-            if (source.referrerPolicy) link.referrerPolicy = source.referrerPolicy;
-
-            const finish = failed => {
-                navigation.controller.signal.removeEventListener('abort', abort);
-                link.onload = null;
-                link.onerror = null;
-                link.remove();
-                if (failed) this._reportAssetError(type, url, navigation);
-                resolve();
-            };
-            const abort = () => finish(false);
-            link.onload = () => finish(false);
-            link.onerror = () => finish(true);
-            navigation.controller.signal.addEventListener('abort', abort, { once: true });
-            if (navigation.controller.signal.aborted) abort();
-            else document.head.appendChild(link);
-        })));
+        for (const file of window.vkifyRouteFiles?.(parsedContent) || []) {
+            assets.set(file, file);
+        }
+        // A fetch hint can fail even when mounting the same asset succeeds.
+        await Promise.allSettled(Array.from(assets.values(), asset =>
+            stManager.preload(asset, navigation.controller.signal)
+        ));
     }
 
-    _appendScript(script, navigation) {
-        return new Promise((resolve, reject) => {
-            const newScript = document.createElement('script');
-            newScript.crossOrigin = 'anonymous';
-            if (script.getAttribute('integrity')) {
-                newScript.setAttribute('integrity', script.getAttribute('integrity'));
-            }
-            if (script.getAttribute('id')) {
-                newScript.id = script.id;
-            }
-            if (script.getAttribute('type')) {
-                newScript.type = script.getAttribute('type');
-            }
-            if (script.referrerPolicy) {
-                newScript.referrerPolicy = script.referrerPolicy;
-            }
-            if (script.hasAttribute('data-vkify-route-script')) {
-                const routeKey = script.getAttribute('data-vkify-route-script');
-                newScript.setAttribute('data-vkify-route-script', routeKey);
-                this.managedRouteScripts.set(routeKey, newScript);
-            } else if (!script.src) {
-                newScript.setAttribute('data-vkify-page-script', '');
-            }
-            if (script.src) {
-                const scriptPath = this._normalizeScriptPath(script.src);
-                newScript.async = false;
-                newScript.src = script.src;
-                newScript.onload = () => {
-                    if (scriptPath) this._loadedScriptPaths.add(scriptPath);
-                    resolve();
-                };
-                newScript.onerror = () => {
-                    this._reportAssetError('script', script.src, navigation);
-                    newScript.remove();
-                    const routeKey = script.getAttribute('data-vkify-route-script');
-                    if (routeKey && this.managedRouteScripts.get(routeKey) === newScript) {
-                        this.managedRouteScripts.delete(routeKey);
-                    }
-                    resolve();
-                };
-            } else {
-                newScript.async = false;
-                const isModule = (script.getAttribute('type') || '').toLowerCase() === 'module';
-                const wrappedContent = isModule ? script.textContent : `
-                    try {
-                        ${script.textContent}
-                    } catch (error) {
-                        console.warn('Script execution failed during AJAX transition:', error);
-                        if (error.message?.includes("can't access property")) {
-                            console.warn('DOM access error detected, this page may not be compatible with AJAX routing');
-                        }
-                    }
-                `;
-                newScript.textContent = wrappedContent;
-            }
+    async _loadPageScript(asset, navigation) {
+        const signal = navigation.controller.signal;
+        if (signal.aborted) return;
+        const release = () => stManager.release(navigation);
+        signal.addEventListener('abort', release, { once: true });
+        try {
+            return await stManager.add({ ...asset, owner: navigation });
+        } finally {
+            signal.removeEventListener('abort', release);
+            release();
+        }
+    }
 
-            document.body.appendChild(newScript);
-
-            if (!script.src) {
-                resolve();
+    async _appendScript(script, navigation) {
+        const key = script.dataset.vkifyRouteScript;
+        if (script.src) {
+            try {
+                const node = await this._loadPageScript({ node: script }, navigation);
+                if (key && !navigation.controller.signal.aborted) this.managedRouteScripts.set(key, node);
+            } catch {
+                this._reportAssetError('script', script.src, navigation);
             }
-        });
+            return;
+        }
+        const node = document.createElement('script');
+        for (const { name, value } of script.attributes) {
+            if (!name.startsWith('on')) node.setAttribute(name, value);
+        }
+        if (key) this.managedRouteScripts.set(key, node);
+        else node.setAttribute('data-vkify-page-script', '');
+        node.textContent = script.type === 'module' ? script.textContent : `
+            try {
+                ${script.textContent}
+            } catch (error) {
+                console.warn('Script execution failed during AJAX transition:', error);
+            }
+        `;
+        document.body.appendChild(node);
     }
 
     _closeMsgs() {
@@ -397,141 +325,47 @@ window.router = new class Router {
     }
 
     _captureExistingManagedStyles() {
-        document.querySelectorAll('link[rel="stylesheet"][data-vkify-route-style], style[data-vkify-route-style]').forEach(node => {
-            const key = node.getAttribute('data-vkify-route-style') || node.href;
-            if (key && !this.managedStyleLinks.has(key)) {
+        for (const node of document.querySelectorAll('[data-vkify-route-style]')) {
+            const key = node.dataset.vkifyRouteStyle;
+            if (this.managedStyleLinks.has(key)) continue;
+            const owner = Symbol(key);
+            this.managedStyleLinks.set(key, node);
+            this._routeStyleOwners.set(key, owner);
+            stManager.adopt(node, { owner, slot: key }).catch(() => {});
+        }
+    }
+
+    async _syncManagedStyles(parsedContent, navigation) {
+        const styles = parsedContent.querySelectorAll('link[rel="stylesheet"][data-vkify-route-style], style[data-vkify-route-style]');
+        const next = new Map();
+        const signal = navigation.controller.signal;
+        const release = () => next.forEach(({ owner }) => stManager.release(owner));
+        signal.addEventListener('abort', release, { once: true });
+        try {
+            await Promise.all(Array.from(styles, async source => {
+                const key = source.dataset.vkifyRouteStyle;
+                if (next.has(key) || signal.aborted) return;
+                const owner = Symbol(key);
+                const item = { owner, node: null };
+                next.set(key, item);
+                try {
+                    item.node = await stManager.add({ node: source, owner, slot: key });
+                } catch {
+                    this._reportAssetError('style', source.href, navigation);
+                }
+            }));
+            if (signal.aborted) return;
+            this._routeStyleOwners.forEach(owner => stManager.release(owner));
+            this._routeStyleOwners.clear();
+            this.managedStyleLinks.clear();
+            for (const [key, { owner, node }] of next) {
+                if (!node) continue;
+                this._routeStyleOwners.set(key, owner);
                 this.managedStyleLinks.set(key, node);
             }
-        });
-    }
-
-    _cloneManagedLink(source, key) {
-        if (source.tagName === 'STYLE') {
-            const style = document.createElement('style');
-            Array.from(source.attributes).forEach(({ name, value }) => {
-                if (name !== 'data-vkify-route-style') {
-                    style.setAttribute(name, value);
-                }
-            });
-            style.setAttribute('data-vkify-route-style', key);
-            style.textContent = source.textContent;
-            return style;
+        } finally {
+            signal.removeEventListener('abort', release);
         }
-        const link = document.createElement('link');
-        link.rel = source.rel || 'stylesheet';
-        Array.from(source.attributes).forEach(({ name, value }) => {
-            if (name !== 'data-vkify-route-style') {
-                link.setAttribute(name, value);
-            }
-        });
-        link.setAttribute('data-vkify-route-style', key);
-        return link;
-    }
-
-    async _syncManagedStyles(parsed_content, navigation) {
-        if (!parsed_content) return;
-
-        const desiredStyles = Array.from(parsed_content.querySelectorAll('link[rel="stylesheet"][data-vkify-route-style], style[data-vkify-route-style]')).map(link => {
-            const key = link.getAttribute('data-vkify-route-style') || link.href;
-            return key ? { key, link } : null;
-        }).filter(Boolean);
-        const desiredKeys = new Set(desiredStyles.map(item => item.key));
-        const desiredHrefs = new Set(
-            Array.from(parsed_content.querySelectorAll('link[rel="stylesheet"][href]'))
-                .map(link => this._normalizeScriptPath(link.getAttribute('href')))
-                .filter(Boolean)
-        );
-        const desiredIds = new Set(
-            Array.from(parsed_content.querySelectorAll('link[rel="stylesheet"][id], style[id]'))
-                .map(node => node.id)
-                .filter(Boolean)
-        );
-        const persistentStyleIds = new Set(['dark-mode-css', '2018-mode-css', 'vkify-style-square_avatars']);
-
-        document.querySelectorAll('.vkify_style').forEach(node => {
-            if (persistentStyleIds.has(node.id)) return;
-            const routeKey = node.getAttribute('data-vkify-route-style')
-                || (node.id?.startsWith('vkify-style-') ? node.id.slice('vkify-style-'.length)
-                    : (node.id?.startsWith('vkify_style_') ? node.id.slice('vkify_style_'.length) : ''));
-            const href = node.href ? this._normalizeScriptPath(node.getAttribute('href') || node.href) : null;
-            const inNextPage = (routeKey && desiredKeys.has(routeKey))
-                || (node.id && desiredIds.has(node.id))
-                || (href && desiredHrefs.has(href));
-
-            if (inNextPage) {
-                if (routeKey && desiredKeys.has(routeKey) && !this.managedStyleLinks.has(routeKey)) {
-                    node.setAttribute('data-vkify-route-style', routeKey);
-                    this.managedStyleLinks.set(routeKey, node);
-                }
-            } else if (node.id && typeof window.vkify?.unloadStyle === 'function') {
-                window.vkify.unloadStyle(node.id);
-            } else {
-                node.remove();
-            }
-        });
-
-        for (const [key, existingNode] of Array.from(this.managedStyleLinks.entries())) {
-            const href = existingNode?.href ? this._normalizeScriptPath(existingNode.getAttribute('href') || existingNode.href) : null;
-            const inNextPage = desiredKeys.has(key)
-                || (existingNode?.id && desiredIds.has(existingNode.id))
-                || (href && desiredHrefs.has(href));
-            if (!inNextPage) {
-                if (existingNode?.id && typeof window.vkify?.unloadStyle === 'function') {
-                    window.vkify.unloadStyle(existingNode.id);
-                } else {
-                    existingNode?.remove();
-                }
-                this.managedStyleLinks.delete(key);
-            }
-        }
-
-        await Promise.all(desiredStyles.map(({ key, link }) => {
-            const existing = this.managedStyleLinks.get(key);
-            const sameStyle = existing?.tagName === link.tagName
-                && (link.tagName === 'STYLE' || existing.href === link.href);
-            if (existing?.isConnected && sameStyle) {
-                if (existing.tagName === 'STYLE' && link.tagName === 'STYLE' && existing.textContent !== link.textContent) {
-                    existing.textContent = link.textContent;
-                }
-                return Promise.resolve();
-            }
-            existing?.remove();
-            const managedLink = this._cloneManagedLink(link, key);
-            this.managedStyleLinks.set(key, managedLink);
-            const anchor = document.getElementById(`vkify-css-slot-${key}`)
-                || document.getElementById('dark-mode-css') || document.getElementById('2018-mode-css')
-                || document.querySelector('link[href*="/resource/css/mobile.css"]');
-            const insertNode = () => {
-                if (anchor && anchor.parentNode === document.head) {
-                    document.head.insertBefore(managedLink, anchor);
-                } else {
-                    document.head.appendChild(managedLink);
-                }
-            };
-            if (managedLink.tagName === 'STYLE') {
-                insertNode();
-                return Promise.resolve();
-            }
-            return new Promise(resolve => {
-                const finish = failed => {
-                    navigation.controller.signal.removeEventListener('abort', abort);
-                    managedLink.onload = null;
-                    managedLink.onerror = null;
-                    if (failed || navigation.controller.signal.aborted) {
-                        if (failed) this._reportAssetError('style', managedLink.href, navigation);
-                        managedLink.remove();
-                        if (this.managedStyleLinks.get(key) === managedLink) this.managedStyleLinks.delete(key);
-                    }
-                    resolve();
-                };
-                const abort = () => finish(false);
-                managedLink.onload = () => finish(false);
-                managedLink.onerror = () => finish(true);
-                navigation.controller.signal.addEventListener('abort', abort, { once: true });
-                if (navigation.controller.signal.aborted) abort();
-                else insertNode();
-            });
-        }));
     }
 
     _syncManagedScripts(parsed_content) {
@@ -736,6 +570,12 @@ window.router = new class Router {
         u("meta[name=csrf]").attr("value", u(parsed_content.querySelector('meta[name=csrf]')).attr('value'));
         window.setBaseTitle(parsed_content.title)
 
+        const files = window.vkifyRouteFiles?.(parsed_content) || [];
+        this._routeFiles = files;
+        for (const file of files) {
+            if (navigation.controller.signal.aborted) return;
+            await this._loadPageScript({ url: file }, navigation).catch(() => this._reportAssetError('script', file, navigation));
+        }
         for (const script of scriptsToAppend) {
             if (navigation.controller.signal.aborted) return;
             await this._appendScript(script, navigation);
@@ -746,7 +586,6 @@ window.router = new class Router {
         const pageBody = document.querySelector('.page_body');
         const context = { container: document, pageBody };
         await window.vkify?.runPageLifecycle?.('afterPageSwap', context);
-        window.vkify?.onPageReady?.();
         // Leaving the messenger (no #im_container after the swap) must drop
         // the chat-page body lock; entering it is picked up by the IM renders.
         if (!document.querySelector('#im_container')) {
@@ -820,6 +659,7 @@ window.router = new class Router {
     async route(params = {}) {
         if (typeof params === 'string') params = { url: params };
 
+        await window.vkifyStaticReady;
         const resolvedUrl = new URL(params.url, location.origin);
         if (!this.checkUrl(resolvedUrl)) {
             location.assign(resolvedUrl);
@@ -873,7 +713,9 @@ window.router = new class Router {
             const responseText = await response.text();
             if (this._activeNavigation !== navigation) return { aborted: true };
             const parsedContent = new DOMParser().parseFromString(responseText, 'text/html');
-            if (!parsedContent.querySelector('meta[name="vkify-router"][content="vkify16"]')) {
+            const incomingCore = parsedContent.querySelector('script[data-vkify-common][src]');
+            if ((incomingCore && !stManager.has({ node: incomingCore }))
+                || !parsedContent.querySelector('meta[name="vkify-router"][content="vkify16"]')) {
                 return { fullLoad: true, url: response.redirected ? response.url : resolvedUrl.href };
             }
 
@@ -1237,8 +1079,9 @@ vkify.ready(function () {
         };
     }
 
-    setTimeout(() => {
-        window.router?._handleVKifyContentUpdate();
+    setTimeout(async () => {
+        await window.vkifyStaticReady;
+        if (!window.router?.isNavigationInProgress()) await window.router?._handleVKifyContentUpdate();
     }, 100);
 
     const observer = new MutationObserver(mutations => {

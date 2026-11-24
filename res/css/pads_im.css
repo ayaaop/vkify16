@@ -971,6 +971,7 @@ body.dark-mode #fastchats_container .rb_inactive .fc_tab_head {
     width: 100%;
     min-height: 28px;
     max-height: 80px;
+    height: auto;
     padding: 2px 26px 2px 0;
     border: 0;
     resize: none;

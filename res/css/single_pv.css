@@ -1,0 +1,14 @@
+.photo-page-wrapper-photo {
+	padding: 15px 0;
+	min-height: 400px;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+}
+.media-page-wrapper-description {
+	padding: 0 22px 15px;
+}
+.media-page-wrapper-description .upload_time {
+    color: var(--text-color--secondary);
+    font-size: 12px;
+}

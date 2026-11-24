@@ -61,7 +61,10 @@ window.allLangsPopup = window.allLangsPopup || async function () {
     const CF = window.ContentFetcher;
 
     try {
-        const content = await CF.fetchPageContent('/language', '#all_languages_list', { showLoader: true });
+        const [content] = await Promise.all([
+            CF.fetchPageContent('/language', '#all_languages_list', { showLoader: true }),
+            stManager.add('css/translation.css'),
+        ]);
         const returnTo = encodeURI(window.location.pathname + window.location.search);
         content.querySelectorAll('a[href^="/language?lg="]').forEach(link => {
             const url = new URL(link.href);
@@ -86,7 +89,8 @@ window.allLangsPopup = window.allLangsPopup || async function () {
     }
 };
 
-window.changeLangPopup = window.changeLangPopup || function () {
+window.changeLangPopup = window.changeLangPopup || async function () {
+    await stManager.add('css/translation.css').catch(vkify.warn);
     const currentLang = window.openvk.current_language;
     const langs = [
         { code: 'ru', name: 'Русский', flag: 'ru.png' },
@@ -193,7 +197,7 @@ vkify.onPageLifecycle('afterPageReady', () => {
     window.hideSearchFastTips?.();
     window.initTabSlider?.();
 
-    if (ge('photos-section') && !ge('photos-section').dataset?.initialized) {
+    if (ge('photos-section') && !ge('photos-section').dataset?.initialized && window.initAlbumPhotosLoader) {
         setTimeout(window.initAlbumPhotosLoader, 100);
     }
 

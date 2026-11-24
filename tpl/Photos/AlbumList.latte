@@ -6,10 +6,8 @@
 
 {block headIncludes}
     <link rel="stylesheet" href="/themepack/{$theme->getId()}/{$theme->getVersion()}/resource/css/profile.css" data-vkify-route-style="profile" />
-{/block}
-
-{block bodyScripts}
-    <script src="/themepack/vkify16/{$theme->getVersion()}/resource/js/ui/masonry.js"></script>
+    <meta n:if="!($owner instanceof \openvk\Web\Models\Entities\Club)"
+          name="vkify-route-files" content="js/features/photos.js" />
 {/block}
 
 {block content}

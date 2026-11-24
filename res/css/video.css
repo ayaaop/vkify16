@@ -16,7 +16,8 @@
 .bsdn_video > video {
     width: 100%;
 }
-.video_item {
+.video_item,
+.video_items_list .deleted_mark {
     width: 244px;
     height: 197px;
     padding: 5px;
@@ -193,4 +194,29 @@
 }
 .video_thumb_actions .video_thumb_action_delete .icon {
     background-position: 0 -32px;
+}
+
+.page_block .video_block_layout iframe {
+    width: 765px !important;
+    height: 430px !important;
+}
+.ovk-modal-video-window .page_block .video_block_layout iframe {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+.video_items_list .page_block.deleted_mark {
+    padding: 5px!important;
+    text-align: center;
+    box-shadow: none;
+    border: 1px dashed var(--border-color)!important;
+    color: var(--text-color--secondary);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.video_upload_list_actions {
+    display: inline-flex;
+    gap: 8px;
 }

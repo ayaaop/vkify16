@@ -20,6 +20,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content, viewport-fit=cover" />
         <meta n:ifset="$csrfToken" name="csrf" value="{$csrfToken}" />
 
+        <script data-vkify-common src="/themepack/vkify16/{$theme->getVersion()}/resource/js/core/vkify.js"></script>
         <script src="/language/{php echo getLanguage()}.js" crossorigin="anonymous"></script>
         {script "js/node_modules/jquery/dist/jquery.min.js"}
         {script "js/node_modules/jquery-ui/dist/jquery-ui.min.js"}
@@ -53,7 +54,7 @@
             {include headIncludes}
         {/ifset}
         {if $darkModeEnabled}
-            <link id="dark-mode-css" rel="stylesheet" href="/themepack/vkify16/{$theme->getVersion()|noescape}/resource/css/dark-mode.css">
+            <link id="dark-mode-css" rel="stylesheet" href="/themepack/vkify16/{$theme->getVersion()|noescape}/resource/css/dark_mode.css">
         {/if}
         {if $mode2018Enabled}
             <link id="2018-mode-css" rel="stylesheet" href="/themepack/vkify16/{$theme->getVersion()|noescape}/resource/css/2018.css">
@@ -372,7 +373,7 @@
         {script "js/node_modules/msgpack-lite/dist/msgpack.min.js"}
         {script "js/node_modules/soundjs/lib/soundjs.min.js"}
         {script "js/node_modules/ky/umd.js"}
-        <script src="/themepack/vkify16/{$theme->getVersion()}/resource/js/utils/openvk-cls.js"></script>
+        <script src="/themepack/vkify16/{$theme->getVersion()}/resource/js/utils/openvk_cls.js"></script>
         {script "js/messagebox.js"}
         {script "js/notifications.js"}
         {script "js/player.js"}
@@ -466,12 +467,11 @@
         </script>
 
         <script>window.vkifylang = {=json_encode(vkifyGetLang(), 15)|noescape}</script>
-        <script src="/themepack/vkify16/{$theme->getVersion()}/resource/js/core/vkify.js"></script>
+        <script src="/themepack/vkify16/{$theme->getVersion()}/resource/js/compat/api_auth.js"></script>
         <script src="/themepack/vkify16/{$theme->getVersion()}/resource/js/core/favicon.js"></script>
-        <script src="/themepack/vkify16/{$theme->getVersion()}/resource/js/core/settings-config.js"></script>
-        <script>
-        </script>
+        <script src="/themepack/vkify16/{$theme->getVersion()}/resource/js/core/settings_config.js"></script>
         {script "js/al_wall.js"}
+        <script src="/themepack/vkify16/{$theme->getVersion()}/resource/js/core/interaction_entry.js"></script>
         {script "js/moderation.js"}
         {script "js/options.js"}
         {script "js/content-editable.js"}
@@ -482,11 +482,30 @@
         <script src="/themepack/vkify16/{$theme->getVersion()}/resource/js/ui/page.js"></script>
         <script src="/themepack/vkify16/{$theme->getVersion()}/resource/js/ui/tooltips.js"></script>
 
-        <script defer src="/themepack/vkify16/{$theme->getVersion()}/resource/js/core/router.js"></script>
-        <script defer src="/themepack/vkify16/{$theme->getVersion()}/resource/js/features/mobile.js"></script>
+        <script src="/themepack/vkify16/{$theme->getVersion()}/resource/js/core/static_bootstrap.js"></script>
 
-        {* Bundled themepack JS (see build.mjs for module order) *}
-        <script defer src="/themepack/vkify16/{$theme->getVersion()}/resource/js/dist/vkify16.bundle.js"></script>
+        {var $vkifyCommonScripts = [
+            'core/router.js', 'features/mobile.js',
+            'utils/content_fetcher.js', 'utils/loader_utils.js', 'ui/textarea_autosize.js',
+            'ui/box.js', 'ui/choice_labels.js', 'ui/sidebar_affix.js',
+            'ui/wide_dd.js', 'ui/tab_slider.js', 'ui/tooltips_simple.js',
+            'ui/form_modal.js', 'ui/notifier.js', 'ui/qsearch.js',
+            'compat/player_stub.js', 'compat/viewer_author_guard.js', 'ui/search.js',
+            'ui/audioplayer.js', 'ui/media_modals.js', 'ui/action_menu.js',
+            'features/post_count.js', 'features/wall.js',
+            'features/makima_attachments.js', 'features/html5video.js',
+            'features/likes.js', 'features/pagination.js',
+            'features/video_audio_coord.js', 'core/startup_diagnostics.js',
+        ]}
+        {foreach $vkifyCommonScripts as $staticFile}
+            <script defer n:attr="type => $staticFile === 'features/makima_attachments.js' ? 'module' : null"
+                    src="/themepack/vkify16/{$theme->getVersion()}/resource/js/{$staticFile}"></script>
+        {/foreach}
+        {ifset $thisUser}
+            <script defer src="/themepack/vkify16/{$theme->getVersion()}/resource/js/features/menu_editor.js"></script>
+            <script defer src="/themepack/vkify16/{$theme->getVersion()}/resource/js/features/owner_photo.js"></script>
+            <script type="module" src="/themepack/vkify16/{$theme->getVersion()}/resource/js/features/im.js"></script>
+        {/ifset}
 
         {if date('n-j') === '4-1'}
         <script defer src="/themepack/vkify16/{$theme->getVersion()}/resource/js/features/doge.js"></script>

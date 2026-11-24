@@ -1,7 +1,7 @@
 /**
  * Dismissable onboarding popups (Tippy-backed) and shared helpers for
  * notifications-popup.js and music-popup.js. Action menus
- * moved to action-menu.js — Tippy's DOM relocation broke stacking/closest().
+ * moved to action_menu.js — Tippy's DOM relocation broke stacking/closest().
  */
 
 function getTippyZIndex(triggerElement) {

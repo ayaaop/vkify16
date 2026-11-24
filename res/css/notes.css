@@ -1,0 +1,29 @@
+.note_post .note_text {
+    padding: 0 0 8px;
+}
+.note_post img {
+    max-width: 245pt;
+    max-height: 200pt;
+}
+.note_post blockquote {
+    word-wrap: break-word;
+    padding: 10px;
+    background-color: var(--page-background-color--secondary);
+    border-left: 3px solid var(--border-color);
+    border-bottom: 0;
+    margin: 10px 0 0 0;
+}
+
+.articleView {
+    width: 100%;
+    background-color: var(--page-background-color);
+}
+.articleView_author > div > span {
+    margin-bottom: 4px;
+}
+.articleView_author > div > time {
+    color: var(--text-color--secondary);
+}
+.articleView_author > div > span > a {
+    color: var(--text-color);
+}

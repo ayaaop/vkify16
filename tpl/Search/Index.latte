@@ -1,5 +1,9 @@
 {extends "../@layout.latte"}
 
+{block headIncludes}
+    <meta n:if="isset($thisUser)" name="vkify-route-files" content="js/features/friends.js" />
+{/block}
+
 {block title}
     {tr("search_for_$section")}
     {if $_REQUEST['q'] ?? false}

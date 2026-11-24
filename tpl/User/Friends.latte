@@ -1,6 +1,10 @@
 {extends "../@listView.latte"}
 {var $perPage = 6} {* Why 6? Check User::_abstractRelationGenerator *}
 
+{block headIncludes}
+    <meta n:if="isset($thisUser)" name="vkify-route-files" content="js/features/friends.js" />
+{/block}
+
 {block title}
     {include "Friends/Title.latte", act => $act}
 {/block} 

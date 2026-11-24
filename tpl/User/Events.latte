@@ -2,6 +2,10 @@
 {var $iterator = $user->getEvents($page, $admin)}
 {var $count    = $user->getEventsCount($admin)}
 
+{block headIncludes}
+    <meta n:if="isset($thisUser)" name="vkify-route-files" content="js/features/friends.js js/features/pin_group.js" />
+{/block}
+
 {block title}
     {_meetings}
 {/block}

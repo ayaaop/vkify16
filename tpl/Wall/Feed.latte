@@ -1,6 +1,13 @@
 {extends "../@layout.latte"}
 {block title}{_feed}{/block}
 
+{block headIncludes}
+    {if ($feedType ?? null) === 'photo'}
+        <link rel="stylesheet" href="/themepack/{$theme->getId()}/{$theme->getVersion()}/resource/css/photos.css" data-vkify-route-style="photos" />
+        <meta name="vkify-route-files" content="js/features/photos.js" />
+    {/if}
+{/block}
+
 {block appbar_extra}
 <div n:if="$section !== 'comments'" class="mobileonly" id="feed_appbar_extra">
     <button class="appbar-extra-btn" id="__feed_settings_link" aria-label="{_feed_settings}" data-pagescount='{ceil($paginatorConf->count / $paginatorConf->perPage)}'>

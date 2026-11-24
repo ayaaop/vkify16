@@ -1,14 +1,12 @@
 {
   "name": "vkify16-themepack",
   "private": true,
-  "description": "Build scripts for the VKify16 OpenVK themepack JS bundle.",
+  "description": "Browser tests for the VKify16 OpenVK themepack.",
   "scripts": {
-    "build": "node build.mjs",
-    "watch": "node build.mjs --watch"
+    "test": "playwright test"
   },
   "devDependencies": {
     "@playwright/test": "^1.64.0",
-    "@types/node": "^26.6.5",
-    "esbuild": "^0.23.0"
+    "@types/node": "^26.6.5"
   }
 }

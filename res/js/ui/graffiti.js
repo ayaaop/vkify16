@@ -1,33 +1,15 @@
 // ovk-equiv: Web/static/js/al_wall.js (initGraffiti)
 vkify.once("graffiti", function () {
-  function loadScript(src) {
-    return new Promise((resolve, reject) => {
-      const s = document.createElement("script");
-      s.src = src;
-      s.onload = resolve;
-      s.onerror = reject;
-      document.head.appendChild(s);
-    });
-  }
-
   async function ensureLCLoaded() {
+    await stManager.add('css/graffiti.css');
     if (window.LC) return;
-    const base = "/assets/packages/static/openvk/js/";
-    const lcCss =
-      base + "node_modules/literallycanvas/lib/css/literallycanvas.css";
-    if (!document.querySelector(`link[href="${lcCss}"]`)) {
-      const link = document.createElement("link");
-      link.rel = "stylesheet";
-      link.href = lcCss;
-      document.head.appendChild(link);
-    }
-    if (!window.React)
-      await loadScript(
-        base + "node_modules/react/dist/react-with-addons.min.js",
-      );
-    if (!window.ReactDOM)
-      await loadScript(base + "node_modules/react-dom/dist/react-dom.min.js");
-    if (!window.LC) await loadScript(base + "vnd_literallycanvas.js");
+    const stock = '/assets/packages/static/openvk/js/';
+    await stManager.add([
+      stock + 'node_modules/literallycanvas/lib/css/literallycanvas.css',
+      ...(!window.React ? [stock + 'node_modules/react/dist/react-with-addons.min.js'] : []),
+      ...(!window.ReactDOM ? [stock + 'node_modules/react-dom/dist/react-dom.min.js'] : []),
+      stock + 'vnd_literallycanvas.js',
+    ]);
   }
 
   async function openStockGraffiti(event) {
@@ -207,9 +189,9 @@ vkify.once("graffiti", function () {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="${getThemeAsset("/stylesheet/styles.css")}">
-    <link rel="stylesheet" href="${getResourceAsset("/css/ui_common.css")}">
+    <link rel="stylesheet" href="${getResourceAsset("/css/ui.css")}">
     <link rel="stylesheet" href="${getResourceAsset("/vkgraffiti/graffiti.css")}">
-    ${window.vkify.getSetting("darkMode") ? `<link rel="stylesheet" href="${window.vkify.resourceUrl("css")}/dark-mode.css" id="dark-mode-css">` : ""}
+    ${window.vkify.getSetting("darkMode") ? `<link rel="stylesheet" href="${window.vkify.resourceUrl("css")}/dark_mode.css" id="dark-mode-css">` : ""}
     <style>
         html, body {
             overflow: hidden !important;
