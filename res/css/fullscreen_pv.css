@@ -5,6 +5,9 @@
   padding: 25px 25px 50px 50px;
   z-index: 3;
 }
+.mode-tg .pv_fs_wrap {
+  top: 60px;
+}
 .pv_fs_wrap .pv_fs_btn {
   display: block;
   padding: 10px;

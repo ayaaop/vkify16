@@ -671,10 +671,10 @@ body.scrolled .toTop:hover #wrap {
 .top_audio_player:hover {
     background-color: var(--header-background-color--hover);
 }
-.top_audio_player.audio_top_btn_active,
+.header_layer_open > .top_audio_player,
 .shown .top_nav_btn,
 .end_navigation .ui_actions_menu_wrap.shown .link,
-.home_navigation #top_notify_btn_div[aria-expanded="true"] .top_nav_btn {
+.home_navigation .top_nav_btn[aria-expanded="true"] {
     background-color: var(--header-background-color--active);
 }
 .top_nav_btn#headerMusicBtn .top_nav_btn_icon {
@@ -683,7 +683,8 @@ body.scrolled .toTop:hover #wrap {
 .top_nav_btn#headerMusicBtn:hover .top_nav_btn_icon {
     background-position: -35px -62px;
 }
-.shown .top_nav_btn#headerMusicBtn .top_nav_btn_icon {
+.shown .top_nav_btn#headerMusicBtn .top_nav_btn_icon,
+#headerMusicBtn[aria-expanded="true"] .top_nav_btn_icon {
     background-position: -65px -62px;
 }
 .top_nav_btn#top_notify_btn .top_nav_btn_icon {
@@ -694,7 +695,7 @@ body.scrolled .toTop:hover #wrap {
 }
 .shown .top_nav_btn#top_notify_btn .top_nav_btn_icon,
 .top_nav_btn#top_notify_btn.has_notify .top_nav_btn_icon,
-.home_navigation #top_notify_btn_div[aria-expanded="true"] .top_nav_btn .top_nav_btn_icon {
+#top_notify_btn[aria-expanded="true"] .top_nav_btn_icon {
     background-position: -65px -32px;
 }
 

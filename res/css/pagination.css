@@ -7,6 +7,10 @@
     float: none;
     text-align: center;
 }
+.vkify-paginator-loader {
+    display: inline-block;
+    box-sizing: border-box;
+}
 .postFeedBottom .postFeedPaginator {
     float: none;
 }
