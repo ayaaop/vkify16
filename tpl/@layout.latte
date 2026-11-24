@@ -149,16 +149,16 @@
                                     </a>
                                 </div>
                                 <div class="top_nav_audio" id="headerMusicLinkDiv">
-                                    <a class="top_nav_btn" id="headerMusicBtn" title="{_my_audios} [Alt+Shift+M]" accesskey="m">
+                                    <a class="top_nav_btn" id="headerMusicBtn" href="/audios{$thisUser->getId()}" title="{_my_audios} [Alt+Shift+M]" accesskey="m">
                                         <div class="top_nav_btn_icon"></div>
                                     </a>
                                     <div class="top_audio_player" id="top_audio_player">
                                         <div class="top_audio_player_btn top_audio_player_prev"><div class="top_audio_player_btn_icon"></div></div>
                                         <div class="top_audio_player_btn top_audio_player_play _top_audio_player_play"><div class="top_audio_player_btn_icon"></div></div>
                                         <div class="top_audio_player_btn top_audio_player_next"><div class="top_audio_player_btn_icon"></div></div>
-                                        <div class="top_audio_player_title_wrap">
+                                        <a class="top_audio_player_title_wrap" href="/audios{$thisUser->getId()}" aria-label="{_my_audios}" accesskey="m">
                                             <div class="top_audio_player_title"></div>
-                                        </div>
+                                        </a>
                                     </div>
                                 </div>
                             {/if}
@@ -382,7 +382,6 @@
         {script "js/al_polls.js"}
         {script "js/al_comments.js"}
         {script "js/al_music.js"}
-        {script "js/al_photos.js"}
 
         {ifset $thisUser}
             {script "js/al_notifs.js"}
@@ -488,10 +487,10 @@
             'core/router.js', 'features/mobile.js',
             'utils/content_fetcher.js', 'utils/loader_utils.js', 'ui/textarea_autosize.js',
             'ui/box.js', 'ui/choice_labels.js', 'ui/sidebar_affix.js',
-            'ui/wide_dd.js', 'ui/tab_slider.js', 'ui/tooltips_simple.js',
+            'ui/wide_dd.js', 'ui/ui_common.js', 'ui/tooltips_simple.js',
             'ui/form_modal.js', 'ui/notifier.js', 'ui/qsearch.js',
-            'compat/player_stub.js', 'compat/viewer_author_guard.js', 'ui/search.js',
-            'ui/audioplayer.js', 'ui/media_modals.js', 'ui/action_menu.js',
+            'compat/player_stub.js', 'compat/viewer_author_guard.js',
+            'ui/audioplayer.js', 'ui/media_modals.js',
             'features/post_count.js', 'features/wall.js',
             'features/makima_attachments.js', 'features/html5video.js',
             'features/likes.js', 'features/pagination.js',

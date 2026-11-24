@@ -1,7 +1,5 @@
 /**
- * Dismissable onboarding popups (Tippy-backed) and shared helpers for
- * notifications-popup.js and music-popup.js. Action menus
- * moved to action_menu.js — Tippy's DOM relocation broke stacking/closest().
+ * Dismissable onboarding popups (Tippy-backed).
  */
 
 function getTippyZIndex(triggerElement) {
@@ -253,11 +251,6 @@ vkify.ready(() => {
 });
 
 document.addEventListener('click', (event) => {
-    if (event.target.closest('.tippy-content .top_notify_show_all')) {
-        tippy.hideAll({ duration: 0 });
-        return;
-    }
-
     const link = event.target.closest('a');
     if (!link) return;
 
@@ -265,8 +258,7 @@ document.addEventListener('click', (event) => {
     if (!tooltipBox) return;
 
     const themeTokens = (tooltipBox.dataset.theme?.trim() ?? '').split(/\s+/);
-    const persistentThemes = ['musicpopup', 'dismissable'];
-    if (!persistentThemes.some(t => themeTokens.includes(t))) {
+    if (!themeTokens.includes('dismissable')) {
         tippy.hideAll({ duration: 0.25 });
     }
 }, true);

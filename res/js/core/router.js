@@ -1112,4 +1112,76 @@ vkify.onPageLifecycle('afterPageReady', () => {
 
 vkify.onPageLifecycle('beforePageLeave', () => {
     window.messagebox_stack?.find(box => box.unique_name === 'search_filters_sheet')?.close();
+    if (Array.isArray(window.cur?.destroy)) {
+        for (const fn of window.cur.destroy) {
+            if (typeof fn === 'function') {
+                try { fn(); } catch (e) { vkify.warn('cur.destroy error:', e); }
+            }
+        }
+    }
+    window.cur = { destroy: [] };
 });
+
+if (!window.cur || typeof window.cur !== 'object') window.cur = { destroy: [] };
+if (!Array.isArray(window.cur.destroy)) window.cur.destroy = [];
+
+if (window.nav === undefined) {
+    window.nav = {
+        go(loc, event, opts) {
+            if (event && window.checkEvent?.(event)) return true;
+            event?.preventDefault?.();
+            if (!loc) return false;
+            if (window.router?.checkUrl(loc)) {
+                window.router.route({ url: loc, ...(opts || {}) });
+            } else {
+                location.href = loc;
+            }
+            return false;
+        },
+        reload(opts) {
+            if (window.router && !window.router.isAjaxDisabled()) {
+                return window.router.route({ url: location.href, history: 'replace', ...(opts || {}) });
+            }
+            location.reload();
+        }
+    };
+}
+
+if (window.ajax === undefined) {
+    window.ajax = {
+        async post(url, data = {}, options = {}) {
+            const body = data instanceof FormData ? data : new URLSearchParams();
+            if (!(data instanceof FormData) && data && typeof data === 'object') {
+                for (const [k, v] of Object.entries(data)) {
+                    if (v !== undefined && v !== null) body.append(k, String(v));
+                }
+            }
+            options.showProgress?.();
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    body,
+                });
+                const ct = response.headers.get('content-type') || '';
+                const payload = ct.includes('application/json') ? await response.json() : await response.text();
+                if (!response.ok) {
+                    if (options.onFail?.(payload) !== true) {
+                        vkify.warn('ajax.post failed:', response.status, url);
+                    }
+                    return null;
+                }
+                options.onDone?.(payload);
+                return payload;
+            } catch (error) {
+                if (options.onFail?.(error) !== true) {
+                    vkify.warn('ajax.post error:', error);
+                }
+                return null;
+            } finally {
+                options.hideProgress?.();
+            }
+        }
+    };
+}

@@ -1,7 +1,6 @@
 window.Profile = {
     hideWarning: function(warningType, event) {
-        event?.stopPropagation();
-        event?.preventDefault();
+        cancelEvent(event);
         
         let hidden = vkify.getCookie('vkify_hidden_warnings');
         let hiddenArr = hidden ? hidden.split(',') : [];
@@ -104,11 +103,7 @@ window.Profile = {
                 });
             }
 
-            if (window.router) {
-                await window.router.route({ url: location.href, push_state: false });
-            } else {
-                window.location.reload();
-            }
+            nav.reload();
         } catch (error) {
             console.error('[Profile] setEventStatus error:', error);
         }

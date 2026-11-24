@@ -3,9 +3,20 @@
         return;
     }
 
-    window.ge = function (el) { return document.getElementById(el); };
-    window.geByClass = function (el) { return document.querySelector('.' + el); };
-    window.geByClass1 = function (el) { return document.querySelectorAll('.' + el); };
+    window.ge = function (el) { return (typeof el === 'string' || typeof el === 'number') ? document.getElementById(el) : el; };
+    window.geByTag = function (tag, node) { return Array.from((ge(node) || document).getElementsByTagName(tag)); };
+    window.geByTag1 = function (tag, node) { return (ge(node) || document).getElementsByTagName(tag)[0] || null; };
+    window.geByClass = function (cls, node, tag) {
+        const root = ge(node) || document;
+        if (!tag) return Array.from(root.getElementsByClassName(cls));
+        const re = new RegExp('(^|\\s)' + cls + '(\\s|$)');
+        return Array.from(root.getElementsByTagName(tag)).filter(el => re.test(el.className));
+    };
+    window.geByClass1 = function (cls, node, tag) {
+        const root = ge(node) || document;
+        if (!tag) return root.getElementsByClassName(cls)[0] || null;
+        return window.geByClass(cls, root, tag)[0] || null;
+    };
 
     const hookedFunctions = {};
     const onceRegistry = {};
@@ -551,5 +562,354 @@
             console.error('[vkify]', ...args);
         }
     };
+
+    const defineGlobal = (name, value) => {
+        if (window[name] === undefined) window[name] = value;
+    };
+
+    const isFn = v => typeof v === 'function';
+    const isArr = Array.isArray;
+    const isObj = v => Object.prototype.toString.call(v) === '[object Object]';
+    const toArray = v => (v == null ? [] : (isArr(v) || (typeof v === 'object' && 'length' in v && typeof v !== 'string' && !v.nodeType && v !== window)) ? Array.from(v) : [v]);
+
+    defineGlobal('isFunction', isFn);
+    defineGlobal('isArray', isArr);
+    defineGlobal('isObject', isObj);
+    defineGlobal('isEmpty', o => {
+        if (!o) return true;
+        if (isArr(o)) return o.length === 0;
+        if (typeof o === 'object') return Object.keys(o).length === 0;
+        return false;
+    });
+    defineGlobal('each', (obj, cb) => {
+        if (!obj || !isFn(cb)) return obj;
+        if (typeof obj.length === 'number' && !isFn(obj) && obj !== window) {
+            for (let i = 0; i < obj.length; i++) {
+                if (cb.call(obj[i], i, obj[i]) === false) break;
+            }
+        } else {
+            for (const k in obj) {
+                if (Object.prototype.hasOwnProperty.call(obj, k)) {
+                    if (cb.call(obj[k], k, obj[k]) === false) break;
+                }
+            }
+        }
+        return obj;
+    });
+    defineGlobal('extend', (target, ...sources) => Object.assign(target || {}, ...sources));
+    defineGlobal('clone', (obj, req) => {
+        if (!obj || typeof obj !== 'object') return obj;
+        if (isArr(obj)) return obj.map(item => (req ? window.clone(item, true) : item));
+        const copy = {};
+        for (const k in obj) {
+            if (Object.prototype.hasOwnProperty.call(obj, k)) {
+                copy[k] = req ? window.clone(obj[k], true) : obj[k];
+            }
+        }
+        return copy;
+    });
+    defineGlobal('trim', s => String(s ?? '').trim());
+    defineGlobal('stripHTML', s => String(s ?? '').replace(/<(?:.|\s)*?>/g, ''));
+    defineGlobal('clean', s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'));
+    defineGlobal('unclean', s => String(s ?? '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&'));
+    defineGlobal('intval', v => parseInt(v, 10) || 0);
+    defineGlobal('floatval', v => parseFloat(v) || 0);
+    defineGlobal('positive', v => Math.max(0, window.intval(v)));
+    defineGlobal('rand', (mi, ma) => Math.floor(Math.random() * (ma - mi + 1)) + mi);
+    defineGlobal('vkNow', () => Date.now());
+    defineGlobal('vkTimer', (fn, ms) => setTimeout(fn, ms));
+    defineGlobal('throttle', (fn, ms) => {
+        let timer = null;
+        let last = 0;
+        return function (...args) {
+            const now = Date.now();
+            const remaining = ms - (now - last);
+            if (remaining <= 0) {
+                clearTimeout(timer);
+                timer = null;
+                last = now;
+                fn.apply(this, args);
+            } else if (!timer) {
+                timer = setTimeout(() => {
+                    last = Date.now();
+                    timer = null;
+                    fn.apply(this, args);
+                }, remaining);
+            }
+        };
+    });
+    defineGlobal('rs', (tpl, reps) => String(tpl ?? '').replace(/%([a-zA-Z0-9_]+)%/g, (m, k) => (reps && k in reps ? reps[k] : m)));
+    if (!Function.prototype.pbind) {
+        Function.prototype.pbind = function (...bound) {
+            const fn = this;
+            return function (...args) { return fn.apply(this, [...bound, ...args]); };
+        };
+    }
+
+    defineGlobal('gpeByClass', (cls, elem, stopEl) => {
+        let el = ge(elem);
+        const stop = stopEl ? ge(stopEl) : null;
+        while (el && el !== stop && el !== document) {
+            if (el.classList?.contains(cls)) return el;
+            el = el.parentNode;
+        }
+        return null;
+    });
+    defineGlobal('domQuery', (sel, ctx) => Array.from((ge(ctx) || document).querySelectorAll(sel)));
+    defineGlobal('domClosest', (el, sel) => ge(el)?.closest?.(sel) || null);
+    defineGlobal('domByClass', (el, cls) => ge(el)?.getElementsByClassName?.(cls)[0] || null);
+    defineGlobal('domFC', el => ge(el)?.firstElementChild || null);
+    defineGlobal('domLC', el => ge(el)?.lastElementChild || null);
+    defineGlobal('domPN', el => ge(el)?.parentElement || null);
+    defineGlobal('domNS', el => ge(el)?.nextElementSibling || null);
+    defineGlobal('domPS', el => ge(el)?.previousElementSibling || null);
+    defineGlobal('domChildren', el => Array.from(ge(el)?.children || []));
+    defineGlobal('domInsertBefore', (el, ref) => (ref = ge(ref))?.parentNode ? ref.parentNode.insertBefore(ge(el), ref) : null);
+    defineGlobal('domInsertAfter', (el, ref) => (ref = ge(ref))?.parentNode ? ref.parentNode.insertBefore(ge(el), ref.nextSibling) : null);
+    defineGlobal('domReplaceEl', (oldEl, newEl) => {
+        const target = ge(oldEl);
+        const replacement = typeof newEl === 'string' ? window.se(newEl) : ge(newEl);
+        if (target?.parentNode && replacement) target.parentNode.replaceChild(replacement, target);
+        return replacement;
+    });
+    defineGlobal('ce', (tag, attrs, style) => {
+        const el = document.createElement(tag);
+        if (attrs) {
+            for (const [k, v] of Object.entries(attrs)) {
+                if (k === 'className' || k === 'innerHTML' || k === 'textContent' || k === 'id') el[k] = v;
+                else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v);
+                else if (k in el && typeof v !== 'string') el[k] = v;
+                else el.setAttribute(k, v);
+            }
+        }
+        if (style) window.setStyle(el, style);
+        return el;
+    });
+    defineGlobal('re', el => {
+        const node = ge(el);
+        node?.parentNode?.removeChild(node);
+        return node;
+    });
+    defineGlobal('se', html => {
+        const wrap = document.createElement('div');
+        wrap.innerHTML = String(html ?? '').trim();
+        return wrap.firstElementChild;
+    });
+    defineGlobal('sech', html => {
+        const wrap = document.createElement('div');
+        wrap.innerHTML = String(html ?? '');
+        return Array.from(wrap.children);
+    });
+
+    defineGlobal('setStyle', (elem, name, value) => {
+        const el = ge(elem);
+        if (!el) return;
+        if (typeof name === 'object') {
+            for (const [k, v] of Object.entries(name)) window.setStyle(el, k, v);
+            return;
+        }
+        if (value === undefined) return;
+        const unitless = /^(?:opacity|zIndex|fontWeight|lineHeight|zoom|flexGrow|flexShrink)$/i;
+        el.style[name] = typeof value === 'number' && !unitless.test(name) ? value + 'px' : value;
+    });
+    defineGlobal('getStyle', (elem, name) => {
+        const el = ge(elem);
+        if (!el) return '';
+        return getComputedStyle(el)[name] ?? '';
+    });
+    defineGlobal('isVisible', elem => {
+        const el = ge(elem);
+        return !!(el && el.style.display !== 'none' && getComputedStyle(el).display !== 'none');
+    });
+    defineGlobal('show', (...els) => {
+        for (const item of els) {
+            for (const el of toArray(ge(item))) {
+                if (el?.style) el.style.display = el.dataset.vkOldDisplay || '';
+                if (el && getComputedStyle(el).display === 'none') el.style.display = 'block';
+            }
+        }
+    });
+    defineGlobal('hide', (...els) => {
+        for (const item of els) {
+            for (const el of toArray(ge(item))) {
+                if (!el?.style) continue;
+                const d = el.style.display;
+                if (d && d !== 'none') el.dataset.vkOldDisplay = d;
+                el.style.display = 'none';
+            }
+        }
+    });
+    defineGlobal('toggle', (elem, state) => {
+        const el = ge(elem);
+        if (!el) return false;
+        const next = state === undefined ? !window.isVisible(el) : !!state;
+        (next ? window.show : window.hide)(el);
+        return next;
+    });
+    defineGlobal('hasClass', (obj, name) => !!ge(obj)?.classList?.contains(name));
+    defineGlobal('addClass', (obj, name) => {
+        const el = ge(obj);
+        if (el && name) el.classList.add(...String(name).trim().split(/\s+/));
+    });
+    defineGlobal('removeClass', (obj, name) => {
+        const el = ge(obj);
+        if (el && name) el.classList.remove(...String(name).trim().split(/\s+/));
+    });
+    defineGlobal('toggleClass', (obj, name, state) => {
+        const el = ge(obj);
+        if (!el || !name) return false;
+        return state === undefined ? el.classList.toggle(name) : el.classList.toggle(name, !!state);
+    });
+    defineGlobal('replaceClass', (obj, oldName, newName) => {
+        const el = ge(obj);
+        if (!el) return;
+        if (oldName) window.removeClass(el, oldName);
+        if (newName) window.addClass(el, newName);
+    });
+    defineGlobal('getSize', (elem, withoutBounds) => {
+        const el = ge(elem);
+        if (!el) return [0, 0];
+        if (withoutBounds) return [el.clientWidth, el.clientHeight];
+        const rect = el.getBoundingClientRect();
+        return [Math.round(rect.width), Math.round(rect.height)];
+    });
+    defineGlobal('getXY', (elem, forFixed) => {
+        const el = ge(elem);
+        if (!el) return [0, 0];
+        const rect = el.getBoundingClientRect();
+        return forFixed ? [rect.left, rect.top] : [rect.left + window.scrollX, rect.top + window.scrollY];
+    });
+    defineGlobal('attr', (el, name, value) => {
+        const node = ge(el);
+        if (!node) return undefined;
+        if (value === undefined) return node.getAttribute(name);
+        if (value === null) node.removeAttribute(name);
+        else node.setAttribute(name, value);
+        return node;
+    });
+    defineGlobal('data', (elem, name, value) => {
+        const node = ge(elem);
+        if (!node) return undefined;
+        if (value === undefined) return node.dataset?.[name];
+        node.dataset[name] = value;
+        return value;
+    });
+    defineGlobal('val', (input, value, nofire) => {
+        const el = ge(input);
+        if (!el) return '';
+        const isField = 'value' in el && el.tagName !== 'DIV' && el.tagName !== 'SPAN';
+        if (value === undefined) return isField ? el.value : el.innerHTML;
+        if (isField) {
+            el.value = value;
+            if (!nofire) el.dispatchEvent(new Event('change', { bubbles: true }));
+        } else {
+            el.innerHTML = value;
+        }
+        return value;
+    });
+
+    defineGlobal('KEY', {
+        LEFT: 37, UP: 38, RIGHT: 39, DOWN: 40,
+        DEL: 46, TAB: 9, RETURN: 13, ENTER: 13,
+        ESC: 27, PAGEUP: 33, PAGEDOWN: 34, SPACE: 32,
+        BACKSPACE: 8, HOME: 36, END: 35,
+    });
+    const eventMap = new WeakMap();
+    defineGlobal('addEvent', (elem, types, handler, _custom, context, useCapture) => {
+        const el = elem === window || elem === document ? elem : ge(elem);
+        if (!el || !isFn(handler)) return;
+        const list = String(types).trim().split(/\s+/);
+        let map = eventMap.get(el);
+        if (!map) eventMap.set(el, (map = []));
+        for (const type of list) {
+            const wrapped = context ? handler.bind(context) : handler;
+            el.addEventListener(type, wrapped, !!useCapture);
+            map.push({ type, handler, wrapped, useCapture: !!useCapture });
+        }
+    });
+    defineGlobal('removeEvent', (elem, types, handler, useCapture) => {
+        const el = elem === window || elem === document ? elem : ge(elem);
+        const map = el && eventMap.get(el);
+        if (!map) return;
+        const list = types ? String(types).trim().split(/\s+/) : null;
+        for (let i = map.length - 1; i >= 0; i--) {
+            const rec = map[i];
+            if ((!list || list.includes(rec.type)) && (!handler || rec.handler === handler) && (useCapture === undefined || rec.useCapture === !!useCapture)) {
+                el.removeEventListener(rec.type, rec.wrapped, rec.useCapture);
+                map.splice(i, 1);
+            }
+        }
+    });
+    defineGlobal('triggerEvent', (el, type, ev) => {
+        const node = el === window || el === document ? el : ge(el);
+        if (!node) return false;
+        return node.dispatchEvent(new CustomEvent(type, { bubbles: true, cancelable: true, detail: ev }));
+    });
+    defineGlobal('cancelEvent', e => {
+        if (!e) return false;
+        e.preventDefault?.();
+        e.stopPropagation?.();
+        return false;
+    });
+    defineGlobal('stopEvent', e => {
+        e?.stopPropagation?.();
+        return false;
+    });
+    defineGlobal('checkEvent', e => !!(e && (e.which > 1 || e.button > 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)));
+
+    defineGlobal('isButtonLocked', el => {
+        const btn = ge(el);
+        return !!(btn && (btn.classList.contains('flat_btn_lock') || btn.disabled && btn.dataset.vkLocked === '1'));
+    });
+    defineGlobal('buttonLocked', window.isButtonLocked);
+    defineGlobal('lockButton', el => {
+        const btn = ge(el);
+        if (!btn || window.isButtonLocked(btn)) return;
+        btn.dataset.vkLocked = '1';
+        btn.classList.add('flat_btn_lock');
+        if ('disabled' in btn) btn.disabled = true;
+    });
+    defineGlobal('unlockButton', el => {
+        const btn = ge(el);
+        if (!btn) return;
+        delete btn.dataset.vkLocked;
+        btn.classList.remove('flat_btn_lock');
+        if ('disabled' in btn) btn.disabled = false;
+    });
+
+    defineGlobal('ls', {
+        checkVersion: () => true,
+        get(k) {
+            try {
+                const raw = localStorage.getItem(k);
+                return raw === null ? null : JSON.parse(raw);
+            } catch {
+                return null;
+            }
+        },
+        set(k, v) {
+            try {
+                localStorage.setItem(k, JSON.stringify(v));
+                return true;
+            } catch {
+                return false;
+            }
+        },
+        remove(k) {
+            try { localStorage.removeItem(k); } catch {}
+        },
+    });
+    const ua = navigator.userAgent;
+    defineGlobal('browser', {
+        chrome: /Chrome\//.test(ua) && !/Edg\//.test(ua),
+        safari: /Safari\//.test(ua) && !/Chrome\//.test(ua),
+        mozilla: /Firefox\//.test(ua),
+        edge: /Edg\//.test(ua),
+        mobile: /Mobi|Android|iPhone|iPad|iPod/i.test(ua),
+        iphone: /iPhone/i.test(ua),
+        ipad: /iPad/i.test(ua),
+        android: /Android/i.test(ua),
+        mac: /Mac/i.test(navigator.platform || ua),
+    });
 
 })();

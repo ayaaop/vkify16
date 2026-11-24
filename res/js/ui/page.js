@@ -208,4 +208,106 @@ vkify.onPageLifecycle('afterPageReady', () => {
     window.initAlbumMasonry?.();
 }, 'before');
 
+let activeHeaderLayer;
+
+vkify.bindHeaderLayer = function ({ host, selector, pressSelector, id, label, className, width, align, arrow, open, close, destroy }) {
+    let panel;
+    let trigger;
+    const position = () => {
+        if (!trigger) return;
+        if (!trigger.getClientRects().length) {
+            const visible = [...host.querySelectorAll(selector)].find(node => node.getClientRects().length);
+            if (!visible) return hideLayer();
+            trigger.setAttribute('aria-expanded', 'false');
+            trigger = visible;
+            trigger.setAttribute('aria-expanded', 'true');
+        }
+        const rect = trigger.getBoundingClientRect();
+        const tip = arrow?.(trigger)?.getBoundingClientRect() ?? rect;
+        const top = host.closest('.page_header')?.getBoundingClientRect().bottom ?? rect.bottom;
+        const size = Math.min(width(), window.innerWidth - 16);
+        const left = Math.max(8, Math.min(align?.(rect, size) ?? rect.left,
+            window.innerWidth - size - 8));
+        setStyle(panel, {
+            width: `${size}px`, left: `${left}px`, top: `${top}px`,
+            maxHeight: `${Math.max(0, window.innerHeight - top - 8)}px`
+        });
+        panel.style.setProperty('--header-layer-arrow', `${Math.max(10, Math.min(size - 10, tip.left + tip.width / 2 - left))}px`);
+    };
+    const outside = event => {
+        if (!host.contains(event.target)) hideLayer();
+    };
+    const escape = event => {
+        if (event.key !== 'Escape' || event.defaultPrevented) return;
+        event.preventDefault();
+        hideLayer(true);
+    };
+    function hideLayer(restoreFocus = false) {
+        if (!trigger) return;
+        const oldTrigger = trigger;
+        trigger = null;
+        activeHeaderLayer = null;
+        close?.(panel);
+        panel.remove();
+        host.classList.remove('header_layer_open');
+        oldTrigger.setAttribute('aria-expanded', 'false');
+        removeEvent(document, 'pointerdown', outside);
+        removeEvent(document, 'keydown', escape);
+        removeEvent(window, 'resize', position);
+        if (restoreFocus) {
+            (oldTrigger.getClientRects().length ? oldTrigger : [...host.querySelectorAll(selector)]
+                .find(node => node.getClientRects().length))?.focus();
+        }
+    }
+    for (const control of host.querySelectorAll(selector)) {
+        control.setAttribute('aria-expanded', 'false');
+        control.setAttribute('aria-controls', id);
+    }
+    function toggleLayer(control) {
+        if (trigger) return hideLayer();
+        activeHeaderLayer?.();
+        activeHeaderLayer = hideLayer;
+        trigger = control;
+        if (!panel) {
+            panel = ce('section', { id, className: `header_layer ${className}` });
+            panel.setAttribute('aria-label', label);
+        }
+        host.appendChild(panel);
+        trigger.setAttribute('aria-expanded', 'true');
+        host.classList.add('header_layer_open');
+        addEvent(document, 'pointerdown', outside);
+        addEvent(document, 'keydown', escape);
+        addEvent(window, 'resize', position);
+        position();
+        if (trigger) open(panel, hideLayer);
+    }
+    if (pressSelector) {
+        addEvent(host, 'pointerdown', event => {
+            const surface = event.target.closest(pressSelector);
+            if (event.pointerType !== 'mouse' || !surface || event.target.closest('.top_audio_player_btn') || checkEvent(event)) return;
+            const control = surface.querySelector(selector);
+            if (!control) return;
+            event.preventDefault();
+            toggleLayer(control);
+        });
+    }
+    addEvent(host, 'click', event => {
+        const control = event.target.closest(selector);
+        if (!control || !host.contains(control) || checkEvent(event) || event.defaultPrevented) return;
+        event.preventDefault();
+        if (pressSelector && control.closest(pressSelector) && event.detail > 0 && event.pointerType === 'mouse') return;
+        toggleLayer(control);
+    });
+    return {
+        position,
+        destroy() {
+            if (!panel) return;
+            hideLayer();
+            destroy?.(panel);
+            panel.remove();
+            panel = null;
+        }
+    };
+};
+
 })();
