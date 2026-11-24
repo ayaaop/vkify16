@@ -8,12 +8,51 @@
 {/block}
 
 {block content}
-    {if !is_null($thisUser) && $album->canBeModifiedBy($thisUser) && !$album->isCreatedBySystem()}
-        {var $extra = '<a class="button" href="/photos/upload?album=' . $album->getPrettyId() . '">' . tr('upload_photo') . '</a>'}
+    {var $canUpload = !is_null($thisUser) && $album->canBeModifiedBy($thisUser) && !$album->isCreatedBySystem()}
+    {if $canUpload}
+        {var $extra = '<a class="button" href="/photos/upload?album=' . $album->getPrettyId() . '" data-album-upload="' . $album->getPrettyId() . '">' . tr('upload_photo') . '</a>'}
     {else}
         {var $extra = ''}
     {/if}
-    <div class="page_block">
+    <div n:if="$canUpload" class="page_block" id="photos_add_block" style="display: none;">
+        <div class="page_block_header_wrap">
+            {include "../components/page_crumb_header.latte", class => "nomobile", crumbs => [
+                ['href' => $album->getOwner()->getURL(), 'title' => $album->getOwner()->getCanonicalName()],
+                ['href' => ($album->getOwner() instanceof openvk\Web\Models\Entities\Club ? "/albums" . ($album->getOwner()->getId() * -1) : "/albums" . $album->getOwner()->getId()), 'title' => tr("albums")],
+                ['href' => "/album{$album->getPrettyId()}", 'title' => $album->getName(), 'count' => $album->getPhotosCount()],
+                ['title' => tr("upload_photo")]
+            ], extra => '
+                <button type="button" class="button photos_upload_btn" id="photos_upload_btn" onclick="ge(\'uploadButton\')?.click();">' . tr("upload_picts") . '</button>
+                <div id="photos_uploaded_progress" class="photos_progress_hidden" style="display: none;">
+                    <div id="photos_total_progress_text"></div>
+                    <div id="photos_total_progress" class="ui_progress photos_progress">
+                        <div class="ui_progress_back"></div>
+                        <div class="ui_progress_bar" style="width: 0%;"></div>
+                    </div>
+                </div>
+            '}
+        </div>
+        <input type="file" accept=".jpg,.jpeg,.png,.gif,image/*" name="files[]" multiple class="photo_ajax_upload_button" id="uploadButton" style="display:none">
+        <input type="hidden" id="album" value="{$album->getPrettyId()}" />
+        <div class="photo_upload_container">
+            <div id="photos_upload_drop" class="photos_upload_area_drop">
+                <div class="photos_upload_area_drop_border">
+                    <div class="photos_upload_area_drop_text">
+                        <div></div>
+                        {_drag_files_here}
+                    </div>
+                </div>
+            </div>
+            <div id="photos_upload_error" class="msg error" style="display: none;">
+                <span id="photos_upload_error_msg"></span>
+            </div>
+            <div id="photos" class="photos_container_edit_grid insertPhotos"></div>
+            <div id="photos_go_to_album" class="photos_go_to_album" style="display: none;">
+                <button type="button" class="button" id="endUploading">{_end_uploading}</button>
+            </div>
+        </div>
+    </div>
+    <div class="page_block" id="photos_album_block">
         {include "../components/page_crumb_header.latte", class => "nomobile", crumbs => [
             ['href' => $album->getOwner()->getURL(), 'title' => $album->getOwner()->getCanonicalName()],
             ['href' => ($album->getOwner() instanceof openvk\Web\Models\Entities\Club ? "/albums" . ($album->getOwner()->getId() * -1) : "/albums" . $album->getOwner()->getId()), 'title' => tr("albums")],
@@ -32,12 +71,12 @@
                 {/if}
             </div>
         </div>
-        <div class="page_padding">
+        <div class="page_padding photos_album_page">
             {if $album->getPhotosCount() > 0}
-                <div class="scroll_container album-flex clear_fix">
+                <div class="scroll_container photos_container_album_grid">
                     {foreach $photos as $photo}
                         {php if($photo->isDeleted()) continue; }
-                        <div class="album-photo masonry-item scroll_node" data-uniqueid="album-photo-{$photo->getId()}">
+                        <div class="album-photo photos_row scroll_node" data-uniqueid="album-photo-{$photo->getId()}">
                             <a
                             n:if="$canEdit"
                             href="/album{$album->getPrettyId()}/remove_photo/{$photo->getId()}" class="album-photo--delete">

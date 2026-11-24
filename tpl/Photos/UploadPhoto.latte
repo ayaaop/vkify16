@@ -1,47 +1,57 @@
 {extends "../@layout.latte"}
 {block title}{_upload_photo}{/block}
 
+{block headIncludes}
+    <meta name="vkify-route-files" content="js/features/photos_add.js" />
+{/block}
+
 {block content}
-    <div class="page_block">
-        {include "../components/page_crumb_header.latte", crumbs => [
-            ['href' => $album->getOwner()->getURL(), 'title' => $album->getOwner()->getCanonicalName()],
-            ['href' => ($album->getOwner() instanceof openvk\Web\Models\Entities\Club ? "/albums" . ($album->getOwner()->getId() * -1) : "/albums" . $album->getOwner()->getId()), 'title' => tr("albums")],
-            ['href' => "/album{$album->getPrettyId()}", 'title' => $album->getName(), 'count' => $album->getPhotosCount()],
-            ['title' => tr("upload_photo")]
-        ]}
-
-        <input type="file" accept=".jpg,.png,.gif" name="files[]" multiple class="button photo_ajax_upload_button" id="uploadButton" style="display:none">
-
-        <div class="page_padding photo_upload_container">
-            <div class="insertThere"></div>
-            <div class="whiteBox">
-                <h4>{_uploading_photos_from_computer}</h4>
-
-                <div class="limits" style="margin-top:17px">
-                    <b style="color:#45688E">{_admin_limits}</b>
-                    <ul style="margin-top: 6px;">
-                        <li>{_supported_formats}</li>
-                        <li>{_max_load_photos}</li>
-                    </ul>
-
-                    <div style="text-align: center;padding-top: 4px;" class="insertAgain">
-                        <input type="button" class="button" id="fakeButton" onclick="uploadButton.click()" value="{_upload_picts}">
-                    </div>
-
-                    <div class="tipping" style="margin-top: 19px;">
-                        <span style="line-height: 15px"><b>{_tip}</b>: {_tip_ctrl}</span>
+    <div class="page_block" id="photos_add_block">
+        <div class="page_block_header_wrap">
+            {include "../components/page_crumb_header.latte", crumbs => [
+                ['href' => $album->getOwner()->getURL(), 'title' => $album->getOwner()->getCanonicalName()],
+                ['href' => ($album->getOwner() instanceof openvk\Web\Models\Entities\Club ? "/albums" . ($album->getOwner()->getId() * -1) : "/albums" . $album->getOwner()->getId()), 'title' => tr("albums")],
+                ['href' => "/album{$album->getPrettyId()}", 'title' => $album->getName(), 'count' => $album->getPhotosCount()],
+                ['title' => tr("upload_photo")]
+            ], extra => '
+                <button type="button" class="button photos_upload_btn" id="photos_upload_btn" onclick="ge(\'uploadButton\')?.click();">' . tr("upload_picts") . '</button>
+                <div id="photos_uploaded_progress" class="photos_progress_hidden" style="display: none;">
+                    <div id="photos_total_progress_text"></div>
+                    <div id="photos_total_progress" class="ui_progress photos_progress">
+                        <div class="ui_progress_back"></div>
+                        <div class="ui_progress_bar" style="width: 0%;"></div>
                     </div>
                 </div>
-                <div class="insertPhotos" id="photos" style="margin-top: 9px;padding-bottom: 12px;"></div>
+            '}
+        </div>
 
-                <input type="button" class="button" style="display:none;margin-left: auto;margin-right: auto;" id="endUploading" value="{_end_uploading}">
+        <input type="file" accept=".jpg,.jpeg,.png,.gif,image/*" name="files[]" multiple class="photo_ajax_upload_button" id="uploadButton" style="display:none">
+        <input n:ifset="$_GET['album']" type="hidden" id="album" value="{$_GET['album']}" />
+
+        <div class="photo_upload_container">
+            <div id="photos_upload_drop" class="photos_upload_area_drop">
+                <div class="photos_upload_area_drop_border">
+                    <div class="photos_upload_area_drop_text">
+                        <div></div>
+                        {_drag_files_here}
+                    </div>
+                </div>
+            </div>
+
+            <div id="photos_upload_error" class="msg error" style="display: none;">
+                <span id="photos_upload_error_msg"></span>
+            </div>
+
+            <div id="photos" class="photos_container_edit_grid insertPhotos"></div>
+
+            <div id="photos_go_to_album" class="photos_go_to_album" style="display: none;">
+                <button type="button" class="button" id="endUploading">{_end_uploading}</button>
             </div>
         </div>
     </div>
 
-    <input n:ifset="$_GET['album']" type="hidden" id="album" value="{$_GET['album']}" />
-
     <script data-vkify-route-script="photos-upload-photo">
-        uploadButton.value = ''
+        if (ge('uploadButton')) ge('uploadButton').value = '';
+        window.PhotosAdd?.init?.();
     </script>
 {/block}
