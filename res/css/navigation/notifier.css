@@ -255,8 +255,12 @@
 	background: var(--page-header-background-color);
 }
 .top_notify_show_all {
-	display: block;
-	padding: 10px 0 12px;
+	display: grid;
+	place-items: center;
+	align-self: stretch;
+	width: 100%;
+	box-sizing: border-box;
+	padding: 11px 0;
 	font-size:12.5px;
 	line-height: 1;
 	border-top: 1px solid var(--border-color);
@@ -268,9 +272,10 @@
 	background-color: var(--button-background-color--light);
 	text-decoration: none;
 }
-.top_notify_cont > button {
+.top_notify_cont > .button {
 	display: block;
-	margin: 0 auto 16px;
+	float: none;
+	margin: 8px auto 16px;
 }
 .notifications_loading {
 	width: 100%;

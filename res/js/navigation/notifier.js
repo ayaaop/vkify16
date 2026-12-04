@@ -3,6 +3,70 @@
 'use strict';
 
 let revision = 0;
+const hideNotificationPanel = new WeakMap();
+
+vkify.once('notificationViewers', () => {
+    document.addEventListener('click', async event => {
+        if (event.defaultPrevented || checkEvent(event)) return;
+        const link = event.target.closest?.('[data-header-notification-content] a[href], .top_notify_cont a[href]');
+        if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
+        const url = new URL(link.href, location.href);
+        if (url.origin !== location.origin || url.search) return;
+        const match = /^\/(wall|photo|video)(-?\d+_\d+)$/.exec(url.pathname);
+        const comment = /^#(_comment\d+)$/.exec(url.hash)?.[1];
+        if (!match || (url.hash && !comment)) return;
+
+        const [, type, id] = match;
+        const previous = new Set(window.messagebox_stack);
+        const from = location.href;
+        let open;
+        if (type === 'wall' && typeof PostViewer !== 'undefined' && PostViewer.openById) {
+            open = () => PostViewer.openById(event, id);
+        } else if (type === 'photo' && typeof PhotoViewer !== 'undefined' && PhotoViewer.openById) {
+            open = () => PhotoViewer.openById(id);
+        } else if (type === 'video' && typeof VideoViewer !== 'undefined' && VideoViewer.openById) {
+            open = () => VideoViewer.openById(id, {}, null, !!comment);
+        }
+        if (!open) return;
+        event.preventDefault();
+        const panel = link.closest('.top_notify_wrap');
+        try {
+            await open();
+        } catch (error) {
+            console.error(error);
+        }
+        if (panel?.isConnected) hideNotificationPanel.get(panel)?.();
+        const viewer = window.messagebox_stack?.find(msg => !previous.has(msg) && msg._viewer);
+        if (!viewer) {
+            if (location.href === from) location.assign(url);
+            return;
+        }
+        if (!comment) return;
+
+        const node = viewer.getNode().first();
+        if (!node) return;
+        const focusComment = () => {
+            let scope = node;
+            if (type === 'photo' && node.querySelector('.mobile-photo-modal')) {
+                if (window.messagebox_stack?.at(-1) !== viewer) return false;
+                const trigger = node.querySelector('.mobile-photo-actions :is(.reply_link_wrap, .post_reply)');
+                if (!trigger) return false;
+                trigger.click();
+                scope = window.messagebox_stack?.at(-1)?.getNode().first() || node;
+                if (scope === node) return false;
+            }
+            const row = scope.querySelector(`#${comment}`);
+            row?.scrollIntoView({ block: 'nearest' });
+            return scope !== node || !!row;
+        };
+        if (focusComment()) return;
+        const observer = new MutationObserver(() => {
+            if (!node.isConnected || focusComment()) observer.disconnect();
+        });
+        observer.observe(node, { childList: true, subtree: true });
+        setTimeout(() => observer.disconnect(), 5000);
+    }, true);
+});
 
 function formatNotifyCount(count) {
     return count > 99 ? '99+' : String(count);
@@ -134,6 +198,7 @@ vkify.once("initNotificationsPopup", () => {
                 const body = ce('div', { className: 'top_notify_cont' });
                 const footer = ce('a', { className: 'top_notify_show_all', href, textContent: tr('show_more') });
                 panel.replaceChildren(heading, body, footer);
+                hideNotificationPanel.set(panel, hide);
                 panel.onclick = event => {
                     if (!checkEvent(event) && event.target.closest('a[href]')) {
                         setTimeout(() => { if (panel.isConnected) hide(); }, 0);
