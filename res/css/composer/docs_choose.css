@@ -11,7 +11,7 @@
   background-color: var(--button-background-color--hover);
 }
 .docs_choose_wrap .docs_choose_upload_area_label {
-  background: url("../icons/upload_icon.png") no-repeat left 2px;
+  background: url("../../icons/upload_icon.png") no-repeat left 2px;
 }
 .docs_choose_wrap .docs_choose_search {
   margin: 0;
@@ -67,7 +67,7 @@
 }
 @media (min-resolution: 192dpi) {
   .docs_choose_wrap .docs_choose_upload_area_label {
-    background-image: url("../icons/upload_icon_2x.png");
+    background-image: url("../../icons/upload_icon_2x.png");
     background-size: 16px 16px;
   }
 }

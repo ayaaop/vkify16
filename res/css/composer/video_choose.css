@@ -40,7 +40,7 @@
   height: 161px;
 }
 #video_choose_box .video_item .video_item_thumb_wrap {
-  background: var(--page-background-color--secondary) url("../icons/video_empty.png") no-repeat center;
+  background: var(--page-background-color--secondary) url("../../icons/video_empty.png") no-repeat center;
 }
 #video_choose_box .video_item .media_check_btn_wrap {
   display: block;
@@ -61,7 +61,7 @@
 }
 @media (min-resolution: 192dpi) {
   #video_choose_box .video_item .video_item_thumb_wrap {
-    background-image: url("../icons/video_empty_2x.png");
+    background-image: url("../../icons/video_empty_2x.png");
     background-size: 65px 45px;
   }
 }

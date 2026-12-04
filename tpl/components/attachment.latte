@@ -21,7 +21,12 @@
     {/if}
 {elseif $attachment instanceof \openvk\Web\Models\Entities\Video}
     {if $tilesCount <= 1}
-        <div class="video_item media-href" style="--post-image: url({$attachment->getThumbnailURL()|noescape})" data-id='{$attachment->getPrettyId()}'>
+        {var $videoDims = $attachment->getDimensions()}
+        {var $videoItemStyle = "--post-image: url(" . $attachment->getThumbnailURL() . ")"}
+        {if $videoDims && $videoDims[0] > 0 && $videoDims[1] > 0}
+            {var $videoItemStyle = $videoItemStyle . "; aspect-ratio: " . $videoDims[0] . " / " . $videoDims[1]}
+        {/if}
+        <div class="video_item media-href" style="{$videoItemStyle|noescape}" data-id='{$attachment->getPrettyId()}'>
         {if $attachment->getType() === 0}
             <div class="bsdn media" data-name="{$attachment->getName()}" data-author="{$attachment->getOwner()->getCanonicalName()}" data-duration="{$attachment->getFormattedLength()}">
                 <video class="media" data-src="{$attachment->getURL()}"></video>

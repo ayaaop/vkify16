@@ -3,13 +3,14 @@
 }
 
 .composer.model_content_textarea {
+    background-color: var(--page-background-color);
     font-size: 13px;
     position: relative;
     z-index: 1;
 }
 /* Standalone composers and editing posts may not have a page block. */
-.composer.model_content_textarea:has(.ui_actions_menu_wrap.shown),
-.post.editing:has(.ui_actions_menu_wrap.shown) {
+.composer.model_content_textarea:has(.ui_actions_menu_wrap.shown:not(.ui_actions_menu_top_layer)),
+.post.editing:has(.ui_actions_menu_wrap.shown:not(.ui_actions_menu_top_layer)) {
     z-index: var(--content-overlay-z-index, 6);
 }
 .composer.model_content_textarea:has(.idd_popup, .selector_container.selector_focused, .tippy-box[data-theme~="emoji"]),
@@ -139,7 +140,7 @@
     margin: auto 0;
 }
 .module_body .audioEntry,
-.attachments_m .audioEntry {
+body:not(.mode-2018) .attachments_m .audioEntry {
     margin: 0 -8px;
     width: calc(100% + 16px);
 }
@@ -188,6 +189,82 @@
     display: flex;
     align-items: center;
     gap: 10px;
+}
+.comment-composer :is(.comment-photo-shortcut, .comment-author-chooser) {
+    display: none;
+}
+.comment-author-chooser .comment-author-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 14px;
+    border: 0;
+    background: transparent;
+    color: var(--text-color);
+    text-align: start;
+    cursor: pointer;
+}
+.comment-author-option img {
+    flex: none;
+    border-radius: 50%;
+}
+.comment-author-option span {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.comment-author-chooser .comment-author-option[aria-pressed="true"],
+.comment-author-chooser .comment-author-option[aria-pressed="true"]:hover {
+    background: var(--accent-color--secondary);
+    color: var(--accent-text-color);
+}
+.comment-composer .emoji_smile,
+.comment-composer .comment-attach-trigger,
+.comment-composer .post_settings {
+    border: 0;
+    padding: 0;
+    background-color: transparent;
+}
+@media (min-width: 769px) {
+    .mode-2018 #write.comment-composer #wallAttachmentMenu .comment-attachment-options a,
+    :where(body:not(.mode-2018)) .comment-composer .comment-attachment-wrap--inline .comment-attachment-options > a {
+        display: flex;
+        align-items: center;
+    }
+    .comment-composer .comment-writebar-send,
+    :where(body:not(.mode-2018)) .comment-composer .comment-attachment-wrap--inline .comment-attach-trigger,
+    :where(body:not(.mode-2018)) .comment-composer .comment-attachment-wrap--inline .comment-attachment-options a > span:last-child {
+        display: none;
+    }
+    :where(body:not(.mode-2018)) .comment-composer .comment-attachment-wrap--inline .comment-attachment-options {
+        display: flex !important;
+        position: static;
+        width: auto;
+        min-width: 0;
+        padding: 0;
+        visibility: visible;
+        opacity: 1;
+        pointer-events: auto;
+        border: 0;
+        box-shadow: none;
+        background: none;
+    }
+    :where(body:not(.mode-2018)) .comment-composer .comment-attachment-wrap--inline .comment-attachment-options::before,
+    :where(body:not(.mode-2018)) .comment-composer .comment-attachment-wrap--inline .comment-attachment-options::after {
+        display: none;
+    }
+    :where(body:not(.mode-2018)) .comment-composer .comment-attachment-wrap--inline .comment-attachment-options > a {
+        width: auto;
+        height: auto;
+        padding: 0;
+    }
+    :where(body:not(.mode-2018)) .comment-composer .comment-attachment-wrap--inline .comment-attachment-options > a:hover {
+        background: none;
+    }
+    :where(body:not(.mode-2018)) .comment-composer .comment-attachment-wrap--inline .comment-attachment-options > a:hover .post-attach-menu__icon {
+        opacity: 1;
+    }
 }
 .composer.model_content_textarea.has_emoji_picker .textareas {
 	position: static;
@@ -297,6 +374,11 @@
     opacity: 1;
 }
 
+button#remove_reply_button {
+    padding: 0;
+    border: 0;
+}
+
 #wallAttachmentMenu > a {
     padding: 0;
     align-items: center;
@@ -307,21 +389,17 @@
     white-space: nowrap;
 }
 .post-attach-menu:not(.post-attach-menu--inline) .post-attach-menu__trigger {
-    color: var(--link-color);
-    opacity: .5;
-}
-.post-attach-menu:not(.post-attach-menu--inline) .post-attach-menu__trigger:hover,
-.post-attach-menu:not(.post-attach-menu--inline) .post-attach-menu__trigger.shown {
-    opacity: .75;
-}
-.post-attach-menu:not(.post-attach-menu--inline) .post-attach-menu__trigger {
-    background: url(../icons/chats.png) no-repeat 0 -55px;
+    background: url(../../icons/chats.png) no-repeat 0 -55px;
     height: 22px;
     display: inline-block;
     line-height: 22px;
     padding: 0 6px 0 5px;
+    color: var(--link-color);
     opacity: .7;
     cursor: pointer;
+}
+.post-attach-menu:not(.post-attach-menu--inline) .post-attach-menu__trigger.shown {
+    opacity: .75;
 }
 .post-attach-menu:not(.post-attach-menu--inline) .post-attach-menu__trigger:hover,
 .post-attach-menu:not(.post-attach-menu--inline) .shown .post-attach-menu__trigger {
@@ -358,7 +436,7 @@
     display: block;
 }
 .attach_source .post-attach-menu__icon {
-    background: url(../icons/post_icon.png) no-repeat 0% -327px;
+    background: url(../../icons/post_icon.png) no-repeat 0% -327px;
 }
 body:not(.body_im) .post-upload::before,
 body:not(.body_im) .post-has-poll::before,
@@ -394,9 +472,6 @@ body:not(.body_im) .post-geo::before {
 }
 body:not(.body_im) .post-upload::before {
     --post-icon-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2215%22%20viewBox%3D%220%200%2012%2015%22%3E%3Cpath%20transform%3D%22translate(-3%20-949)%22%20%20fill-rule%3D%22nonzero%22%20d%3D%22M5%20953c0-2.209139%201.790861-4%204-4s4%201.790861%204%204h.7180574c.4457594%200%20.6074025.04641281.7703655.13356635.1629629.08715355.2908572.21504784.3780107.3780108.0871536.16296296.1335664.32460608.1335664.77036545v8.4361148c0%20.4457594-.0464128.6074025-.1335664.7703655-.0871535.1629629-.2150478.2908572-.3780107.3780107-.162963.0871536-.3246061.1335664-.7703655.1335664H4.2819426c-.44575937%200-.60740249-.0464128-.77036545-.1335664-.16296297-.0871535-.29085725-.2150478-.3780108-.3780107C3.04641281%20963.3254599%203%20963.1638168%203%20962.7180574v-8.4361148c0-.44575937.0464128-.60740249.13356635-.77036545s.21504783-.29085725.3780108-.3780108C3.6745401%20953.04641281%203.83618323%20953%204.2819426%20953H5zM6.25%20953h5.5c0-1.51878306-1.23121694-2.75-2.75-2.75s-2.75%201.23121694-2.75%202.75z%22%2F%3E%3C%2Fsvg%3E");
-}
-.ui_actions_menu .post-attach-menu__icon {
-    vertical-align: center;
 }
 .post-attach-menu > a:hover .post-attach-menu__icon,
 .post_settings:hover,

@@ -19,7 +19,7 @@
 .choose_upload_area_label {
   display: inline-block;
   padding-left: 29px;
-  background: url(../icons/upload_icon.png) no-repeat left 2px;
+  background: url(../../icons/upload_icon.png) no-repeat left 2px;
 }
 .video_choose_upload_area_cont {
   display: flex;
@@ -126,7 +126,7 @@
   height: 89px;
   margin: 0;
   border-radius: 2px;
-  background: var(--page-background-color--secondary) url("../icons/video_thumb_pending.png") no-repeat center;
+  background: var(--page-background-color--secondary) url("../../icons/video_thumb_pending.png") no-repeat center;
 }
 .video_upload_box .video_upload_thumb_placeholder {
   width: 100%;
@@ -145,7 +145,7 @@
 }
 @media (min-resolution: 192dpi) {
   .video_upload_box .video_upload_thumb_placeholder_wrap {
-    background-image: url("../icons/video_thumb_pending_2x.png");
+    background-image: url("../../icons/video_thumb_pending_2x.png");
     background-size: 72px 52px;
   }
 }
@@ -190,7 +190,7 @@
   height: 89px;
   border-radius: 2px;
   background-size: cover;
-  background-image: url("../video_s.png");
+  background-image: url("../../video_s.png");
   background-repeat: no-repeat;
   background-position: 50%;
 }
@@ -264,7 +264,7 @@
   position: absolute;
   inset: 0;
   z-index: 10;
-  background: var(--page-background-color) url('../resource/dropbox_arrow.png') no-repeat center 31px;
+  background: var(--page-background-color) url('../../resource/dropbox_arrow.png') no-repeat center 31px;
 }
 #video_dropbox .dropbox_wrap {
   height: 100%;
@@ -300,26 +300,6 @@
     flex: 0 0 89px;
     width: 160px;
   }
-}
-.ovk-diag-head .picker-header-back {
-  margin: 0 0 0 -25px;
-  padding: 0 20px 0 36px;
-  height: 54px;
-  line-height: 54px;
-  color: var(--accent-text-color);
-  background: url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2210%22%20height%3D%2217%22%20viewBox%3D%220%200%2010%2017%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20d%3D%22M8.5%201.5L1.5%208.5l7%207%22%2F%3E%3C%2Fsvg%3E")
-              no-repeat 13px 18px / 10px 17px;
-  float: left;
-  cursor: pointer;
-  border-radius: var(--page-border-radius) 0 0 0;
-  max-width: calc(100% - 60px);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.ovk-diag-head .picker-header-back:hover {
-  text-decoration: none;
-  background-color: var(--header-background-color--hover);
 }
 .ovk-diag-action .picker-bottom-cancel {
   display: inline-block;
@@ -376,7 +356,7 @@
   width: 32px;
   height: 32px;
   transform: translate(-50%, -50%);
-  background: url(../icons/upload_icon.png)
+  background: url(../../icons/upload_icon.png)
     no-repeat center;
   opacity: 0.35;
   pointer-events: none;

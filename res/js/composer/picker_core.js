@@ -33,8 +33,7 @@ export function updatePickerMore(content, hasMore) {
 }
 
 export function bindPickerMore(content, load, canLoad, auto = true) {
-    const listeners = new AbortController();
-    let pending = false;
+    let destroyed = false;
     let failedTrigger;
     let observed;
     const button = () => content.querySelector(':scope > .ui_load_more_btn_wrap > button');
@@ -44,7 +43,7 @@ export function bindPickerMore(content, load, canLoad, auto = true) {
         try {
             if (localStorage.getItem('ux.disable_ajax_routing') === '1' || localStorage.getItem('ux.auto_scroll') === '0') return;
         } catch {}
-        next(entry.target);
+        more.run(true);
     }) : null;
 
     function observeButton() {
@@ -56,39 +55,34 @@ export function bindPickerMore(content, load, canLoad, auto = true) {
     }
     const changes = observer && new MutationObserver(observeButton);
     changes?.observe(content, { childList: true });
-    if (observer) observeButton();
-
     async function next(trigger) {
-        if (!trigger || pending || !canLoad()) return;
-        pending = true;
+        if (!canLoad()) return;
         failedTrigger = null;
         trigger.setAttribute('aria-disabled', 'true');
         trigger.setAttribute('aria-busy', 'true');
         try {
             const result = await load();
-            if (result && observer && observed === trigger && button() === trigger && !listeners.signal.aborted) {
+            if (result && observer && observed === trigger && button() === trigger && !destroyed) {
                 observer.unobserve(trigger);
                 observer.observe(trigger);
             }
         } catch (error) {
             failedTrigger = trigger;
-            if (!listeners.signal.aborted && trigger.isConnected) {
+            if (!destroyed && trigger.isConnected) {
                 console.error('[AttachmentPicker] Pagination failed:', error);
                 window.makeError?.(tr('error'));
             }
         } finally {
-            pending = false;
             trigger.removeAttribute('aria-disabled');
             trigger.removeAttribute('aria-busy');
         }
     }
 
-    content.addEventListener('click', event => {
-        const trigger = button();
-        if (trigger?.contains(event.target)) next(trigger);
-    }, { signal: listeners.signal });
+    const more = ContentFetcher.bindLoadMore({ host: content, trigger: button, load: next });
+    if (observer) observeButton();
     return () => {
-        listeners.abort();
+        destroyed = true;
+        more.destroy();
         changes?.disconnect();
         observer?.disconnect();
     };
@@ -223,7 +217,7 @@ export class AttachmentPickerBase {
         }
         const linkId = `${this.type}_picker_toggle`;
         const labelKey = this.viewingUser ? `back_to_club_${this.type}s` : `choose_from_my_${this.type}s`;
-        header.append(`<span class="toggle_link" id="${linkId}"><span class="divider">|</span><a href="#" class="tab_link picker-toggle-link"><vkifyloc name="${labelKey}"></vkifyloc></a></span>`);
+        header.append(`<span class="toggle_link" id="${linkId}"><span class="divider"></span><a href="#" class="tab_link picker-toggle-link"><vkifyloc name="${labelKey}"></vkifyloc></a></span>`);
         window.processVkifyLocTags?.();
     }
 

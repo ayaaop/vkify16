@@ -1,7 +1,7 @@
 // ovk-equiv: Web/static/js/messages/components/makima_grid.js (getMediaDimensions, computeMakimaGrid)
 // Port of OpenVK's PHP Makima layout (\openvk\Web\Util\Makima\Makima::computeMasonryLayout)
-// Used by features/ui_media_selector.js
-// (composer media grid) and features/makima_attachments.js (mobile wall/comment
+// Used by composer/ui_media_selector.js
+// (composer media grid) and composer/makima_attachments.js (mobile wall/comment
 // media reflow) so client-side grids match server-rendered post layouts.
 
 const ORIENT_WIDE = 0;

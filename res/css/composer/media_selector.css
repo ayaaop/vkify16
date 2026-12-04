@@ -19,7 +19,7 @@
   box-sizing: border-box;
   width: 100%;
   padding: 131px 170px 50px;
-  background: url("../icons/video_empty.svg") no-repeat center 65px;
+  background: url("../../icons/video_empty.svg") no-repeat center 65px;
 }
 @media (max-width: 600px) {
   .ovk-diag-body .picker-zero.video_empty_placeholder.no_rows {

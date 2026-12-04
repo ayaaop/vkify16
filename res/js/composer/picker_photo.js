@@ -24,10 +24,10 @@ const PHOTO_PER_PAGE = 16;
 const ALBUMS_PER_PAGE = 2;
 
 const renderPhotoItem = (photo, isSelected) => {
-    const baseId = `${photo.owner_id}_${photo.id}`;
+    const baseId = `${Number(photo.owner_id)}_${Number(photo.id)}`;
     const key = photo.access_key || '';
     const fullId = baseId + (key ? `_${key}` : '');
-    const pageUrl = baseId + (key ? `?key=${key}` : '');
+    const pageUrl = baseId + (key ? `?key=${encodeURIComponent(key)}` : '');
     const bestSize = photo.sizes?.[4] || photo.sizes?.[3] || photo.sizes?.[2] || photo.sizes?.[1] || photo.sizes?.[0];
     const maxSize = photo.sizes?.[9] || photo.sizes?.[photo.sizes.length - 1] || bestSize;
     const thumb = bestSize?.url || '';
@@ -36,8 +36,8 @@ const renderPhotoItem = (photo, isSelected) => {
     const w = maxSize?.width || bestSize?.width || photo.width || 0;
     const h = maxSize?.height || bestSize?.height || photo.height || 0;
     return `<a class="photos_choose_row picker-item-attach ${isSelected ? 'selected' : ''}" href="javascript:void(0)" 
-               data-picker-id="${fullId}" data-key="${key}" data-page-url="${pageUrl}" data-preview="${preview}" data-fullsize="${fullsize}" data-width="${w}" data-height="${h}">
-        <div class="photo_row_img" style="background-image: url('${thumb}')"></div>
+               data-picker-id="${escapeHtml(fullId)}" data-key="${escapeHtml(key)}" data-page-url="${escapeHtml(pageUrl)}" data-preview="${escapeHtml(preview)}" data-fullsize="${escapeHtml(fullsize)}" data-width="${Number(w)}" data-height="${Number(h)}">
+        <div class="photo_row_img" style="background-image: url(${escapeHtml(JSON.stringify(thumb))})"></div>
         <div class="photos_choose_row_bg"></div>
         <div class="media_check_btn_wrap picker-item-select"><div class="media_check_btn"></div></div>
     </a>`;
@@ -304,7 +304,7 @@ export class PhotoPicker extends AttachmentPickerBase {
         this._navigating = true;
         try {
             await ajloader.wrap(async () => {
-                await stManager.add(['css/photos_add.css', 'css/media_selector.css']);
+                await stManager.add(['css/media/photos_add.css', 'css/composer/media_selector.css']);
                 if (!this.requests.isClosed) await this._showMainView();
             });
         } catch (err) {
@@ -334,42 +334,12 @@ export class PhotoPicker extends AttachmentPickerBase {
         }
 
         const node = this.msgbox.getNode();
-        const head = node.find('.ovk-diag-head');
-        const closeBtn = head.find('.ovk-diag-head-close').nodes[0];
-        const applyBtn = head.find('.ovk-diag-head-apply').nodes[0];
-        head.html('');
+        node.find('.ovk-diag-head .toggle_link').remove();
         if (view instanceof PhotoAlbumView) {
-            const label = title || tr('paginator_back');
-            const backEl = document.createElement('div');
-            backEl.className = 'back picker-header-back';
-            backEl.setAttribute('role', 'button');
-            backEl.setAttribute('tabindex', '0');
-            backEl.setAttribute('aria-label', tr('back'));
-            const backIcon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-            backIcon.setAttribute('class', 'mobileonly');
-            backIcon.setAttribute('viewBox', '0 0 28 28');
-            backIcon.setAttribute('width', '28');
-            backIcon.setAttribute('height', '28');
-            backIcon.setAttribute('fill', 'currentColor');
-            backIcon.innerHTML = '<use href="#arrow-left-outline-28"></use>';
-            const backLabel = document.createElement('span');
-            backLabel.className = 'picker-header-back-label';
-            backLabel.textContent = label;
-            backEl.append(backIcon, backLabel);
-            const titleSpan = document.createElement('span');
-            titleSpan.className = 'ovk-diag-head-title picker-title-text mobileonly';
-            titleSpan.textContent = label;
-            head.nodes[0]?.append(backEl, titleSpan);
+            this.msgbox.setBackTitle(() => this.switchToMainView(), title, title);
         } else {
-            const titleSpan = document.createElement('span');
-            titleSpan.className = 'ovk-diag-head-title picker-title-text';
-            titleSpan.textContent = title;
-            head.nodes[0]?.appendChild(titleSpan);
-        }
-        if (closeBtn) head.nodes[0]?.appendChild(closeBtn);
-        if (applyBtn) head.nodes[0]?.appendChild(applyBtn);
-        if (this.club !== 0 && view instanceof PhotoMainView) {
-            this.addClubToggleLink();
+            this.msgbox.setBackTitle();
+            if (this.club !== 0) this.addClubToggleLink();
         }
 
         const body = node.find('.ovk-diag-body');
@@ -500,11 +470,6 @@ export class PhotoPicker extends AttachmentPickerBase {
         node.on('click', '.picker-toggle-link', async (e) => {
             e.preventDefault();
             await this.toggleContext();
-        });
-
-        node.on('click', '.picker-header-back', async (e) => {
-            e.preventDefault();
-            await this.switchToMainView();
         });
 
         this.setupSelectionHandlers(node);

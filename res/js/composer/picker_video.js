@@ -3,18 +3,6 @@ import { videoPlatformLabel } from './composer_attachments.js';
 import { DEFAULT_PER_PAGE, buildVideoUploadButtons, buildSearchUI } from './picker_core.js';
 
 const tr = window.tr;
-const formatRelativeTime = (timestamp) => {
-    if (!timestamp) return '';
-    const now = Math.floor(Date.now() / 1000), diff = now - timestamp;
-    if (diff < 60) return tr('time_just_now');
-    if (diff < 3600) return tr('time_minutes_ago', Math.floor(diff / 60));
-    const d = new Date(timestamp * 1000), today = new Date(), yesterday = new Date(today);
-    yesterday.setDate(today.getDate() - 1);
-    if (d.toDateString() === today.toDateString()) return tr('time_today');
-    if (d.toDateString() === yesterday.toDateString()) return tr('time_yesterday');
-    try { return d.toLocaleDateString(document.documentElement.lang, { year: 'numeric', month: 'short', day: 'numeric' }); }
-    catch { return d.toLocaleDateString(); }
-};
 
 export const VideoAdapter = {
     title: tr('selecting_video'),
@@ -123,7 +111,7 @@ export const VideoAdapter = {
             <div class="video_item_info">
                 <a class="video_item_title picker-item-attach" href="javascript:void(0)" title="${escapeHtml(video.title || '')}">${escapeHtml(video.title || '')}</a>
                 <div class="video_item_author"><a class="mem_link" href="${authorUrl}" target="_blank">${escapeHtml(authorName)}</a></div>
-                ${video.date ? `<div class="video_item_add_info"><span class="video_item_date_info"><span class="video_item_updated">${formatRelativeTime(video.date)}</span></span></div>` : ''}
+                ${video.date ? `<div class="video_item_add_info"><span class="video_item_date_info"><span class="video_item_updated">${escapeHtml(vkify.getDateText(video.date, { dateOnly: true }))}</span></span></div>` : ''}
             </div>
         </div>`;
     },

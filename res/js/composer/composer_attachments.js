@@ -1,5 +1,5 @@
 // ovk-equiv: Web/static/js/al_wall.js (post composer attachment flows)
-import { computeMakimaGrid } from '../utils/makima_grid.js';
+import { computeMakimaGrid } from './makima_grid.js';
 
 const tr = window.tr;
 const vtr = (key, fallback) => (window.vkifylang && window.vkifylang[key]) || fallback || key;
@@ -268,7 +268,7 @@ function decorateHorizontalItem(anchorEl, opts = {}) {
 
     anchorEl.innerHTML = `
         <div class="draggable_thumb clear_fix">
-            <img class="preview" draggable="false" src="${previewSrc}" alt="..." />
+            <img class="preview" draggable="false" src="${escapeHtml(previewSrc)}" alt="..." />
             <div class="overlay"></div>
             ${isVideo ? `<div class="video_thumb_play"></div>` : ''}
             ${isVideo && (duration || platform) ? `
@@ -282,7 +282,7 @@ function decorateHorizontalItem(anchorEl, opts = {}) {
                     <div class="photo_thumb_btns_overlay">
                         <div class="photo_thumb_btns">
                             <div class="photo_thumb_btn_show ui_extra_btn_show" onmouseover="showTitle(this)" data-title="${tr('photo')}"></div>
-                            ${canEditPhoto ? `<div class="photo_thumb_btn_editor ui_extra_btn_pe" data-photo-id="${cleanPhotoId}" data-src="${opts.fullsize_url || previewSrc}" data-large-src="${opts.fullsize_url || previewSrc}" onmouseover="showTitle(this)" data-title="${vtr('pe_act_stickers', 'Effects & stickers')}"></div>` : ''}
+                            ${canEditPhoto ? `<div class="photo_thumb_btn_editor ui_extra_btn_pe" data-photo-id="${escapeHtml(cleanPhotoId)}" data-src="${escapeHtml(opts.fullsize_url || previewSrc)}" data-large-src="${escapeHtml(opts.fullsize_url || previewSrc)}" onmouseover="showTitle(this)" data-title="${vtr('pe_act_stickers', 'Effects & stickers')}"></div>` : ''}
                         </div>
                     </div>
                 </div>
@@ -414,12 +414,12 @@ const appendHorizontal = (form, { type, id, viewerId, preview, page_url, key, fu
     const isVideo = type === 'video';
     const openId = viewerId || id;
     const href = page_url || id;
-    const dataKey = key ? ` data-key="${key}"` : '';
+    const dataKey = key ? ` data-key="${escapeHtml(key)}"` : '';
     const container = form.find('.post-horizontal');
     container.append(`
         <a ${isVideo ? 'id="videoOpen"' : ''}
-           draggable="false" href="/${type}${href}" class="upload-item thumb_wrap" data-type='${type}' data-id="${id}"${dataKey}>
-            <img draggable="false" src="${preview}" alt='...'>
+           draggable="false" href="/${escapeHtml(type + href)}" class="upload-item thumb_wrap" data-type='${escapeHtml(type)}' data-id="${escapeHtml(id)}"${dataKey}>
+            <img draggable="false" src="${escapeHtml(preview)}" alt='...'>
         </a>
     `);
     const added = container.nodes[0]?.lastElementChild;
@@ -459,51 +459,20 @@ window.__appendToTextarea = (attachmentObj, textareaNode) => {
     return attachToComposer(form, attachmentObj);
 };
 
-// Pointer-based reordering for composer attachments. Native HTML5 drag & drop
-// is suppressed entirely: it never fires on touch (the long-press opens the
-// browser context menu instead) and its ghost-image UX is worse than lifting
-// the tile itself. Touch needs a ~350ms hold; mouse drags start after a small
-// movement threshold so clicks still open the viewer.
 (function bindComposerTouchReorder() {
     const ITEM_SEL = '.post-buttons .post-horizontal > .upload-item, .post-buttons .post-vertical > .upload-item';
-    const HOLD_MS = 350;
-    let drag = null;
     let pendingCommit = null;
-    let suppressClickUntil = 0;
-
-    const updateDragPos = (s, x, y) => {
-        if (s.isHorizontal) {
-            s.item.__mkSig = null;
-            s.item.style.left = `${Math.round(x - s.grabX)}px`;
-            s.item.style.top = `${Math.round(y - s.grabY)}px`;
-        } else {
-            const tx = x - s.grabX - s.item.offsetLeft;
-            const ty = y - s.grabY - s.item.offsetTop;
-            s.item.style.transform = `translate(${tx}px, ${ty}px)`;
-        }
-    };
 
     const processDragMove = (s) => {
         const x = s.lastX, y = s.lastY;
         const item = s.item;
-        updateDragPos(s, x, y);
-
         if (!s.isHorizontal) {
-            const cy = item.offsetTop + (y - s.grabY - item.offsetTop) + item.offsetHeight / 2;
-            const tiles = [];
-            for (const t of s.container.children) {
-                if (t !== item && t.classList?.contains('upload-item')) tiles.push(t);
-            }
-            let desired = 0;
-            for (const t of tiles) {
-                if (cy > t.offsetTop + t.offsetHeight / 2) desired++;
-            }
-            if (desired === s.previewIndex) return;
-            s.previewIndex = desired;
-            const ref = tiles[desired] || null;
-            if (ref !== item.nextSibling) s.container.insertBefore(item, ref);
+            vkify.movePointerSortRow(s);
             return;
         }
+        item.__mkSig = null;
+        item.style.left = `${Math.round(x - s.grabX)}px`;
+        item.style.top = `${Math.round(y - s.offsetY)}px`;
 
         const mpX = x - s.containerRect.left;
         const mpY = y - s.containerRect.top;
@@ -535,16 +504,8 @@ window.__appendToTextarea = (attachmentObj, textareaNode) => {
         }
     };
 
-    const activate = (s) => {
-        if (s.activated) return;
-        const allItems = Array.from(s.container.children).filter(
-            (t) => t.classList?.contains('upload-item')
-        );
-        if (allItems.length <= 1) return;
-        s.activated = true;
+    const activate = (s, allItems) => {
         s.isHorizontal = s.container.classList.contains('post-horizontal');
-        s.grabX = s.lastX - s.item.offsetLeft;
-        s.grabY = s.lastY - s.item.offsetTop;
         s.containerRect = s.container.getBoundingClientRect();
         s.slots = allItems.map((t) => ({
             l: t.offsetLeft,
@@ -552,39 +513,19 @@ window.__appendToTextarea = (attachmentObj, textareaNode) => {
             w: t.offsetWidth,
             h: t.offsetHeight,
         }));
-        s.sibs = allItems.filter((t) => t !== s.item);
-        s.startIndex = allItems.indexOf(s.item);
-        s.previewIndex = s.startIndex;
-        s.previewOrder = null;
         if (s.isHorizontal) {
             const initBoxes = computeComposerBoxes(s.container, allItems);
             s.targetBoxes = initBoxes;
             s.targetTile = initBoxes?.tiles.find((t) => t.el === s.item) || null;
         }
-        s.item.classList.add('currently_dragging');
-        s.item.style.zIndex = '20';
-        s.item.style.pointerEvents = 'none';
-        try { s.item.setPointerCapture?.(s.pointerId); } catch {}
         document.documentElement.classList.add('vkify-composer-dragging');
-        if (s.pointerType === 'touch') navigator.vibrate?.(15);
     };
 
-    const endDrag = () => {
-        if (!drag) return;
-        const s = drag;
-        drag = null;
-        clearTimeout(s.timer);
-        if (!s.activated) return;
-        suppressClickUntil = Date.now() + 450;
+    const endDrag = s => {
         document.documentElement.classList.remove('vkify-composer-dragging');
-        s.item.classList.remove('currently_dragging');
-
-        if (!s.isHorizontal) {
-            s.item.style.zIndex = '';
-            s.item.style.pointerEvents = '';
-            s.item.style.transform = '';
-            return;
-        }
+        if (!s.isHorizontal) return;
+        s.item.style.zIndex = '20';
+        s.item.style.pointerEvents = 'none';
 
         // Glide the dragged tile into its target slot via left/top/width/height
         // before mutating DOM order, then
@@ -617,101 +558,17 @@ window.__appendToTextarea = (attachmentObj, textareaNode) => {
         }, true)
     );
 
-    document.addEventListener('pointerdown', (e) => {
-        if (pendingCommit) pendingCommit();
-        if (drag) return;
-        if (e.pointerType !== 'touch' && !(e.pointerType === 'mouse' && e.button === 0)) return;
-        const item = e.target.closest?.(ITEM_SEL);
-        if (!item) return;
-        const container = item.parentElement;
-        if (!container || container.querySelectorAll(':scope > .upload-item').length <= 1) return;
-        if (e.target.closest('button, .upload-delete, .ui_thumb_x_button')) return;
-        const innerLink = e.target.closest('a');
-        if (innerLink && innerLink !== item) return;
-        drag = {
-            item,
-            container,
-            pointerId: e.pointerId,
-            pointerType: e.pointerType,
-            startX: e.clientX,
-            startY: e.clientY,
-            lastX: e.clientX,
-            lastY: e.clientY,
-            grabX: 0,
-            grabY: 0,
-            activated: false,
-            moved: false,
-            timer: e.pointerType === 'touch'
-                ? setTimeout(() => { if (drag) activate(drag); }, HOLD_MS)
-                : null,
-        };
-    }, true);
-
-    document.addEventListener('pointermove', (e) => {
-        const s = drag;
-        if (!s || e.pointerId !== s.pointerId) return;
-        const dx = e.clientX - s.startX;
-        const dy = e.clientY - s.startY;
-        if (!s.activated) {
-            const dist2 = dx * dx + dy * dy;
-            if (s.pointerType === 'mouse') {
-                if (dist2 > 25) activate(s);
-            } else if (dist2 > 169) {
-                clearTimeout(s.timer);
-                drag = null;
-            }
-            return;
-        }
-        s.lastX = e.clientX;
-        s.lastY = e.clientY;
-        s.moved = true;
-        if (!s.queued) {
-            s.queued = true;
-            requestAnimationFrame(() => {
-                s.queued = false;
-                if (drag === s) processDragMove(s);
-            });
-        }
-    }, true);
-
-    ['pointerup', 'pointercancel'].forEach((ev) =>
-        document.addEventListener(ev, (e) => {
-            if (drag && e.pointerId === drag.pointerId) endDrag();
-        }, true)
-    );
-
-    window.addEventListener('blur', endDrag);
-
-    // kill the native drag session (ghost image + upstream al_wall.js handlers)
-    window.addEventListener('dragstart', (e) => {
-        if (e.target.closest?.(ITEM_SEL)) {
-            e.preventDefault();
-            e.stopPropagation();
-            e.stopImmediatePropagation();
-        }
-    }, true);
-
-    document.addEventListener('touchmove', (e) => {
-        if (drag?.activated) e.preventDefault();
-    }, { capture: true, passive: false });
-
-    document.addEventListener('contextmenu', (e) => {
-        const isMobileView = typeof window.isMobile === 'function'
-            ? window.isMobile()
-            : window.matchMedia('(max-width: 768px)').matches;
-        if ((drag || isMobileView) && e.target.closest?.(ITEM_SEL)) {
-            e.preventDefault();
-        }
+    vkify.bindPointerSort?.({
+        itemSelector: ITEM_SEL,
+        items: container => Array.from(container.querySelectorAll(':scope > .upload-item')),
+        canStart(target, item) {
+            const link = target.closest('a');
+            return !target.closest('button, .upload-delete, .ui_thumb_x_button') && (!link || link === item);
+        },
+        start: activate,
+        move: processDragMove,
+        end: endDrag,
+        beforeInput: () => pendingCommit?.(),
+        suppressMobileMenu: true,
     });
-
-    // Capture on window so this runs before document-level capture handlers
-    // (such as media_modals.js's #videoOpen listener) after releasing a drag.
-    window.addEventListener('click', (e) => {
-        if (pendingCommit) pendingCommit();
-        if (Date.now() < suppressClickUntil && e.target.closest?.(ITEM_SEL)) {
-            e.preventDefault();
-            e.stopPropagation();
-            e.stopImmediatePropagation();
-        }
-    }, true);
 })();

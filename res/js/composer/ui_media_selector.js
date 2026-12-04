@@ -24,9 +24,9 @@ async function openPicker(type, form, club = 0, options = {}) {
     const request = picker.requests.next();
     try {
         await ajloader.wrap(() => Promise.all([
-            stManager.add(['css/media_selector.css', ...(type === 'video' ? ['css/video_choose.css'] : []),
-                ...(type === 'document' ? ['css/docs_choose.css'] : [])]),
-            type === 'video' && stManager.add({ url: 'js/features/video_upload.js', module: true })
+            stManager.add(['css/composer/media_selector.css', ...(type === 'video' ? ['css/composer/video_choose.css'] : []),
+                ...(type === 'document' ? ['css/composer/docs_choose.css'] : [])]),
+            type === 'video' && stManager.add({ url: 'js/media/video_upload.js', module: true })
                 .catch(vkify.warn),
             picker.prefetch(request.signal),
         ]));

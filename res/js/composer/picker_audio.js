@@ -1,8 +1,28 @@
 // ovk-equiv: Web/static/js/al_music.js (__audioAttachment)
 import { attachToComposer } from './composer_attachments.js';
-import { DEFAULT_PER_PAGE, buildUploadButton, buildSearchUI } from './picker_core.js';
+import { DEFAULT_PER_PAGE, buildUploadButton, buildSearchUI, renderPickerZero } from './picker_core.js';
 
 const tr = window.tr;
+
+async function fetchPlaylists(owner, isCurrent) {
+    const pageSize = 50;
+    const playlists = new Map();
+    for (let offset = 0; isCurrent(); offset += pageSize) {
+        const response = await window.OVKAPI.call('audio.getPlaylists', {
+            owner_id: owner, offset, count: pageSize, drop_private: 0
+        });
+        if (!isCurrent()) break;
+        if (!Array.isArray(response?.items)) throw new Error('Invalid audio playlists response');
+        for (const playlist of response.items) {
+            const id = Number(playlist?.id);
+            if (playlist?.accessible && Number.isSafeInteger(id) && id > 0) {
+                playlists.set(id, { id, title: String(playlist.title ?? ''), size: Number(playlist.size) || 0 });
+            }
+        }
+        if (response.items.length < pageSize) break;
+    }
+    return [...playlists.values()];
+}
 
 export const AudioAdapter = {
     title: tr('select_audio'),
@@ -20,6 +40,13 @@ export const AudioAdapter = {
                     ${buildSearchUI('header_search', 'text')}
                     <span class="audio_search_type picker-search-type" name="audio_search_type"></span>
                 </div>
+                <button type="button" id="ape_add_audios_from_playlists_btn" class="ape_add_pl_audios_btn" hidden>
+                    ${window.vkifylang?.add_tracks_from_playlists || 'Add tracks from playlists'}
+                </button>
+                <div class="ape_playlist_browser" hidden>
+                    ${buildSearchUI('header_search', 'text')}
+                    <div class="ape_playlist_list"></div>
+                </div>
                 <div class="picker-content audiosInsert ape_item_list">
                     <div class="picker-items _ape_item_list"></div>
                 </div>
@@ -29,6 +56,115 @@ export const AudioAdapter = {
 
     setupHandlers(picker) {
         const node = picker.msgbox.getNode();
+        const owner = Number(picker.getOwnerId());
+        const browse = node.find('.ape_add_pl_audios_btn').first();
+        const browser = node.find('.ape_playlist_browser').first();
+        const list = node.find('.ape_playlist_list').first();
+        const tracks = node.find('.picker-content').first();
+        const searchRow = node.find('.audios_search_container').first();
+        const search = searchRow.querySelector('.picker-search');
+        const isCurrent = () => browse.isConnected && !picker.requests.isClosed &&
+            picker.msgbox?.getNode().first() === node.first() && Number(picker.getOwnerId()) === owner;
+        picker._audioPlaylists ??= new Map();
+        const playlist = () => picker._audioPlaylists.get(owner);
+        let view = playlist() ? 'playlist' : 'default';
+        const catalogRequests = vkify.createRequestScope();
+        let catalog;
+        let filter = '';
+        let lastPlaylistId = playlist()?.id;
+
+        const showView = (next, focus = true) => {
+            if (view === 'playlists' && next !== view) catalogRequests.next();
+            view = next;
+            browser.hidden = next !== 'playlists';
+            tracks.hidden = next === 'playlists';
+            searchRow.hidden = next !== 'default';
+            browse.hidden = next !== 'default' || !window.OVKAPI?.call;
+            const back = next === 'default' ? picker.msgbox.setBackTitle()
+                : picker.msgbox.setBackTitle(goBack, next === 'playlists' ? tr('playlists') : playlist()?.title);
+            if (focus) {
+                node.find('.ovk-diag-body').first()?.scrollTo({ top: 0 });
+                (next === 'default' ? browse : back).focus();
+            }
+        };
+        const loadTracks = item => {
+            if (item) picker._audioPlaylists.set(owner, item);
+            else picker._audioPlaylists.delete(owner);
+            clearTimeout(search._searchTimeout);
+            search.querySelector('.ui_search_field').value = '';
+            search.classList.add('ui_search_field_empty');
+            window.uiSearch?.updateResetButton?.(search, '');
+            picker.query = '';
+            picker.page = 0;
+            showView(item ? 'playlist' : 'default');
+            picker.load();
+        };
+        const renderCatalog = () => {
+            if (!catalog || view !== 'playlists') return;
+            const matches = catalog.filter(item => item.title.toLocaleLowerCase().includes(filter));
+            list.replaceChildren(...matches.map(item => {
+                const row = ce('button', { type: 'button', className: 'ape_pl_item', 'data-playlist-id': String(item.id) });
+                const inner = ce('span', { className: 'ape_pl_item_inner' });
+                inner.append(ce('span', { className: 'ape_pl_title', textContent: item.title }),
+                    ce('span', { className: 'ape_pl_size', textContent: String(item.size) }));
+                row.append(inner);
+                return row;
+            }));
+            if (!matches.length) {
+                const key = filter ? 'no_results' : owner < 0 ? 'no_playlists_club' : 'no_playlists_thisuser';
+                list.innerHTML = renderPickerZero(tr(key));
+            }
+        };
+        const showCatalog = async () => {
+            if (!isCurrent() || picker._switchingOwner) return;
+            clearTimeout(search._searchTimeout);
+            showView('playlists');
+            if (catalog) {
+                renderCatalog();
+                list.querySelector(`[data-playlist-id="${lastPlaylistId}"]`)?.focus();
+                return;
+            }
+            const request = catalogRequests.next();
+            const canRender = () => request.isCurrent() && isCurrent() && view === 'playlists';
+            list.innerHTML = '<div class="picker-loading" role="status"></div>';
+            window.LoaderUtils?.show(list.firstElementChild, { theme: 'baw' });
+            try {
+                const result = await fetchPlaylists(owner, canRender);
+                if (!canRender()) return;
+                catalog = result;
+                renderCatalog();
+            } catch (_) {
+                if (!canRender()) return;
+                list.innerHTML = renderPickerZero(tr('error'));
+                const retry = ce('button', { type: 'button', className: 'button button_gray', textContent: window.vkifylang?.retry || 'Try again' });
+                retry.addEventListener('click', showCatalog);
+                list.firstElementChild.append(retry);
+            }
+        };
+        browse.addEventListener('click', showCatalog);
+        function goBack() {
+            if (!isCurrent() || picker._switchingOwner) return;
+            if (view === 'playlist') showCatalog();
+            else if (playlist()) loadTracks(null);
+            else showView('default');
+        }
+        list.addEventListener('click', event => {
+            if (!isCurrent() || picker._switchingOwner || view !== 'playlists') return;
+            const row = event.target.closest('.ape_pl_item');
+            const item = catalog?.find(entry => entry.id === Number(row?.dataset.playlistId));
+            if (!item) return;
+            lastPlaylistId = item.id;
+            loadTracks(item);
+        });
+        const catalogSearch = browser.querySelector('.picker-search');
+        catalogSearch.dataset.searchId = `audio_picker_playlists_${picker.msgbox.id}`;
+        window.uiSearch?.init(catalogSearch, {
+            onInput: query => {
+                filter = query.trim().toLocaleLowerCase();
+                renderCatalog();
+            },
+        });
+        showView(view, false);
         picker._searchType = 'by_name';
 
         node.on('click', '.picker-upload-btn', () => {
@@ -81,42 +217,17 @@ export const AudioAdapter = {
 
     // biome-ignore lint/correctness/noUnusedFunctionParameters: interface
     async fetch(picker, signal, page = picker.page) {
-        const PlayersSearcher = window.playersSearcher || (typeof playersSearcher !== 'undefined' ? playersSearcher : null);
-        if (!PlayersSearcher) throw new Error('playersSearcher not available');
-
-        return new Promise((resolve, reject) => {
-            const onAbort = () => reject(new DOMException('Audio load cancelled', 'AbortError'));
-            if (signal?.aborted) return onAbort();
-            signal?.addEventListener('abort', onAbort, { once: true });
-            const settle = (callback, result) => {
-                signal?.removeEventListener('abort', onAbort);
-                callback(result);
-            };
-            const searcher = new PlayersSearcher("entity_audios", picker.getOwnerId());
-            if (picker.query) {
-                searcher.context_type = "search_context";
-                searcher.query = picker.query;
-                searcher.searchType = picker._searchType || 'by_name';
-            }
-
-            searcher.successCallback = (response, ctx) => {
-                const doc = new DOMParser().parseFromString(response, "text/html");
-                const pagesCount = Number(doc.querySelector("input[name='pagesCount']")?.value || 0);
-                const count = Number(doc.querySelector("input[name='count']")?.value || 0);
-
-                settle(resolve, {
-                    items: Array.from(doc.querySelectorAll(".audioEmbed")),
-                    hasMore: ctx.page < pagesCount,
-                    count
-                });
-            };
-            searcher.errorCallback = () => settle(reject, new Error('Audio load failed'));
-            try {
-                searcher.movePage(page + 1);
-            } catch (err) {
-                settle(reject, err);
-            }
-        });
+        const owner = Number(picker.getOwnerId());
+        const playlist = picker._audioPlaylists?.get(owner)?.id;
+        const query = playlist ? '' : picker.query;
+        const doc = await vkify.fetchAudioContext(playlist ? 'playlist_context' : query ? 'search_context' : 'entity_audios',
+            playlist || owner, page + 1, { signal, query, type: picker._searchType });
+        const pagesCount = Number(doc.querySelector('input[name="pagesCount"]')?.value || 0);
+        return {
+            items: Array.from(doc.querySelectorAll('.audioEmbed')),
+            hasMore: page + 1 < pagesCount,
+            count: Number(doc.querySelector('input[name="count"]')?.value || 0)
+        };
     },
 
     renderItem(picker, audioEl) {

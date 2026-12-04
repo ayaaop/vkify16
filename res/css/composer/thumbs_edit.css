@@ -156,7 +156,7 @@ html.vkify-composer-dragging * {
     opacity: 1;
 }
 .post-horizontal.vkify_makima_composer .photo_thumb_btn_show {
-    background-image: url(../icons/zoom_photo.png);
+    background-image: url(../../icons/zoom_photo.png);
     background-size: 15px 15px;
 }
 .post-horizontal.vkify_makima_composer .photo_thumb_btn_editor {

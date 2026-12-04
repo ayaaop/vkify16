@@ -1,4 +1,4 @@
-import { computeMakimaGrid } from '../utils/makima_grid.js';
+import { computeMakimaGrid } from './makima_grid.js';
 
 // Re-flows .attachments_b media tiles (photos + compact videos) into a Makima
 // mosaic on mobile, where the server-side getChildrenWithLayout() pixel layout
