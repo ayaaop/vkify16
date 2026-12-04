@@ -9,7 +9,7 @@
             if (!trigger) return;
             event.preventDefault();
             if (!document.querySelector('#settings_menu_options')) return;
-            await stManager.add('css/menu_editor.css');
+            await stManager.add('css/navigation/menu_editor.css');
             if (!trigger.isConnected) return;
             openEditor(trigger);
         });
@@ -22,7 +22,7 @@
     function decorateSidebar() {
         const menu = document.querySelector('#side_bar_menu');
         if (!menu) return;
-        menu.querySelectorAll(':scope > a.link, :scope > #_groupListPinnedGroups > a.pinned_club').forEach(link => {
+        menu.querySelectorAll(':scope > a.link:not(.mobileonly), :scope > #_groupListPinnedGroups > a.pinned_club').forEach(link => {
             if (link.parentElement.classList.contains('left_menu_row')) return;
             const row = document.createElement('div');
             row.className = 'left_menu_row';
@@ -32,7 +32,8 @@
             gear.type = 'button';
             gear.className = 'left_settings';
             gear.dataset.leftMenuEditor = '';
-            if (link.classList.contains('my_groups') || link.classList.contains('pinned_club')) {
+            if (link.dataset.menuOption) gear.dataset.menuOption = link.dataset.menuOption;
+            if (link.classList.contains('pinned_club')) {
                 gear.dataset.menuSection = 'groups';
                 if (link.dataset.clubId) gear.dataset.clubId = link.dataset.clubId;
             }
@@ -57,7 +58,7 @@
 
     function openEditor(trigger) {
         if (window.messagebox_stack?.some(box => box.unique_name === 'settings_menu_box')) return;
-        const source = document.querySelector('#settings_menu_options');
+        const source = ge('settings_menu_options');
         if (!source) return;
         if (document.body.classList.contains('menu-expanded')) {
             const menuTrigger = document.querySelector('#mobileMenuTrigger');
@@ -65,6 +66,7 @@
             else document.body.classList.remove('menu-expanded');
         }
         const focusedClubId = trigger.dataset.clubId;
+        const focusedMenuOption = trigger.dataset.menuOption;
 
         const options = [...source.content.querySelectorAll('[data-menu]')];
         const body = document.createElement('div');
@@ -100,6 +102,7 @@
             input.setAttribute('aria-label', input.placeholder);
         });
 
+        let focusedService;
         for (const option of options) {
             const row = document.createElement('label');
             row.className = 'olist_item_wrap olist_item_menu';
@@ -119,6 +122,7 @@
             item.querySelector('.olist_item_name').textContent = option.textContent;
             row.append(input, item);
             if (option.hidden) row.hidden = true;
+            if (!option.hidden && option.dataset.menu === focusedMenuOption) focusedService = row;
             services.append(row);
         }
 
@@ -142,10 +146,12 @@
 
         function filterRows(section) {
             const query = body.querySelector(`[data-search="${section}"] .ui_search_field`).value.trim().toLocaleLowerCase();
+            const variants = vkify.searchVariants(query);
             const panel = body.querySelector(`[data-panel="${section}"]`);
             panel.querySelectorAll('.olist_item_wrap').forEach(row => {
                 const available = section !== 'services' || !options.find(option => option.dataset.menu === row.querySelector('input')?.name)?.hidden;
-                row.hidden = !available || !row.querySelector('.olist_item_name').textContent.toLocaleLowerCase().includes(query);
+                const name = row.querySelector('.olist_item_name').textContent.toLocaleLowerCase();
+                row.hidden = !available || (variants.length > 0 && !variants.some(variant => name.includes(variant)));
             });
         }
 
@@ -163,11 +169,16 @@
             });
         });
 
+        function highlightRow(row) {
+            if (!row) return;
+            row.classList.add('olist_item_wrap_focus');
+            row.scrollIntoView({ block: 'nearest' });
+        }
+
         function highlightGroup() {
             const focused = focusedClubId && groups.querySelector(`.olist_group_row[data-club-id="${focusedClubId}"]`);
             if (!focused || groups.hidden) return false;
-            focused.classList.add('olist_item_wrap_focus');
-            focused.scrollIntoView({ block: 'nearest' });
+            highlightRow(focused);
             return true;
         }
 
@@ -354,13 +365,14 @@
         updateCount();
         const syncScroll = () => {
             const rows = body.querySelector('[data-panel]:not([hidden])');
-            node.classList.toggle('ovk-diag-top-shadow', rows.scrollTop > 0);
-            node.classList.toggle('ovk-diag-bottom-shadow', rows.scrollTop + rows.clientHeight < rows.scrollHeight);
+            toggleClass(node, 'ovk-diag-top-shadow', rows.scrollTop > 0);
+            toggleClass(node, 'ovk-diag-bottom-shadow', rows.scrollTop + rows.clientHeight < rows.scrollHeight);
         };
-        body.querySelectorAll('[data-panel]').forEach(panel => panel.addEventListener('scroll', syncScroll));
+        body.querySelectorAll('[data-panel]').forEach(panel => addEvent(panel, 'scroll', syncScroll));
         body.querySelectorAll('[data-tab]').forEach(tab => tab.addEventListener('click', syncScroll));
         syncScroll();
         if (trigger.dataset.menuSection === 'groups') body.querySelector('[data-tab="groups"]').click();
+        else highlightRow(focusedService);
 
         async function save() {
             const button = node.querySelector('.ovk-diag-action button');

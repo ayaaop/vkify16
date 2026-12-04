@@ -4,7 +4,7 @@
         <svg class="link_icon" viewBox="0 0 16 14" style="--icon-w:16px;--icon-h:14px"><use href="#menu-my-page"/></svg>
         <span>{_my_page}</span>
     </a>
-    <a n:if="$thisUser->getLeftMenuItemStatus('news')" href="/feed" class="link my_feed" title="{_news} [Alt+Shift+,]" accesskey=",">
+    <a n:if="$thisUser->getLeftMenuItemStatus('news')" href="/feed" class="link my_feed" data-menu-option="menu_novajoj" title="{_news} [Alt+Shift+,]" accesskey=",">
         <svg class="link_icon" viewBox="0 0 15 14" style="--icon-w:15px;--icon-h:14px"><use href="#menu-my-feed"/></svg>
         <span>{_feed}</span>
     </a>
@@ -15,7 +15,7 @@
             <b>{$thisUser->getNotificationsCount() > 99 ? '99+' : $thisUser->getNotificationsCount()}</b>
         </object>
     </a>
-    <a n:if="$thisUser->getLeftMenuItemStatus('messages')" href="/im" class="link my_messages">
+    <a n:if="$thisUser->getLeftMenuItemStatus('messages')" href="/im" class="link my_messages" data-menu-option="menu_mesagoj">
         <svg class="link_icon" viewBox="0 0 16 12.02" style="--icon-w:16px;--icon-h:12.02px"><use href="#menu-my-messages"/></svg>
         <span>{_mobile_messages}</span>
         <object type="internal/link" n:class="'imc counter', $thisUser->getUnreadMessagesCount() > 0 ? 'shown' : 'zero_counter'">
@@ -31,35 +31,35 @@
             </a>
         </object>
     </a>
-    <a n:if="$thisUser->getLeftMenuItemStatus('groups')" href="/groups{$thisUser->getId()}" class="link my_groups">
+    <a n:if="$thisUser->getLeftMenuItemStatus('groups')" href="/groups{$thisUser->getId()}" class="link my_groups" data-menu-option="menu_grupoj">
         <svg class="link_icon" viewBox="0 0 16 11" style="--icon-w:16px;--icon-h:11px"><use href="#menu-my-groups"/></svg>
         <span>{_mobile_groups}</span>
     </a>
-    <a n:if="$thisUser->getLeftMenuItemStatus('events')" href="/events{$thisUser->getId()}" class="link my_events">
+    <a n:if="$thisUser->getLeftMenuItemStatus('events')" href="/events{$thisUser->getId()}" class="link my_events" data-menu-option="menu_eventoj">
         <svg class="link_icon" viewBox="0 0 16 11" style="--icon-w:16px;--icon-h:11px"><use href="#menu-my-groups"/></svg>
         <span>{_meetings}</span>
     </a>
-    <a n:if="$thisUser->getLeftMenuItemStatus('photos')" href="/albums{$thisUser->getId()}" class="link my_photos">
+    <a n:if="$thisUser->getLeftMenuItemStatus('photos')" href="/albums{$thisUser->getId()}" class="link my_photos" data-menu-option="menu_bildoj">
         <svg class="link_icon" viewBox="0 0 16 13" style="--icon-w:16px;--icon-h:13px"><use href="#menu-my-photos"/></svg>
         <span>{_mobile_photos}</span>
     </a>
-    <a n:if="$thisUser->getLeftMenuItemStatus('audios')" href="/audios{$thisUser->getId()}" class="link my_audios">
+    <a n:if="$thisUser->getLeftMenuItemStatus('audios')" href="/audios{$thisUser->getId()}" class="link my_audios" data-menu-option="menu_muziko">
         <svg class="link_icon" viewBox="0 0 12.94 16.02" style="--icon-w:12.94px;--icon-h:16.02px"><use href="#menu-my-audios"/></svg>
         <span>{_mobile_audios}</span>
     </a>
-    <a n:if="$thisUser->getLeftMenuItemStatus('videos')" href="/videos{$thisUser->getId()}" class="link my_videos">
+    <a n:if="$thisUser->getLeftMenuItemStatus('videos')" href="/videos{$thisUser->getId()}" class="link my_videos" data-menu-option="menu_filmetoj">
         <svg class="link_icon" viewBox="0 0 14 14" style="--icon-w:14px;--icon-h:14px"><use href="#menu-my-videos"/></svg>
         <span>{_mobile_videos}</span>
     </a>
-    <a n:if="$thisUser->getLeftMenuItemStatus('apps')" href="/apps?act=installed" class="link my_apps">
+    <a n:if="$thisUser->getLeftMenuItemStatus('apps')" href="/apps?act=installed" class="link my_apps" data-menu-option="menu_aplikoj">
         <svg class="link_icon" viewBox="0 0 16 11" style="--icon-w:16px;--icon-h:11px"><use href="#menu-my-apps"/></svg>
         <span>{_apps}</span>
     </a>
-    <a n:if="$thisUser->getLeftMenuItemStatus('stickers')" href="/stickers" class="link my_stickers">
+    <a n:if="$thisUser->getLeftMenuItemStatus('stickers')" href="/stickers" class="link my_stickers" data-menu-option="menu_stickers">
         <svg class="link_icon" viewBox="0 0 12 15" style="--icon-w:12px;--icon-h:15px"><use href="#menu-stickers"/></svg>
         <span>{_stickers_store}</span>
     </a>
-    <a n:if="$thisUser->getLeftMenuItemStatus('notes')" href="/notes{$thisUser->getId()}" class="link my_notes">
+    <a n:if="$thisUser->getLeftMenuItemStatus('notes')" href="/notes{$thisUser->getId()}" class="link my_notes" data-menu-option="menu_notatoj">
         <svg class="link_icon" viewBox="0 0 12 14" style="--icon-w:12px;--icon-h:14px"><use href="#menu-my-notes"/></svg>
         <span>{_mobile_notes}</span>
     </a>
@@ -69,11 +69,11 @@
     </a>
     {if $thisUser->getLeftMenuItemStatus('docs') || $thisUser->getLeftMenuItemStatus('fave')}
         <div class="menu_divider"></div>
-        <a n:if="$thisUser->getLeftMenuItemStatus('docs')" href="/docs" class="link my_docs">
+        <a n:if="$thisUser->getLeftMenuItemStatus('docs')" href="/docs" class="link my_docs" data-menu-option="menu_doxc">
             <svg class="link_icon" viewBox="0 0 12 14" style="--icon-w:12px;--icon-h:14px"><use href="#menu-my-docs"/></svg>
             <span>{_my_documents}</span>
         </a>
-        <a n:if="$thisUser->getLeftMenuItemStatus('fave')" href="/fave" class="link my_fave">
+        <a n:if="$thisUser->getLeftMenuItemStatus('fave')" href="/fave" class="link my_fave" data-menu-option="menu_feva">
             <svg class="link_icon" viewBox="0 0 13.42 13.68" style="--icon-w:13.42px;--icon-h:13.68px"><use href="#menu-my-fave"/></svg>
             <span>{_bookmarks_tab}</span>
         </a>
@@ -144,7 +144,7 @@
     n:foreach="\OPENVK_ROOT_CONF['openvk']['preferences']['menu']['links'] as $menuItem"
     href="{$menuItem['url']}"
     target="_blank"
-    class="link custom_link">
+    class="link custom_link" data-menu-option="menu_ligiloj">
     <svg class="link_icon" viewBox="0 0 15 13" style="--icon-w:15px;--icon-h:13px"><use href="#menu-default"/></svg>
     <span>{strpos($menuItem["name"], "@") === 0 ? tr(substr($menuItem["name"], 1)) : $menuItem["name"]}</span>
 </a>
