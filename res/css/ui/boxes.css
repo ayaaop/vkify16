@@ -46,6 +46,32 @@ body.dimmed > .dimmer #clickable {
 .ovk-diag-head a {
     color: var(--accent-text-color);
 }
+.ovk-diag-head .picker-header-back {
+    float: left;
+    height: 54px;
+    max-width: calc(100% - 60px);
+    margin: 0 0 0 -25px;
+    padding: 0 20px 0 36px;
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--page-border-radius) 0 0 0;
+    color: var(--accent-text-color);
+    font: inherit;
+    line-height: 54px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    background: url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2210%22%20height%3D%2217%22%20viewBox%3D%220%200%2010%2017%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20d%3D%22M8.5%201.5L1.5%208.5l7%207%22%2F%3E%3C%2Fsvg%3E")
+                no-repeat 13px 18px / 10px 17px;
+    cursor: pointer;
+}
+.ovk-diag-head .picker-header-back:hover {
+    text-decoration: none;
+    background-color: var(--header-background-color--hover);
+}
+.ovk-diag-head button.picker-header-back:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -3px;
+}
 .ovk-diag-head .divider::before {
     color: var(--accent-text-color);
 }
@@ -123,7 +149,7 @@ body.dimmed > .dimmer #clickable {
 .ovk-diag-head-close,.stickers_modal_close_cross {
     float: right;
     padding: 21px 25px 21px 12px;
-    background: url(../cross.png) no-repeat 12px
+    background: url(../../cross.png) no-repeat 12px
     21px;
     width: 12px;
     height: 12px;
@@ -181,6 +207,7 @@ body.dimmed > .dimmer #clickable {
 .ovk-modal-video-window .photo-page-wrapper-photo img.main_doc_block {
   min-height: 300px;
   max-height: calc(100vh - 260px);
+  width: 100%;
   overflow: hidden;
 }
 
@@ -190,6 +217,14 @@ body.dimmed > .dimmer #clickable {
   height: auto;
   display: block;
   object-fit: contain;
+}
+
+.media-page-wrapper-description {
+	padding: 10px 15px 20px;
+}
+.media-page-wrapper-description .upload_time {
+	color: var(--text-color--secondary);
+	font-size: 12.5px;
 }
 
 /* Stock viewer template compatibility */

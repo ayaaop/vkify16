@@ -95,7 +95,7 @@
 								{if !$subStatus}
 									{include '../components/group_join_button.latte', formClass => 'profile_link_form fl_l', buttonClass => 'button button_wide'}
 								{else}
-									<div class="profile_sub_wrapper ui_actions_menu_wrap ui_actions_menu_no_chevron" onclick='{="uiActionsMenu.toggle(this, null, {noAnimate: true});"|noescape}'>
+									<div class="profile_sub_wrapper ui_actions_menu_wrap ui_actions_menu_no_chevron" data-action-menu-inline onclick='{="uiActionsMenu.toggle(this, null, {noAnimate: true});"|noescape}'>
 										<button class="button button_wide button_gray fl_l profile_sub_btn" id="profile_sub_btn">
 											{if $club->isEvent()}{if $eventFlag == 1}{_i_might_come_to_meeting}{else}{_ill_come_to_meeting}{/if}{else}{_leave_community}{/if} <span class="profile_sub_arrow"></span>
 										</button>
@@ -131,7 +131,7 @@
 										</div>
 									</div>
 								{/if}
-								<div class="profile_more_wrapper ui_actions_menu_wrap ui_actions_menu_no_chevron" onclick='{="uiActionsMenu.toggle(this, null, {menuId: \"profile_actions_tooltip\", noAnimate: true, align: \"left\"});"|noescape}'>
+								<div class="profile_more_wrapper ui_actions_menu_wrap ui_actions_menu_no_chevron" data-action-menu-inline onclick='{="uiActionsMenu.toggle(this, null, {menuId: \"profile_actions_tooltip\", noAnimate: true, align: \"left\"});"|noescape}'>
 									<button class="button button_gray profile_more_btn fl_r" id="profile_more_btn">
 										{_actions}
 										<span class="clear_fix">&nbsp;</span>

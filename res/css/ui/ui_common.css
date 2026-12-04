@@ -293,7 +293,7 @@ h2.page_block_h2.tabs_header {
     opacity: 1;
 }
 .addIcon {
-    background: url(../icons/ui_rmenu_icons.png)
+    background: url(../../icons/ui_rmenu_icons.png)
     no-repeat 0 0;
     width: 13px;
     height: 13px;
@@ -322,14 +322,14 @@ a.ui_crumb {
     flex-shrink: 0;
     width: 6px;
     height: 11px;
-    background: url(../icons/breadcrumbs.png) -6px
+    background: url(../../icons/breadcrumbs.png) -6px
     0 no-repeat;
     margin: 0 10px;
 }
 
 @media (min-resolution: 192dpi) {
     .ui_crumb_sep {
-    background-image: url(../icons/breadcrumbs_2x.png);
+    background-image: url(../../icons/breadcrumbs_2x.png);
     background-size: 12px 11px;
     }
 }
@@ -364,8 +364,7 @@ input.ui_search_field {
     border: none;
     margin: 0;
     line-height: 18px;
-    background: url(../icons/search_icon.png)
-    no-repeat;
+    background: none;
     color: var(--text-color);
     padding-left: 28px;
     border-left: 20px solid transparent;
@@ -393,7 +392,7 @@ textarea:focus::placeholder
 body .ui_search_reset {
     position: absolute;
     width: 38px;
-    background: url(../icons/cross.png) no-repeat
+    background: url(../../icons/cross.png) no-repeat
     50%;
     top: 0;
     bottom: 0;
@@ -484,7 +483,7 @@ body .ui_search_field_empty .ui_search_reset {
 }
 .ui_search_new .ui_search_progress {
     display: none !important;
-    background-image: url(../icons/c_upload.gif);
+    background-image: url(../../icons/c_upload.gif);
     width: 16px;
     height: 16px;
     pointer-events: none;
@@ -506,6 +505,40 @@ body .ui_search_field_empty .ui_search_reset {
     border: 1px solid var(--border-color--tertiary);
     border-radius: 0 var(--page-border-radius) var(--page-border-radius) 0;
     cursor: pointer;
+}
+.ui_search:not(.ui_search_new) .ui_search_glyph {
+    position: absolute;
+    inset-inline-start: 19px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--input-placeholder-color);
+    pointer-events: none;
+}
+.ui_search_glyph {
+    color: inherit;
+    fill: currentColor;
+    pointer-events: none;
+}
+.ui_search_new .ui_search_reset {
+    inset-inline-end: 54px;
+}
+.ui_search_new .ui_search_input_inner .ui_search_reset {
+    inset-inline-end: 6px;
+}
+.ui_search_new .ui_search_input_inner {
+    box-sizing: border-box;
+}
+.ui_search_new input.ui_search_field {
+    border-inline-start: 0;
+}
+.ui_search.ui_search_new .ui_search_button_search:has(.ui_search_glyph) {
+    display: grid;
+    place-items: center;
+    background: var(--page-header-background-color);
+    color: var(--input-placeholder-color);
+}
+.ui_search.ui_search_new .ui_search_button_search:has(.ui_search_glyph):hover {
+    background: var(--button-background-color);
 }
 .ui_search_new .ui_search_button_search:hover {
     background: url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%221284%20207%2024%2024%22%3E%3Cg%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M1298.5%20222.9C1297.5%20223.6%201296.3%20224%201295%20224%201291.7%20224%201289%20221.3%201289%20218%201289%20214.7%201291.7%20212%201295%20212%201298.3%20212%201301%20214.7%201301%20218%201301%20219.3%201300.6%20220.5%201299.9%20221.5L1302.7%20224.2C1303%20224.6%201303.1%20225.3%201302.7%20225.7%201302.3%20226%201301.6%20226%201301.2%20225.7L1298.5%20222.9ZM1295%20222C1297.2%20222%201299%20220.2%201299%20218%201299%20215.8%201297.2%20214%201295%20214%201292.8%20214%201291%20215.8%201291%20218%201291%20220.2%201292.8%20222%201295%20222Z%22%20fill%3D%22%239198A5%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")
@@ -616,11 +649,13 @@ body .ui_search_field_empty .ui_search_reset {
 .msg.msg_yellow,
 .user-alert {
     background: var(--message-warning-background-color)
-    url(../icons/msg_error.png) no-repeat 12px
+    url(../../icons/msg_error.png) no-repeat 12px
     12px;
     border-color: var(--message-warning-border-color);
     padding: 12px 6px 12px 55px;
     min-height: 32px !important;
+    box-sizing: content-box;
+    width: auto;
 }
 .msg.msg_yellow p {
     line-height: 150%;
@@ -684,7 +719,7 @@ body .ui_search_field_empty .ui_search_reset {
     border: 1px solid #ccc;
 }
 .progress .progress-bar {
-    background: #597da3 url(../progress_grad.gif) repeat;
+    background: #597da3 url(../../progress_grad.gif) repeat;
     border: 1px solid #45688e;
     margin: -1px;
 }
@@ -711,6 +746,7 @@ body .ui_search_field_empty .ui_search_reset {
 
 .ui_actions_menu {
     position: absolute;
+    overflow: visible;
     display: none;
     visibility: hidden;
     min-width: 150px;
@@ -783,6 +819,21 @@ body .ui_search_field_empty .ui_search_reset {
 .ui_actions_menu_wrap.ui_actions_menu_top.shown .ui_actions_menu.ui_actions_menu_hiding {
     top: auto;
     bottom: calc(var(--ui-actions-menu-up-offset, var(--ui-actions-menu-vertical-offset)) + var(--ui-actions-menu-distance) + 5px);
+}
+
+.ui_actions_menu_wrap > .ui_actions_menu:popover-open {
+    position: fixed;
+    top: var(--ui-actions-menu-fixed-top) !important;
+    left: var(--ui-actions-menu-fixed-left);
+    right: auto;
+    bottom: auto !important;
+    margin: 0;
+    color: inherit;
+    transform: none;
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    transition-property: opacity, visibility;
 }
 
 .ui_actions_menu_top .ui_actions_menu::before,
@@ -858,7 +909,8 @@ body .ui_search_field_empty .ui_search_reset {
 /* items */
 .ui_actions_menu a,
 .ui_actions_menu form button {
-    display: block;
+    display: flex;
+    align-items: center;
     height: 30px;
     line-height: 30px;
     padding: 0 15px;
@@ -954,7 +1006,7 @@ body .ui_search_field_empty .ui_search_reset {
     content: "";
     flex: 0 0 16px;
     height: 16px;
-    background: url(../icons/alert.svg) center / contain no-repeat;
+    background: url(../../icons/alert.svg) center / contain no-repeat;
 }
 
 .site-notice .text {
@@ -1019,7 +1071,7 @@ body .ui_search_field_empty .ui_search_reset {
     margin-top: 0;
     position: absolute;
     background-color: hsla(0, 0%, 78%, 0);
-    transition: all 150ms linear;
+    transition: width 150ms linear, background-color 150ms linear;
     z-index: 100;
     cursor: pointer;
 }

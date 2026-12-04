@@ -31,15 +31,15 @@
             });
         }
 
-        highlight(index) {
+        highlight(index, scroll = true) {
             this.list.children[this.active]?.classList.remove('active');
             this.active = index;
             const item = this.list.children[index];
             if (!item) return;
             item.classList.add('active');
-            if (item.offsetTop < this.container.scrollTop) {
+            if (scroll && item.offsetTop < this.container.scrollTop) {
                 this.container.scrollTop = item.offsetTop;
-            } else if (item.offsetTop + item.offsetHeight > this.container.scrollTop + this.container.clientHeight) {
+            } else if (scroll && item.offsetTop + item.offsetHeight > this.container.scrollTop + this.container.clientHeight) {
                 this.container.scrollTop = item.offsetTop + item.offsetHeight - this.container.clientHeight;
             }
             this.options.onItemActive?.(item);
@@ -149,7 +149,9 @@
             this.onOutsideDown = e => {
                 if (!this.container.contains(e.target)) this.hide();
             };
-            this.onReposition = () => this.positionResults();
+            this.onReposition = event => {
+                if (event?.target !== this.select.container) this.positionResults();
+            };
             this.onFocus = () => {
                 if (this.autocomplete) this.input.select();
             };
@@ -161,7 +163,7 @@
             this.select.list.addEventListener('mousemove', e => {
                 const item = e.target.closest('li');
                 if (item && !item.classList.contains('disabled')) {
-                    this.select.highlight([...this.select.list.children].indexOf(item));
+                    this.select.highlight([...this.select.list.children].indexOf(item), false);
                 }
             });
         }
@@ -188,6 +190,7 @@
             this.select.content(items.length ? items : [['', window.tr?.('no_results'), true]]);
             this.select.show(words.length ? '' : this.val());
             this.positionResults();
+            this.select.highlight(this.select.active);
         }
 
         setData(items) {
@@ -232,6 +235,7 @@
             if (this.fixedResults) this.select.container.parentElement.classList.add('fixed');
             this.select.show(this.val());
             this.positionResults();
+            this.select.highlight(this.select.active);
             this.input.setAttribute('aria-expanded', 'true');
             document.addEventListener('mousedown', this.onOutsideDown, true);
             if (this.fixedResults) {
@@ -270,7 +274,6 @@
                 results.style.left = `${rect.left - (hostRect?.left || 0)}px`;
                 results.style.top = `${listTop - (hostRect?.top || 0)}px`;
             }
-            this.select.highlight(this.select.active);
         }
 
         hide() {
@@ -409,15 +412,6 @@
                 if (item && this.select(item.dataset.id)) this._hide();
                 e.preventDefault();
             });
-            items.addEventListener('wheel', e => {
-                const wrap = this._els.popupItems;
-                const inner = wrap.firstElementChild;
-                if (inner && inner.offsetHeight > wrap.offsetHeight
-                    && ((wrap.scrollTop <= 0 && e.deltaY < 0)
-                        || (wrap.scrollTop + wrap.offsetHeight >= inner.offsetHeight && e.deltaY > 0))) {
-                    e.preventDefault();
-                }
-            }, { passive: false });
         }
 
         _onClick(event) {
@@ -574,7 +568,7 @@
                 event.preventDefault();
             } else if (event.key === 'Enter') {
                 if (this._hoveredItem && this.select(this._hoveredItem.dataset.id)) this._hide();
-            } else if (event.key === 'Escape') {
+            } else if (event.key === 'Escape' && !this._cancelPopup) {
                 this._hide();
             }
         }
@@ -606,6 +600,10 @@
         }
 
         _initEvents() {
+            this._cancelPopup = vkify.cancelStackPush?.(this, () => {
+                if (!this._iddEl?.isConnected) return false;
+                this._hide();
+            });
             this._boundOuterClick ??= e => this._onOuterClick(e);
             this._boundKeyDown ??= e => this._onKey(e);
             this._boundKeyPress ??= e => this._onKeyPress(e);
@@ -622,6 +620,8 @@
         }
 
         _deinitEvents() {
+            this._cancelPopup?.();
+            this._cancelPopup = null;
             window.removeEventListener('click', this._boundOuterClick);
             window.removeEventListener('keydown', this._boundKeyDown);
             window.removeEventListener('keypress', this._boundKeyPress);

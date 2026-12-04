@@ -21,10 +21,8 @@ function scrollActiveTabIntoView(container, tabAnchor, animate = true) {
     const tabRect = tabAnchor.getBoundingClientRect();
     const scrollerStyle = window.getComputedStyle(scroller);
     const borderLeft = parseFloat(scrollerStyle.borderLeftWidth) || 0;
-    const paddingLeft = parseFloat(scrollerStyle.paddingLeft) || 0;
-
-    const contentLeft = scrollerRect.left + borderLeft + paddingLeft;
-    const tabLeft = tabRect.left - contentLeft;
+    const contentLeft = scrollerRect.left + borderLeft;
+    const tabLeft = tabRect.left - contentLeft + scroller.scrollLeft;
     const tabRight = tabLeft + tabRect.width;
     const visibleLeft = scroller.scrollLeft;
     const visibleRight = visibleLeft + scroller.clientWidth;
@@ -69,7 +67,7 @@ vkify.moveTabSlider = moveTabSlider;
 function repositionInitializedTabSliders() {
     document.querySelectorAll('.ui_tabs[data-vkify-tab-slider-init="1"]').forEach(container => {
         const activeTab = container.querySelector('.ui_tab_sel');
-        if (activeTab) {
+        if (activeTab && container.getClientRects().length) {
             moveTabSlider(container, activeTab, false);
         }
     });
@@ -88,8 +86,8 @@ if (!vkify.tabSliderResizeBound) {
     });
 }
 
-vkify.initTabSliderSafe = vkify.initTabSliderSafe || function () {
-    const tabContainers = document.querySelectorAll('.ui_tabs');
+vkify.initTabSliderSafe = vkify.initTabSliderSafe || function (root = document) {
+    const tabContainers = root.querySelectorAll('.ui_tabs');
 
     tabContainers.forEach(container => {
         if (container.dataset.vkifyTabSliderInit === '1') {
@@ -114,13 +112,18 @@ vkify.initTabSliderSafe = vkify.initTabSliderSafe || function () {
 
         function initSliderPosition() {
             const activeTab = container.querySelector('.ui_tab_sel');
-            if (activeTab) {
+            if (activeTab && container.getClientRects().length) {
                 moveTabSlider(container, activeTab, false);
             }
         }
 
+        if (container.hasAttribute('data-tab-slider-manual')) {
+            initSliderPosition();
+            return;
+        }
+
         function finishTabSwitch(targetTab) {
-            if (!targetTab) return;
+            if (!targetTab?.isConnected) return;
 
             if (state.animationTimeout) {
                 clearTimeout(state.animationTimeout);
@@ -142,7 +145,11 @@ vkify.initTabSliderSafe = vkify.initTabSliderSafe || function () {
 
             if (!handled && href && !href.startsWith('#')) {
                 const fullUrl = new URL(href, window.location.href).href;
-                vkify.navigate(fullUrl, window.isMobile?.() ? { history: 'replace' } : null);
+                if (container.hasAttribute('data-tab-slider-follow-link')) {
+                    targetTab.click();
+                } else {
+                    vkify.navigate(fullUrl, window.isMobile?.() ? { history: 'replace' } : null);
+                }
             }
 
             state.isAnimating = false;
@@ -155,7 +162,7 @@ vkify.initTabSliderSafe = vkify.initTabSliderSafe || function () {
 
         container.addEventListener('click', function (e) {
             const clickedTab = e.target.closest('.ui_tab');
-            if (!clickedTab || clickedTab.classList.contains('ui_tab_sel')) return;
+            if (e.defaultPrevented || checkEvent(e) || !clickedTab || clickedTab.classList.contains('ui_tab_sel')) return;
 
             e.preventDefault();
 
@@ -408,6 +415,32 @@ vkify.onPageLifecycle('afterPageSwap', () => {
 
 vkify.once('uiSearch', function () {
     if (window.uiSearch) return;
+
+    function addSearchGlyphs(root) {
+        const selector = '.ui_search_button_search, .ui_search:not(.ui_search_new) .ui_search_field';
+        const fields = Array.from(root.querySelectorAll(selector));
+        if (root.matches?.(selector)) fields.unshift(root);
+        for (const field of fields) {
+            const button = field.matches('.ui_search_button_search');
+            const container = button ? field : field.closest('.ui_search');
+            if (!container || container.querySelector('.ui_search_glyph')) continue;
+            const holder = document.createElement('span');
+            holder.innerHTML = '<svg class="ui_search_glyph" width="24" height="24" aria-hidden="true"><use href="#ui-search-24"/></svg>';
+            if (button) field.replaceChildren(holder.firstChild);
+            else field.before(holder.firstChild);
+        }
+    }
+
+    vkify.ready(() => {
+        addSearchGlyphs(document);
+        new MutationObserver(records => {
+            for (const record of records) {
+                for (const node of record.addedNodes) {
+                    if (node.nodeType === 1 && !node.matches('.ui_search_glyph')) addSearchGlyphs(node);
+                }
+            }
+        }).observe(document.body, { subtree: true, childList: true });
+    });
 
     window.uiSearch = {
         customConfigs: new Map(),
@@ -667,6 +700,7 @@ vkify.once('uiSearch', function () {
 vkify.once('uiActionsMenu', function () {
   const dataStore = new WeakMap();
   const portaledMenus = new Set();
+  const topLayerMenus = new Map();
   const HIDE_DURATION = 100;
   const DEFAULT_HIDE_DELAY = 200;
   const DEFAULT_AUTOPOS_GAP = 10;
@@ -683,27 +717,10 @@ vkify.once('uiActionsMenu', function () {
     return store[key];
   }
 
-  function hasClass(el, cls) { return el?.classList.contains(cls); }
-  function addClass(el, cls) { el?.classList.add(cls); }
-  function removeClass(el, cls) { el?.classList.remove(cls); }
-  function toggleClass(el, cls, force) {
-    if (!el) return;
-    el.classList.toggle(cls, force === undefined ? undefined : !!force);
-  }
-
-  function geByClass1(cls, el) { return el?.querySelector('.' + cls) || null; }
-  function domClosest(cls, el) { return el?.closest('.' + cls) || null; }
-  function getStyle(el, prop) { return el ? getComputedStyle(el)[prop] : ''; }
-  function intval(v) { const n = parseInt(v, 10); return isNaN(n) ? 0 : n; }
   function checkKeyboardEvent(ev) {
     return ev && (ev.key === 'Enter' || ev.key === ' ' || ev.key === 'Spacebar');
   }
 
-  function se(html) {
-    const div = document.createElement('div');
-    div.innerHTML = html.trim();
-    return div.firstChild;
-  }
 
   function runHandler(code, scope) {
     if (!code) return;
@@ -812,7 +829,7 @@ vkify.once('uiActionsMenu', function () {
         const src = data(d, 'origMenu');
         if (src && !src.isConnected) d.remove();
       });
-      const menuWrap = domClosest('ui_actions_menu_wrap', el);
+      const menuWrap = gpeByClass('ui_actions_menu_wrap', el);
       const newWrap = se(
         `<div class="${menuWrap ? menuWrap.className : 'ui_actions_menu_wrap'} ui_actions_menu_dummy_wrap"
               onmouseover="uiActionsMenu.show(this);"
@@ -834,7 +851,7 @@ vkify.once('uiActionsMenu', function () {
       data(menu, 'right', intval(getStyle(menu, 'right')));
 
       if (options.processHoverCls) {
-        const row = domClosest(options.processHoverCls, menuWrap);
+        const row = gpeByClass(options.processHoverCls, menuWrap);
         if (row) {
           newWrap.addEventListener('mouseover', () => addClass(row, 'hover'));
           newWrap.addEventListener('mouseout', () => removeClass(row, 'hover'));
@@ -858,7 +875,7 @@ vkify.once('uiActionsMenu', function () {
     if (cls === 'body') return document.body;
     // Fall back to body when the named ancestor isn't one (e.g. appbar
     // triggers passing 'page_body') — otherwise the menu stays clipped.
-    return domClosest(cls, el) || document.body;
+    return gpeByClass(cls, el) || document.body;
   }
 
   function ensureMenu(el, menuId) {
@@ -1069,11 +1086,119 @@ vkify.once('uiActionsMenu', function () {
     requestAnimationFrame(() => removeClass(el, 'no_transition'));
   }
 
+  function canShowTopLayer(wrap) {
+    if (!wrap.isConnected || wrap.closest('.msgbox-hidden, .msgbox-stacked-hidden')) return false;
+    if (!document.body.classList.contains('dimmed')) return true;
+    const modal = wrap.closest('.ovk-msg-all');
+    if (modal) return !modal.classList.contains('ovk-msg-minimized');
+    return document.body.classList.contains('menu-expanded') && Boolean(wrap.closest('.sidebar'));
+  }
+
+  function supportsTopLayer(wrap, menu) {
+    return typeof menu?.showPopover === 'function'
+      && !wrap.matches('[data-action-menu-inline], .ui_actions_menu_dummy_wrap');
+  }
+
+  function positionTopLayer(wrap, { menu, align, preferAbove }) {
+    const trigger = firstNonMenuChild(wrap) || wrap;
+    const anchor = rectOf(trigger);
+    const bounds = computeBounds(wrap);
+    if (window.matchMedia('(max-width: 768px)').matches) {
+      const vv = window.visualViewport;
+      const useVisualViewport = vv && Math.abs(vv.scale - 1) <= 0.01;
+      const viewportTop = useVisualViewport ? vv.offsetTop : 0;
+      const viewportHeight = useVisualViewport ? vv.height : document.documentElement.clientHeight;
+      const style = getComputedStyle(document.body);
+      const safeTop = parseFloat(style.getPropertyValue('--overlay-safe-top')) || 0;
+      const safeBottom = parseFloat(style.getPropertyValue('--overlay-safe-bottom')) || 0;
+      bounds.top = Math.max(bounds.top, viewportTop + safeTop);
+      bounds.bottom = Math.min(bounds.bottom, viewportTop + viewportHeight - safeBottom);
+      menu.style.setProperty('--ui-actions-menu-available-height', Math.max(0, bounds.bottom - bounds.top) + 'px');
+    } else {
+      menu.style.removeProperty('--ui-actions-menu-available-height');
+    }
+    const gap = parseFloat(getComputedStyle(menu).getPropertyValue('--ui-actions-menu-distance'));
+    const distance = Number.isFinite(gap) ? gap : 5;
+    const stable = wrap.hasAttribute('data-menu-stable-placement');
+    const entry = topLayerMenus.get(wrap);
+    let above = entry?.stableAbove ?? (preferAbove || shouldFlipAbove(anchor, menu.offsetHeight, bounds, distance));
+    if (stable) {
+      entry.stableWidth ??= menu.getBoundingClientRect().width;
+      menu.style.setProperty('--ui-actions-menu-stable-width', Math.min(entry.stableWidth, bounds.right - bounds.left) + 'px');
+      const scrollBody = menu.firstElementChild;
+      const aboveSpace = anchor.top - bounds.top - distance;
+      const belowSpace = bounds.bottom - anchor.bottom - distance;
+      if (scrollBody?.hasAttribute('data-action-menu-scroll')) {
+        const chrome = menu.offsetHeight - scrollBody.offsetHeight;
+        const naturalHeight = scrollBody.scrollHeight + chrome;
+        const space = above ? aboveSpace : belowSpace;
+        if (naturalHeight > space && (above ? belowSpace : aboveSpace) > space) above = !above;
+        menu.style.setProperty('--ui-actions-menu-available-height', Math.max(0, (above ? aboveSpace : belowSpace) - chrome) + 'px');
+      }
+      entry.stableAbove = above;
+    }
+    const width = menu.offsetWidth;
+    const height = menu.offsetHeight;
+    const center = anchor.left + anchor.width / 2;
+    const left = align === 'left' ? anchor.left : align === 'right' ? rectOf(wrap).right - width : center - width / 2;
+    const x = Math.max(bounds.left, Math.min(left, bounds.right - width));
+    const y = above ? anchor.top - distance - height : anchor.bottom + distance;
+
+    toggleClass(wrap, 'ui_actions_menu_top', above);
+    menu.style.setProperty('--ui-actions-menu-fixed-left', x + 'px');
+    menu.style.setProperty('--ui-actions-menu-fixed-top', Math.max(bounds.top, Math.min(y, bounds.bottom - height)) + 'px');
+    menu.style.setProperty('--ui-actions-menu-arrow-offset', Math.max(8, Math.min(x + width - center, width - 8)) + 'px');
+  }
+
+  const topLayerTriggerObserver = new IntersectionObserver(entries => {
+    for (const [wrap, { trigger }] of topLayerMenus) {
+      if (entries.some(entry => entry.target === trigger && !entry.isIntersecting)) {
+        window.uiActionsMenu.toggle(wrap, false, { immediate: true });
+      }
+    }
+  });
+
+  const topLayerModalObserver = new MutationObserver(() => window.uiActionsMenu.syncTopLayer());
+
+  function showTopLayer(wrap, menu, align) {
+    if (!topLayerMenus.has(wrap)) {
+      const preferAbove = hasClass(wrap, 'ui_actions_menu_top');
+      menu.setAttribute('popover', 'manual');
+      menu.showPopover();
+      const trigger = firstNonMenuChild(wrap) || wrap;
+      topLayerTriggerObserver.observe(trigger);
+      if (!topLayerMenus.size) topLayerModalObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+      topLayerMenus.set(wrap, { menu, trigger, align, preferAbove });
+      addClass(wrap, 'ui_actions_menu_top_layer');
+      removeClass(wrap, 'ui_actions_menu_left_align');
+      removeClass(wrap, 'ui_actions_menu_center_align');
+    }
+    const entry = topLayerMenus.get(wrap);
+    entry.align = align;
+    positionTopLayer(wrap, entry);
+  }
+
+  function hideTopLayer(wrap) {
+    const entry = topLayerMenus.get(wrap);
+    if (!entry) return;
+    if (entry.menu.matches(':popover-open')) entry.menu.hidePopover();
+    entry.menu.removeAttribute('popover');
+    if (wrap.hasAttribute('data-menu-stable-placement')) {
+      entry.menu.style.removeProperty('--ui-actions-menu-stable-width');
+      entry.menu.style.removeProperty('--ui-actions-menu-available-height');
+    }
+    topLayerTriggerObserver.unobserve(entry.trigger);
+    topLayerMenus.delete(wrap);
+    removeClass(wrap, 'ui_actions_menu_top_layer');
+    toggleClass(wrap, 'ui_actions_menu_top', entry.preferAbove);
+    if (!topLayerMenus.size) topLayerModalObserver.disconnect();
+  }
+
   // ——— public API ———
   window.uiActionsMenu = {
     keyToggle(el, ev) {
       if (!checkKeyboardEvent(ev)) return false;
-      const wrap = domClosest('ui_actions_menu_wrap', el);
+      const wrap = gpeByClass('ui_actions_menu_wrap', el);
       if (wrap) this.toggle(wrap, !hasClass(wrap, 'shown'));
     },
 
@@ -1093,7 +1218,9 @@ vkify.once('uiActionsMenu', function () {
       const isShown = hasClass(el, 'shown');
       const willShow = (s === undefined || s === null) ? !isShown : !!s;
       if (willShow && isBlockedPortal(origEl, options)) return;
-      let menu = geByClass1('ui_actions_menu', el);
+      let menu = willShow && options.menuId ? ensureMenu(el, options.menuId) : geByClass1('ui_actions_menu', el);
+      const useTopLayer = el === origEl && supportsTopLayer(el, menu);
+      if (willShow && useTopLayer && !canShowTopLayer(el)) return;
       const noAnimate = options.noAnimate ?? (
         hasClass(el, 'ui_actions_menu_no_animate') || hasClass(origEl, 'ui_actions_menu_no_animate')
       );
@@ -1123,11 +1250,7 @@ vkify.once('uiActionsMenu', function () {
             || el?.dataset?.align;
         }
         if (menu) removeClass(menu, 'ui_actions_menu_hiding');
-        if (options.menuId) {
-          ensureMenu(el, options.menuId);
-          menu = geByClass1('ui_actions_menu', el);
-        }
-        if (options.appendParentCls) {
+        if (options.appendParentCls && !useTopLayer) {
           el = applyAppendParent(el, options);
           menu = geByClass1('ui_actions_menu', el);
         }
@@ -1139,13 +1262,15 @@ vkify.once('uiActionsMenu', function () {
           options.autopos === true ||
           (options.autopos !== false && !options.align);
 
-        if (shouldAutopos) {
+        if (useTopLayer) {
+          showTopLayer(el, menu, options.align);
+        } else if (shouldAutopos) {
           options.autopos = true;               // tell positionArrow to stay hands-off
           data(el, 'autoposOptions', options);
           positionAutopos(el, options, menu);
         }
 
-        positionArrow(el, options);
+        if (!useTopLayer) positionArrow(el, options);
         addClass(el, 'shown');
         // mirror onto the originating wrap so trigger-side `shown` checks
         // keep working when the menu lives in a portal dummy.
@@ -1156,6 +1281,7 @@ vkify.once('uiActionsMenu', function () {
         const doHide = () => {
           removeClass(el, 'shown');
           if (origEl !== el) removeClass(origEl, 'shown');
+          hideTopLayer(el);
           if (menu) {
             removeClass(menu, 'ui_actions_menu_hiding');
             menu.style.display = 'none';
@@ -1229,14 +1355,7 @@ vkify.once('uiActionsMenu', function () {
         delete window.__uiActionsMenuShowTimeout;
       }
 
-      if (options.menuId) ensureMenu(el, options.menuId);
-
-      // dummy menu (portal-like)
-      if (options.appendParentCls) {
-        el = applyAppendParent(el, options);
-      }
-
-      const menu = geByClass1('ui_actions_menu', el);
+      const menu = options.menuId ? ensureMenu(el, options.menuId) : geByClass1('ui_actions_menu', el);
       if (options.scroll && options.maxHeight && menu) {
         menu.style.maxHeight = (intval(options.maxHeight) || 200) + 'px';
         if (!menu.__uiScroll__) {
@@ -1270,6 +1389,16 @@ vkify.once('uiActionsMenu', function () {
 
     hideDelay(el, delay) {
       data(el, 'hidedelay', delay);
+    },
+
+    syncTopLayer() {
+      for (const [wrap, entry] of topLayerMenus) {
+        if (!wrap.contains(entry.menu) || !entry.menu.matches(':popover-open') || !canShowTopLayer(wrap)) {
+          this.toggle(wrap, false, { immediate: true });
+        } else {
+          positionTopLayer(wrap, entry);
+        }
+      }
     },
 
     closeAll() {
@@ -1315,7 +1444,9 @@ vkify.once('uiActionsMenu', function () {
 
   // ——— global listeners ———
   window.addEventListener('resize', () => {
+    uiActionsMenu.syncTopLayer();
     document.querySelectorAll('.ui_actions_menu_wrap.shown').forEach(wrap => {
+      if (topLayerMenus.has(wrap)) return;
       const dummy = data(wrap, 'dummyMenu');
       if (dummy) positionDummyMenu(dummy);
 
@@ -1330,13 +1461,35 @@ vkify.once('uiActionsMenu', function () {
     });
   }, { passive: true });
 
+  let topLayerScrollFrame = 0;
+  const scheduleTopLayerSync = () => {
+    if (!topLayerMenus.size || topLayerScrollFrame) return;
+    topLayerScrollFrame = requestAnimationFrame(() => {
+      topLayerScrollFrame = 0;
+      uiActionsMenu.syncTopLayer();
+    });
+  };
+  window.addEventListener('scroll', scheduleTopLayerSync, { capture: true, passive: true });
+  window.visualViewport?.addEventListener('scroll', scheduleTopLayerSync);
+  window.visualViewport?.addEventListener('resize', scheduleTopLayerSync);
+
+  window.addEventListener('keyup', ev => {
+    if (ev.key !== 'Escape' || !topLayerMenus.size || ev.defaultPrevented) return;
+    const [wrap, { menu, trigger }] = Array.from(topLayerMenus).at(-1);
+    const restoreFocus = menu.contains(document.activeElement);
+    uiActionsMenu.toggle(wrap, false, { immediate: true });
+    if (restoreFocus) trigger.focus({ preventScroll: true });
+    ev.preventDefault();
+    ev.stopPropagation();
+  }, true);
+
   document.addEventListener('click', ev => {
     const wrap = ev.target.closest('.ui_actions_menu_wrap');
     const menu = ev.target.closest('.ui_actions_menu');
 
     // mobile toggle
     if (window.isMobile && window.isMobile()) {
-      if (wrap && !wrap.getAttribute('onclick') && !menu) {
+      if (wrap && !wrap.hasAttribute('data-menu-manual-toggle') && !wrap.getAttribute('onclick') && !menu) {
         let opts = {};
         const onmouseover = wrap.getAttribute('onmouseover');
         if (onmouseover) {
@@ -1378,6 +1531,7 @@ vkify.once('uiActionsMenu', function () {
   // Portaled dummies outlive the swapped containers (body-appended ones
   // especially); drop them on navigation so detached menus don't pile up.
   vkify.onPageLifecycle?.('beforePageLeave', () => {
+    for (const wrap of topLayerMenus.keys()) uiActionsMenu.toggle(wrap, false, { immediate: true });
     document.querySelectorAll('.ui_actions_menu_dummy_wrap').forEach(dummy => {
       const orig = data(dummy, 'origMenu');
       if (orig) data(orig, 'dummyMenu', null);

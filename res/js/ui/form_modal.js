@@ -13,12 +13,8 @@ const extractFlash = (docOrHtml) => {
     const script = doc.querySelector?.('.page_body > script[data-flash-type]');
     if (!script) return null;
 
-    const text = script.textContent;
-    const match = text.match(/NewNotification\s*\(\s*(["'])(.*?)\1\s*,\s*(["'])(.*?)\3\s*\)/s)
-               || text.match(/MessageBox\s*\(\s*(["'])(.*?)\1\s*,\s*(["'])(.*?)\3\s*,/s);
-    if (!match) return null;
-
-    return { type: script.dataset.flashType || 'err', title: match[2], message: match[4] };
+    const { flashType, flashTitle, flashMessage } = script.dataset;
+    return { type: flashType || 'err', title: flashTitle || '', message: flashMessage || '' };
 };
 
 const wireFormModal = (modal, onSubmit, onReady) => {
@@ -62,7 +58,7 @@ window.showFormModal = vkify.once('showFormModal', () => async (url, opts = {}) 
 
     let doc, formGroup, loadError;
     try {
-        stManager.add('css/settings.css').catch(vkify.warn);
+        stManager.add('css/settings/settings.css').catch(vkify.warn);
         const res = await window.ContentFetcher.request(url, {
             responseType: 'response',
             showLoader: true,
@@ -306,7 +302,7 @@ const openPlaylistFormModal = async ({ url, title, errorMsg, saveButtonSelector,
         if (!editBox) throw new Error('Edit box not found');
 
         const styleOwner = Symbol('playlist-editor');
-        await stManager.add({ url: 'css/playlist_edit.css', owner: styleOwner });
+        await stManager.add({ url: 'css/media/playlist_edit.css', owner: styleOwner });
 
         const modal = new CMessageBox({
             title,
@@ -449,7 +445,7 @@ window.showNewPlaylistModal = async (e, gid = null) => {
 
         // Dynamically load the edit_playlist.css styles
         const styleOwner = Symbol('playlist-editor');
-        await stManager.add({ url: 'css/playlist_edit.css', owner: styleOwner });
+        await stManager.add({ url: 'css/media/playlist_edit.css', owner: styleOwner });
 
         const modalTitle = tr('new_playlist') || 'New playlist';
         const body = `<div class="PE_wrapper">${editBox.outerHTML}</div>`;
@@ -903,5 +899,50 @@ function bindInlineFieldEditorOnce() {
 }
 
 vkify.bindOnce('vkifyInlineFieldEditor', bindInlineFieldEditorOnce);
+
+// ovk-equiv: Web/static/js/al_music.js (.PE_end and playlist actions)
+
+window.u?.(document).on("click", "#_deletePlaylist", (e) => {
+    let id = e.currentTarget.dataset.id
+
+    MessageBox(tr("warning"), tr("sure_delete_playlist"), [tr("yes"), tr("no")], [() => {
+        $.ajax({
+            type: "POST",
+            url: `/playlist${id}/action?act=delete`,
+            data: {
+                hash: u("meta[name=csrf]").attr("value"),
+            },
+            beforeSend: () => {
+                e.currentTarget.classList.add("lagged")
+            },
+            success: (response) => {
+                if(response.success) {
+                    window.router.route("/playlists" + response.id)
+                } else {
+                    fastError(response.flash.message)
+                }
+            }
+        })
+    }, Function.noop])
+})
+
+window.u?.(document).on('click', '.PE_end #playlist_create, .PE_end #playlist_edit', async (e) => {
+    const button = e.currentTarget;
+    const form = button.closest('.PE_playlistEditPage');
+    if (!form || button.disabled) return;
+    const data = serializeForm(form);
+    data.set('ajax', '1');
+    data.set('audios', Array.from(form.querySelectorAll('.PE_audios .vertical-attachment'), row => row.dataset.id).join(','));
+    button.disabled = true;
+    try {
+        const result = await ContentFetcher.postForm(location.href, data, { responseType: 'json' });
+        if (result?.success && result.redirect) window.router.route(result.redirect);
+        else makeError(result?.flash?.message || tr('error'));
+    } catch {
+        makeError(tr('error'));
+    } finally {
+        button.disabled = false;
+    }
+});
 
 })();

@@ -4,6 +4,17 @@
 
 let enableSheetGestures = null;
 
+function wrapDialogTitle(head) {
+    const existing = head.querySelector(':scope > :is(.ovk-diag-head-title, .picker-title-text):not(.picker-header-back-title)');
+    if (existing) return existing;
+    const text = [...head.childNodes].find(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
+    if (!text) return null;
+    const title = ce('span', { className: 'ovk-diag-head-title' });
+    head.insertBefore(title, text);
+    title.append(text);
+    return title;
+}
+
 vkify.bindOnce('messageBoxOverrides', () => {
     const applyOverrides = () => {
         const U = window.u;
@@ -25,7 +36,7 @@ vkify.bindOnce('messageBoxOverrides', () => {
             }
             if (msg.warn_on_exit && typeof msg.__showCloseConfirmationDialog === 'function') {
                 const res = await msg.__showCloseConfirmationDialog();
-                if (res === true) {
+                if (res === true && msg.getNode().length) {
                     msg.close();
                 }
             } else {
@@ -33,26 +44,30 @@ vkify.bindOnce('messageBoxOverrides', () => {
             }
         };
 
-        // Fullscreen msgbox containers (.ovk-photo-view-dimmer, .ovk-modern-msg)
-        // render above body > .dimmer, so stock's 'body.dimmed .dimmer' handler
-        // never sees clicks on their backdrop.
+        // Handle the shared dimmer before stock, which ties dismissal to close_on_buttons.
         if (!window.__vkifyBackdropCloseBound) {
             window.__vkifyBackdropCloseBound = true;
             document.addEventListener('click', (e) => {
                 const t = e.target;
                 if (!(t instanceof Element)) return;
-                if (t.classList.contains('ovk-msg-minimized')) return;
-                if (!t.classList.contains('ovk-photo-view-dimmer') && !t.classList.contains('ovk-modern-msg')) return;
+                const sharedDimmer = t.closest('body.dimmed > .dimmer');
+                const ownBackdrop = t.matches('.ovk-photo-view-dimmer, .ovk-modern-msg');
+                if (!sharedDimmer && !ownBackdrop) return;
 
-                const stack = window.messagebox_stack;
-                const msg = stack && stack[stack.length - 1];
-                if (!msg) return;
+                const msg = window.messagebox_stack?.at(-1);
+                const dialog = msg?.getNode().first();
+                if (!dialog || msg.hidden || dialog.classList.contains('ovk-msg-minimized')) return;
+                if (ownBackdrop && t !== dialog) return;
+                if (sharedDimmer) {
+                    if (document.body.classList.contains('menu-expanded')) return;
+                    e.stopImmediatePropagation();
+                }
                 if (msg._viewer && typeof msg._viewer.close === 'function') {
                     msg._viewer.close();
                 } else {
                     closeMessageBox(msg);
                 }
-            });
+            }, true);
         }
 
         // appbar elevation for fullscreen viewers: .ovk-appbar-scrolled stays
@@ -75,8 +90,66 @@ vkify.bindOnce('messageBoxOverrides', () => {
             };
         }
 
+        if (!proto.setBackTitle) {
+            proto.setBackTitle = function (onclick, mobileTitle, desktopLabel) {
+                const head = this.getNode()?.find('.ovk-diag-head').first();
+                if (!head) return null;
+                const title = wrapDialogTitle(head);
+                let back = head.querySelector(':scope > .picker-header-back');
+                let subtitle = head.querySelector(':scope > .picker-header-back-title');
+
+                if (!onclick) {
+                    if (back && title) title.hidden = false;
+                    back?.remove();
+                    subtitle?.remove();
+                    return null;
+                }
+
+                const label = tr('paginator_back');
+                if (title) title.hidden = true;
+                if (!back) {
+                    back = ce('button', { type: 'button', className: 'back picker-header-back', 'aria-label': label });
+                    back.innerHTML = '<svg class="mobileonly" viewBox="0 0 28 28" width="28" height="28" fill="currentColor" aria-hidden="true"><use href="#arrow-left-outline-28"></use></svg>';
+                    back.append(ce('span', { className: 'picker-header-back-label' }));
+                    head.prepend(back);
+                }
+                back.querySelector('.picker-header-back-label').textContent = desktopLabel || label;
+                back.onclick = onclick;
+                if (!subtitle) {
+                    subtitle = ce('span', { className: 'ovk-diag-head-title picker-header-back-title mobileonly' });
+                    back.after(subtitle);
+                }
+                subtitle.textContent = mobileTitle ?? title?.textContent ?? '';
+                return back;
+            };
+        }
+
         if (!proto.__vkifyStackingHooked) {
             proto.__vkifyStackingHooked = true;
+
+            let touchY;
+            document.addEventListener('touchstart', event => {
+                touchY = event.touches.length === 1 ? event.touches[0].clientY : null;
+            }, { passive: true });
+            document.addEventListener('touchmove', event => {
+                if (!document.documentElement.classList.contains('platform-ios')
+                    || touchY == null || event.touches.length !== 1 || !event.cancelable || event.defaultPrevented) return;
+                const top = window.messagebox_stack?.at(-1);
+                const dialog = !top?.hidden && top?.getNode?.().nodes[0];
+                if (!dialog || dialog.classList.contains('ovk-msg-minimized')) return;
+                const y = event.touches[0].clientY;
+                const delta = touchY - y;
+                touchY = y;
+                if (!delta) return;
+                const scrollScope = dialog.contains(event.target) ? dialog : event.target.closest?.('.ui_actions_menu');
+                for (let el = event.target; el instanceof Element && scrollScope?.contains(el); el = el.parentElement) {
+                    if (el === dialog) break;
+                    const limit = el.scrollHeight - el.clientHeight;
+                    if (limit > 1 && /^(auto|scroll)$/.test(getComputedStyle(el).overflowY)
+                        && (delta > 0 ? el.scrollTop < limit - 1 : el.scrollTop > 1)) return;
+                }
+                event.preventDefault();
+            }, { passive: false });
 
             let scrollLock = null;
             const syncBodyScrollLock = () => {
@@ -119,6 +192,7 @@ vkify.bindOnce('messageBoxOverrides', () => {
             proto._checkCount = function () {
                 origCheckCount.call(this);
                 syncBodyScrollLock();
+                window.uiActionsMenu?.syncTopLayer();
             };
 
             const origExitDialog = proto.__exitDialog;
@@ -137,6 +211,7 @@ vkify.bindOnce('messageBoxOverrides', () => {
                 }
                 origExitDialog.call(this);
                 syncBodyScrollLock();
+                window.uiActionsMenu?.syncTopLayer();
                 // Stock clears ?w only via viewer.close(); Escape, __closeMsgs
                 // and direct msg.close() bypass it and leave the param behind.
                 if (this._viewer && typeof this._viewer._removeW === 'function') {
@@ -168,15 +243,7 @@ vkify.bindOnce('messageBoxOverrides', () => {
                     el.classList.add('ovk-diag-no-title');
                 }
                 // anonymous flex items can't be truncated — wrap the title text
-                const titleText = [...head.childNodes].find(
-                    n => n.nodeType === Node.TEXT_NODE && n.textContent.trim(),
-                );
-                if (titleText) {
-                    const span = document.createElement('span');
-                    span.className = 'ovk-diag-head-title';
-                    head.insertBefore(span, titleText);
-                    span.appendChild(titleText);
-                }
+                wrapDialogTitle(head);
             };
 
             // the hidden action bar still fires via .click()
@@ -195,8 +262,8 @@ vkify.bindOnce('messageBoxOverrides', () => {
             };
 
             // themepack dialogs opt in directly via addClass at creation
-            const SHEET_BODY_MARKERS = '.stickers_pack_modal, .audiosInsert, [id^="poll_editor"], #osm-map, #upload_container, #repostMsgInput, .video_upload_box, .message-viewers-modal-loader, .message-viewers-list-wrap, .pinned-message-modal-content, #wk_likes_content, .settings_menu_box';
-            const FULLSCREEN_BODY_MARKERS = '#_fullyDeleteAudio, #_edit_post_modal, #_new_post_modal, .chat-permissions-desc, .stickers_gift_dialog_body';
+            const SHEET_BODY_MARKERS = '.stickers_pack_modal, .audiosInsert, [id^="poll_editor"], #osm-map, #upload_container, #repostMsgInput, .video_upload_box, .message-viewers-modal-loader, .message-viewers-list-wrap, .pinned-message-modal-content, #wk_likes_content, .settings_menu_box, .owner_photo_box';
+            const FULLSCREEN_BODY_MARKERS = '#_edit_post_modal, #_new_post_modal, .chat-permissions-desc, .stickers_gift_dialog_body';
             const classifyDialog = (el) => {
                 el.querySelectorAll('.ovk-diag-action > .button, .ovk-diag-action > button, .ovk-diag-action > input[type="button"], .ovk-diag-action > input[type="submit"]')
                     .forEach(btn => btn.classList.add('ovk-msg-btn'));
@@ -261,35 +328,30 @@ vkify.bindOnce('messageBoxOverrides', () => {
                 update();
             };
 
-            // Pins fullscreen dialogs to the visual viewport so bottom-anchored
-            // UI isn't covered by the on-screen keyboard or dynamic browser
-            // chrome on browsers that only shrink the visual viewport
-            // (interactive-widget=resizes-content already covers Chromium).
-            const syncFullscreenToVisualViewport = (el) => {
+            vkify.bindOnce('mobileOverlayViewport', () => {
                 const vv = window.visualViewport;
-                if (!vv || el.__vkifyVvSynced) return;
-                el.__vkifyVvSynced = true;
+                if (!vv) return;
+                const mobile = window.matchMedia('(max-width: 768px)');
+                const style = document.body.style;
+                let frame = 0;
                 const apply = () => {
-                    if (!el.isConnected) {
-                        vv.removeEventListener('resize', apply);
-                        vv.removeEventListener('scroll', apply);
+                    frame = 0;
+                    if (!mobile.matches || Math.abs(vv.scale - 1) > 0.01) {
+                        style.removeProperty('--overlay-viewport-height');
+                        style.removeProperty('--overlay-viewport-top');
                         return;
                     }
-                    const mobile = typeof window.isMobile === 'function'
-                        ? window.isMobile()
-                        : window.matchMedia('(max-width: 768px)').matches;
-                    if (!mobile) {
-                        el.style.removeProperty('--ovk-vv-height');
-                        el.style.top = '';
-                        return;
-                    }
-                    el.style.setProperty('--ovk-vv-height', vv.height + 'px');
-                    el.style.top = vv.offsetTop + 'px';
+                    style.setProperty('--overlay-viewport-height', vv.height + 'px');
+                    style.setProperty('--overlay-viewport-top', vv.offsetTop + 'px');
                 };
-                vv.addEventListener('resize', apply);
-                vv.addEventListener('scroll', apply);
+                const schedule = () => {
+                    if (!frame) frame = requestAnimationFrame(apply);
+                };
+                vv.addEventListener('resize', schedule);
+                vv.addEventListener('scroll', schedule);
+                mobile.addEventListener('change', schedule);
                 apply();
-            };
+            });
 
             enableSheetGestures = (el) => {
                 const diag = el.querySelector('.ovk-diag');
@@ -298,221 +360,259 @@ vkify.bindOnce('messageBoxOverrides', () => {
                 el.__vkifyGestures = true;
                 let drag = null;
                 let lastH = null;
-                let sizeAnimating = false;
+                let stopSizeAnimation = null;
+                let closing = false;
 
                 const dimmer = () => document.querySelector('body.dimmed > .dimmer');
-                const currentCap = () => {
-                    const mh = parseFloat(getComputedStyle(diag).maxHeight);
-                    return isFinite(mh) ? mh : window.innerHeight;
+                const PEEK = 0, EXPANDED = 1, FULLSCREEN = 2;
+                const currentState = () => el.classList.contains('ovk-msg-sheet--fullscreen') ? FULLSCREEN
+                    : el.classList.contains('ovk-msg-sheet--expanded') ? EXPANDED : PEEK;
+                const setState = state => {
+                    el.classList.toggle('ovk-msg-sheet--expanded', state === EXPANDED);
+                    el.classList.toggle('ovk-msg-sheet--fullscreen', state === FULLSCREEN);
                 };
-                const naturalHeight = (expanded) => {
-                    const h0 = diag.offsetHeight;
-                    el.classList.toggle('ovk-msg-sheet--expanded', expanded);
-                    diag.style.height = '';
-                    const h = diag.offsetHeight;
-                    diag.style.height = `${h0}px`;
-                    return h;
+                const setHeight = height => {
+                    if (height == null) diag.style.removeProperty('--sheet-drag-height');
+                    else diag.style.setProperty('--sheet-drag-height', `${height}px`);
+                };
+                const heightAtState = state => {
+                    setState(state);
+                    setHeight(null);
+                    return diag.offsetHeight;
+                };
+                const stopCap = () => {
+                    setHeight(window.innerHeight * 2);
+                    const cap = diag.offsetHeight;
+                    setHeight(null);
+                    return cap;
+                };
+                const measureStops = () => {
+                    const stops = [];
+                    const previousState = currentState();
+                    const scrollTop = body?.scrollTop;
+                    for (const state of [PEEK, EXPANDED, FULLSCREEN]) {
+                        setState(state);
+                        const cap = stopCap();
+                        // Measure the content without the height imposed by the current snap.
+                        el.classList.add('ovk-msg-sheet--measuring');
+                        const contentHeight = diag.offsetHeight + (body ? body.scrollHeight - body.clientHeight : 0);
+                        el.classList.remove('ovk-msg-sheet--measuring');
+                        const height = Math.min(cap, contentHeight);
+                        if (state === PEEK || (height > stops.at(-1).height && contentHeight >= cap - 1)) {
+                            stops.push({ state, height });
+                        }
+                    }
+                    setState(previousState);
+                    if (body) body.scrollTop = scrollTop;
+                    return stops;
                 };
 
                 diag.addEventListener('touchstart', (e) => {
-                    if (e.touches.length > 1) { drag = null; return; }
-                    if (e.target.closest('button, a, input, textarea, select, label, .ui_tab, #osm-map')) return;
-                    const inBody = !!body?.contains(e.target);
-                    if (inBody && body.scrollTop > 0) return;
+                    if (!window.isMobile?.() || closing || e.touches.length !== 1 || drag) return;
+                    if (e.target.closest('input, textarea, select, label, [contenteditable], #osm-map')) return;
+                    let scroller = e.target;
+                    while (body?.contains(scroller) && scroller !== body && !scroller.scrollTop) scroller = scroller.parentElement;
                     drag = {
+                        id: e.touches[0].identifier,
                         startY: e.touches[0].clientY,
+                        startX: e.touches[0].clientX,
                         lastY: e.touches[0].clientY,
                         lastT: e.timeStamp,
                         vel: 0,
-                        inBody,
-                        decided: false,
-                        startH: 0, peekH: 0, peekCap: 0, capH: 0,
+                        scroller: body?.contains(scroller) ? scroller : null,
+                        snaps: null,
                     };
                 }, { passive: true });
 
                 diag.addEventListener('touchmove', (e) => {
-                    if (!drag) return;
-                    const y = e.touches[0].clientY;
+                    if (!drag || e.touches.length !== 1 || e.touches[0].identifier !== drag.id) return;
+                    const { clientY: y, clientX: x } = e.touches[0];
                     const dy = y - drag.startY;
                     const dt = e.timeStamp - drag.lastT;
                     if (dt > 0) drag.vel = drag.vel * 0.7 + ((y - drag.lastY) / dt) * 0.3;
                     drag.lastY = y;
                     drag.lastT = e.timeStamp;
 
-                    if (!drag.decided) {
-                        if (Math.abs(dy) < 6) return;
-                        if (drag.inBody && dy < 0
-                            && el.classList.contains('ovk-msg-sheet--expanded')
-                            && diag.offsetHeight >= currentCap() - 1) {
+                    if (!drag.snaps) {
+                        const dx = Math.abs(x - drag.startX);
+                        if (dx >= 6 && dx > Math.abs(dy)) {
                             drag = null;
                             return;
                         }
-                        drag.decided = true;
-                        drag.startH = diag.offsetHeight;
-                        drag.peekH = naturalHeight(false);
-                        drag.peekCap = currentCap();
-                        el.classList.add('ovk-msg-sheet--expanded');
-                        drag.capH = currentCap();
-                        el.classList.remove('ovk-msg-sheet--expanded');
-                        el.classList.add('ovk-msg-sheet--dragging');
-                        diag.style.height = `${drag.startH}px`;
+                        if (Math.abs(dy) < 6) return;
+                        drag.state = currentState();
+                        if (drag.scroller && (dy < 0 && drag.state === FULLSCREEN || dy > 0 && drag.scroller.scrollTop > 1)) {
+                            drag = null;
+                            return;
+                        }
+                        const transform = getComputedStyle(diag).transform;
+                        const translateY = transform === 'none' ? 0 : new DOMMatrixReadOnly(transform).m42;
+                        drag.startH = diag.offsetHeight - Math.max(0, translateY);
+                        stopSizeAnimation?.();
                         diag.style.transition = 'none';
+                        diag.style.transform = '';
+                        el.classList.remove('ovk-msg-sheet--settling');
+                        drag.snaps = measureStops();
+                        setState(drag.state);
+                        if (dy < 0 && drag.snaps.at(-1).height <= drag.startH + 1) {
+                            drag = null;
+                            onContentResize();
+                            return;
+                        }
+                        el.classList.add('ovk-msg-sheet--dragging');
                     }
                     e.preventDefault();
                     const h = drag.startH - dy;
-                    if (h >= drag.peekH) {
-                        diag.style.transform = '';
-                        diag.style.height = `${Math.min(h, drag.capH)}px`;
-                    } else {
-                        diag.style.height = `${drag.peekH}px`;
-                        diag.style.transform = `translateY(${drag.peekH - h}px)`;
-                    }
+                    const { height: peek } = drag.snaps[0];
+                    const { height: ceiling } = drag.snaps.at(-1);
+                    const offset = Math.max(0, peek - h);
+                    setHeight(Math.min(ceiling, Math.max(peek, h)));
+                    diag.style.transform = offset ? `translateY(${offset}px)` : '';
                     const d = dimmer();
-                    if (d) d.style.opacity = Math.max(0, 0.2 * (1 - Math.max(0, drag.peekH - h) / drag.peekH));
+                    if (d) d.style.opacity = Math.max(0, 0.2 * (1 - offset / Math.max(1, peek)));
                 }, { passive: false });
 
-                const settle = () => {
-                    if (!diag.isConnected) {
-                        document.removeEventListener('touchend', settle);
-                        document.removeEventListener('touchcancel', settle);
-                        return;
-                    }
+                const settle = (e) => {
+                    if (!drag || (e.changedTouches?.length && !Array.from(e.changedTouches).some(t => t.identifier === drag.id))) return;
                     const d = dimmer();
                     if (d) d.style.opacity = '';
-                    if (!drag) return;
                     const g = drag;
                     drag = null;
-                    if (!g.decided) {
-                        el.classList.remove('ovk-msg-sheet--dragging');
+                    if (!g.snaps) return;
+
+                    const h = g.startH - (g.lastY - g.startY);
+                    const v = e.timeStamp - g.lastT > 100 ? 0 : g.vel;
+                    const cancelled = e.type === 'touchcancel';
+                    const { height: peek } = g.snaps[0];
+                    if (!cancelled && h <= peek && (peek - h > Math.min(120, peek / 3) || v > 0.8)) {
+                        closing = true;
+                        const msg = window.messagebox_stack?.find(m => String(m.id) === el.dataset.id);
+                        const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+                        diag.style.transition = reduced ? 'none' : 'transform .18s ease-in';
+                        diag.style.transform = 'translateY(105%)';
+                        setTimeout(async () => {
+                            if (msg) await closeMessageBox(msg);
+                            if (!el.isConnected) return;
+                            closing = false;
+                            const from = diag.offsetHeight;
+                            el.classList.remove('ovk-msg-sheet--dragging');
+                            diag.style.transition = 'none';
+                            animateSize(from, heightAtState(g.state), true);
+                        }, reduced ? 0 : 180);
                         return;
                     }
 
-                    const dy = g.lastY - g.startY;
-                    const h = g.startH - dy;
-                    const v = g.vel;
-
-                    if (h <= g.peekH) {
-                        const over = g.peekH - h;
-                        if (over > Math.min(120, g.peekH / 3) || v > 0.8) {
-                            el.classList.remove('ovk-msg-sheet--dragging');
-                            const msgId = el.dataset?.id;
-                            const msg = window.messagebox_stack?.find(m => String(m.id) === msgId);
-                            diag.style.transition = 'transform .18s ease-in';
-                            diag.style.transform = 'translateY(105%)';
-                            setTimeout(async () => {
-                                if (msg) await closeMessageBox(msg);
-                                if (el.isConnected) {
-                                    diag.style.transition = 'transform .2s';
-                                    diag.style.height = '';
-                                    diag.style.transform = '';
-                                }
-                            }, 160);
-                            return;
+                    const startingIndex = Math.max(0, g.snaps.findIndex(snap => snap.state === g.state));
+                    let target = startingIndex;
+                    if (!cancelled) {
+                        g.snaps.forEach(({ height }, index) => {
+                            if (Math.abs(height - h) < Math.abs(g.snaps[target].height - h)) target = index;
+                        });
+                        if (target === startingIndex && Math.abs(v) > 0.4) {
+                            target = Math.max(0, Math.min(g.snaps.length - 1, target - Math.sign(v)));
                         }
                     }
-
-                    const expand = v < -0.4 ? true
-                        : v > 0.4 ? false
-                        : h > (g.peekH + g.capH) / 2;
-
-                    const visH = Math.min(Math.max(h, g.peekH), expand ? g.capH : g.peekCap);
-                    diag.style.height = `${visH}px`;
-                    el.classList.toggle('ovk-msg-sheet--expanded', expand);
+                    const visH = diag.offsetHeight;
                     el.classList.remove('ovk-msg-sheet--dragging');
-                    diag.style.height = '';
-                    const targetH = diag.offsetHeight;
-                    diag.style.height = `${visH}px`;
-                    void diag.offsetHeight;
+                    const next = measureStops().filter(stop => stop.state <= g.snaps[target].state).at(-1);
+                    animateSize(visH, heightAtState(next.state), true);
+                };
+                diag.addEventListener('touchend', settle);
+                diag.addEventListener('touchcancel', settle);
 
-                    const needsAnim = Math.abs(visH - targetH) >= 2
-                        || (diag.style.transform && diag.style.transform !== 'none');
-                    if (!needsAnim) {
+                const animateSize = (from, to, settling = false) => {
+                    stopSizeAnimation?.();
+                    const animateHeight = Math.abs(from - to) >= 2;
+                    const animateOffset = settling && Boolean(diag.style.transform);
+                    const finish = () => {
+                        stopSizeAnimation?.();
+                        el.classList.remove('ovk-msg-sheet--settling');
                         diag.style.transition = '';
-                        diag.style.height = '';
+                        diag.style.transform = '';
+                        setHeight(null);
+                        lastH = to;
+                        if (currentState() !== PEEK || diag.offsetHeight !== to) onContentResize();
+                    };
+                    if ((!animateHeight && !animateOffset) || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                        finish();
                         return;
                     }
-                    sizeAnimating = true;
-                    diag.style.transition = 'height .22s cubic-bezier(.4,0,.2,1), transform .22s cubic-bezier(.4,0,.2,1)';
-                    diag.style.height = `${targetH}px`;
+                    el.classList.add('ovk-msg-sheet--settling');
+                    setHeight(from);
+                    void diag.offsetHeight;
+                    diag.style.transition = settling
+                        ? 'height .22s cubic-bezier(.4,0,.2,1), transform .22s cubic-bezier(.4,0,.2,1)'
+                        : 'height .2s ease';
+                    setHeight(to);
                     diag.style.transform = '';
-                    const settleDone = (e) => {
-                        if (e.propertyName !== 'height' && e.propertyName !== 'transform') return;
-                        diag.removeEventListener('transitionend', settleDone);
-                        diag.style.transition = '';
-                        diag.style.height = '';
-                        sizeAnimating = false;
-                        lastH = diag.offsetHeight;
+                    const onEnd = (e) => {
+                        if (e.target === diag && e.propertyName === (animateHeight ? 'height' : 'transform')) finish();
                     };
-                    diag.addEventListener('transitionend', settleDone);
+                    const timer = setTimeout(finish, 300);
+                    diag.addEventListener('transitionend', onEnd);
+                    stopSizeAnimation = () => {
+                        clearTimeout(timer);
+                        diag.removeEventListener('transitionend', onEnd);
+                        stopSizeAnimation = null;
+                    };
                 };
-                document.addEventListener('touchend', settle);
-                document.addEventListener('touchcancel', settle);
-
-                let endTimer = null;
-                let pendingResize = false;
                 const onContentResize = () => {
                     if (!diag.isConnected) {
                         sizeRO.disconnect();
-                        clearTimeout(endTimer);
+                        contentMO?.disconnect();
+                        stopSizeAnimation?.();
                         return;
                     }
                     if (!window.isMobile?.()) {
                         lastH = null;
                         return;
                     }
-                    if (drag?.decided) return;
+                    if (el.classList.contains('ovk-msg-sheet--dragging')) return;
                     if (el.classList.contains('ovk-msg-sheet--resizing')) {
-                        if (endTimer) { clearTimeout(endTimer); endTimer = null; }
+                        stopSizeAnimation?.();
+                        el.classList.remove('ovk-msg-sheet--settling');
                         diag.style.transition = '';
-                        diag.style.height = '';
-                        sizeAnimating = false;
-                        pendingResize = false;
+                        setHeight(null);
                         lastH = diag.offsetHeight;
                         return;
                     }
-                    if (sizeAnimating) {
-                        pendingResize = true;
-                        return;
-                    }
+                    if (stopSizeAnimation) return;
                     diag.style.transition = 'none';
-                    diag.style.height = '';
-                    const newH = diag.offsetHeight;
+                    setHeight(null);
+                    const state = currentState();
+                    const nextState = state === PEEK ? PEEK : measureStops().filter(stop => stop.state <= state).at(-1).state;
+                    const newH = heightAtState(nextState);
                     if (lastH === null || Math.abs(newH - lastH) < 2) {
                         diag.style.transition = '';
                         lastH = newH;
                         return;
                     }
-                    diag.style.height = `${lastH}px`;
-                    void diag.offsetHeight;
-                    lastH = newH;
-                    sizeAnimating = true;
-                    diag.style.transition = 'height .2s ease';
-                    diag.style.height = `${newH}px`;
-                    const done = (e) => {
-                        if (e?.propertyName && e.propertyName !== 'height') return;
-                        diag.removeEventListener('transitionend', done);
-                        diag.removeEventListener('transitioncancel', done);
-                        if (endTimer) { clearTimeout(endTimer); endTimer = null; }
-                        if (diag.style.transition !== 'height .2s ease') {
-                            sizeAnimating = false;
-                            return;
-                        }
-                        diag.style.transition = '';
-                        sizeAnimating = false;
-                        if (pendingResize) {
-                            pendingResize = false;
-                            onContentResize();
-                            return;
-                        }
-                        diag.style.height = '';
-                        lastH = diag.offsetHeight;
-                    };
-                    diag.addEventListener('transitionend', done);
-                    diag.addEventListener('transitioncancel', done);
-                    endTimer = setTimeout(() => { if (sizeAnimating) done(); }, 350);
+                    animateSize(lastH, newH);
                 };
                 const sizeRO = new ResizeObserver(onContentResize);
                 sizeRO.observe(diag);
+                if (body) sizeRO.observe(body);
+                const observedChildren = new Set();
+                const watchChildren = () => {
+                    for (const child of observedChildren) {
+                        if (child.parentNode !== body) {
+                            sizeRO.unobserve(child);
+                            observedChildren.delete(child);
+                        }
+                    }
+                    for (const child of body.children) {
+                        if (!observedChildren.has(child)) {
+                            sizeRO.observe(child);
+                            observedChildren.add(child);
+                        }
+                    }
+                };
+                const contentMO = body && new MutationObserver(() => {
+                    watchChildren();
+                    onContentResize();
+                });
+                if (body) watchChildren();
+                contentMO?.observe(body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'style', 'hidden'] });
             };
 
             vkify.bindOnce('msgboxStackObserver', () => {
@@ -532,9 +632,6 @@ vkify.bindOnce('messageBoxOverrides', () => {
                                 decorateDialog(node);
                                 classifyDialog(node);
                                 watchDialogBodyScroll(node);
-                                if (node.classList.contains('ovk-msg-fullscreen')) {
-                                    syncFullscreenToVisualViewport(node);
-                                }
                                 if (node.classList.contains('ovk-msg-sheet')) {
                                     document.body.classList.add('ovk-sheet-dim');
                                     enableSheetGestures(node);
@@ -659,18 +756,6 @@ vkify.onPage(() => {
                 }
             }
         });
-    });
-
-    vkify.bindOnce('hookShowAudioAddDialog', () => {
-        vkify.hook(window, '__showAudioAddDialog', function () {
-            u('.ovk-diag-cont').last().setAttribute('style', 'width:500px');
-            u('.ovk-diag-body').attr('style', 'padding:0px !important;');
-            const action = document.querySelector('.ovk-diag-action');
-            if (action && action.children.length >= 2) {
-                action.insertBefore(action.children[1], action.children[0]);
-            }
-            document.getElementById('_content')?.classList.add('page_padding');
-        }, 'then');
     });
 
     vkify.bindOnce('hookFeedSettingsLink', () => {

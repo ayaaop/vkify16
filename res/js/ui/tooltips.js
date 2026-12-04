@@ -1,267 +1,3 @@
-/**
- * Dismissable onboarding popups (Tippy-backed).
- */
-
-function getTippyZIndex(triggerElement) {
-    return triggerElement?.closest('.ovk-msg-all, .sidebar') ? 9999 : 99;
-}
-
-const dismissablePopupInstances = new Map();
-const dismissableShownThisSession = new Set();
-const POPUP_COOKIE_PREFIX = 'vkify_popup_';
-const POPUP_LOCAL_PREFIX = 'vkify_popup_shown_';
-
-function isPopupDismissed(id) {
-    return vkify.getCookie(POPUP_COOKIE_PREFIX + id) === '1';
-}
-
-function setPopupDismissed(id, days) {
-    vkify.setCookie(POPUP_COOKIE_PREFIX + id, '1', days || 365);
-}
-
-function clearPopupDismissed(id) {
-    vkify.setCookie(POPUP_COOKIE_PREFIX + id, '', -1);
-}
-
-function isPopupShownThisSession(id) {
-    return dismissableShownThisSession.has(id) || localStorage.getItem(POPUP_LOCAL_PREFIX + id) === '1';
-}
-
-function markPopupShownThisSession(id) {
-    dismissableShownThisSession.add(id);
-    try { localStorage.setItem(POPUP_LOCAL_PREFIX + id, '1'); } catch (e) {}
-}
-
-function clearPopupSessionState(id) {
-    dismissableShownThisSession.delete(id);
-    try { localStorage.removeItem(POPUP_LOCAL_PREFIX + id); } catch (e) {}
-}
-
-function createDismissablePopup(options) {
-    const {
-        trigger,
-        content,
-        id,
-        placement = 'bottom-end',
-        theme = 'light vk dismissable',
-        offset = [0, 8],
-        closeSelector = '.popup-close',
-        persistDismiss = false,
-        persistDays = 365,
-        autoShow = true,
-        hideOnTriggerClick = true,
-        onShow = null,
-        onHide = null,
-        onDismiss = null
-    } = options;
-
-    if (!trigger || !content) {
-        console.warn('[DismissablePopup] trigger and content required');
-        return null;
-    }
-
-    const triggerEl = typeof trigger === 'string' ? ge(trigger) : trigger;
-    if (!triggerEl) {
-        console.warn('[DismissablePopup] trigger element not found');
-        return null;
-    }
-
-    let contentEl;
-    if (typeof content === 'string') {
-        const template = ge(content);
-        if (template) {
-            contentEl = template.cloneNode(true);
-            contentEl.style.display = '';
-            contentEl.removeAttribute('id');
-        } else {
-            const div = document.createElement('div');
-            div.innerHTML = content;
-            contentEl = div;
-        }
-    } else {
-        contentEl = content.cloneNode(true);
-        contentEl.style.display = '';
-    }
-
-    if (!contentEl) {
-        console.warn('[DismissablePopup] content not found');
-        return null;
-    }
-
-    if (id && dismissablePopupInstances.has(id)) {
-        return dismissablePopupInstances.get(id);
-    }
-
-    if (persistDismiss && id && isPopupDismissed(id)) {
-        return null;
-    }
-
-    if (id && isPopupShownThisSession(id)) {
-        return null;
-    }
-
-    const anchor = document.createElement('div');
-    anchor.style.cssText = 'position:fixed;pointer-events:none;';
-    document.body.appendChild(anchor);
-
-    function updateAnchorPosition() {
-        const rect = triggerEl.getBoundingClientRect();
-        anchor.style.left = rect.left + 'px';
-        anchor.style.top = rect.top + 'px';
-        anchor.style.width = rect.width + 'px';
-        anchor.style.height = rect.height + 'px';
-    }
-    updateAnchorPosition();
-
-    const instance = {
-        id,
-        triggerEl,
-        contentEl,
-        tippyInstance: null,
-        options,
-        dismissed: false,
-
-        show() {
-            this.tippyInstance?.show();
-        },
-
-        hide() {
-            this.tippyInstance?.hide();
-        },
-
-        dismiss() {
-            if (this.dismissed) return;
-            this.dismissed = true;
-            this.tippyInstance?.destroy();
-            this.tippyInstance = null;
-            anchor.remove();
-            if (id) {
-                markPopupShownThisSession(id);
-                if (persistDismiss) setPopupDismissed(id, persistDays);
-                dismissablePopupInstances.delete(id);
-            }
-            onDismiss?.();
-        },
-
-        destroy() {
-            this.tippyInstance?.destroy();
-            this.tippyInstance = null;
-            anchor.remove();
-            if (id && dismissablePopupInstances.has(id)) {
-                dismissablePopupInstances.delete(id);
-            }
-        },
-
-        reset() {
-            if (id) {
-                clearPopupDismissed(id);
-                clearPopupSessionState(id);
-            }
-            this.dismissed = false;
-        }
-    };
-
-    instance.tippyInstance = tippy(anchor, {
-        theme,
-        placement,
-        trigger: 'manual',
-        interactive: true,
-        hideOnClick: false,
-        appendTo: document.body,
-        content: contentEl,
-        offset,
-        zIndex: getTippyZIndex(triggerEl),
-        showOnCreate: autoShow,
-        onShow(tippyInst) {
-            const closeBtn = tippyInst.popper.querySelector(closeSelector);
-            if (closeBtn) {
-                closeBtn.onclick = (e) => {
-                    e.preventDefault();
-                    instance.dismiss();
-                };
-            }
-            onShow?.(instance);
-        },
-        onHide() {
-            onHide?.(instance);
-        }
-    });
-
-    if (hideOnTriggerClick) {
-        triggerEl.addEventListener('click', () => {
-            if (instance.tippyInstance?.state.isVisible && !instance.dismissed) {
-                instance.dismiss();
-            }
-        });
-    }
-
-    if (id) {
-        dismissablePopupInstances.set(id, instance);
-    }
-
-    return instance;
-}
-
-function getDismissablePopup(id) {
-    return dismissablePopupInstances.get(id) || null;
-}
-
-function dismissAllPopups() {
-    dismissablePopupInstances.forEach(inst => inst.dismiss());
-}
-
-function discoverDismissablePopups(container = document) {
-    const triggers = container.querySelectorAll('[data-dismissable-popup]');
-    triggers.forEach(trigger => {
-        const contentId = trigger.getAttribute('data-dismissable-popup');
-        const id = trigger.getAttribute('data-popup-id') || contentId;
-        if (dismissablePopupInstances.has(id)) return;
-
-        createDismissablePopup({
-            trigger,
-            content: contentId,
-            id,
-            placement: trigger.getAttribute('data-popup-placement') || 'bottom-end',
-            theme: trigger.getAttribute('data-popup-theme') || 'light vk dismissable',
-            closeSelector: trigger.getAttribute('data-popup-close') || '.popup-close',
-            persistDismiss: trigger.hasAttribute('data-popup-persist'),
-            autoShow: !trigger.hasAttribute('data-popup-manual'),
-            hideOnTriggerClick: !trigger.hasAttribute('data-popup-no-trigger-hide')
-        });
-    });
-}
-
-window.DismissablePopup = {
-    create: createDismissablePopup,
-    get: getDismissablePopup,
-    dismissAll: dismissAllPopups,
-    discover: discoverDismissablePopups,
-    isDismissed: isPopupDismissed,
-    clearDismissed: clearPopupDismissed,
-    isShownThisSession: isPopupShownThisSession,
-    clearSessionState: clearPopupSessionState
-};
-
-vkify.onPageLifecycle('afterPageReady', ({ container = document }) => {
-    discoverDismissablePopups(container);
-}, 'after');
-
-vkify.ready(() => {
-    discoverDismissablePopups(document);
-});
-
-document.addEventListener('click', (event) => {
-    const link = event.target.closest('a');
-    if (!link) return;
-
-    const tooltipBox = link.closest('.tippy-box');
-    if (!tooltipBox) return;
-
-    const themeTokens = (tooltipBox.dataset.theme?.trim() ?? '').split(/\s+/);
-    if (!themeTokens.includes('dismissable')) {
-        tippy.hideAll({ duration: 0.25 });
-    }
-}, true);
 (function () {
 'use strict';
 
@@ -269,9 +5,28 @@ vkify.once('simpleTooltips', () => {
     const instances = new Set();
     const EASE_SINE_IN_OUT = 'cubic-bezier(0.37, 0, 0.63, 1)';
 
+    function inTooltipBranch(tt, node) {
+        if (!node) return false;
+        for (const tip of instances) {
+            if (!tip.shown || !tip.container.contains(node)) continue;
+            for (let parent = tip; parent; parent = parent.opts.parentTooltip) {
+                if (parent === tt) return true;
+            }
+        }
+        return false;
+    }
+
+    function destroyChildren(tt) {
+        for (const child of instances) {
+            if (child.opts.parentTooltip === tt) tooltips.destroy(child.el);
+        }
+    }
+
     function setContent(tt, options) {
         const wrapped = tt.container.querySelector('.wrapped');
-        if (options.content != null) {
+        if (options.content instanceof Node) {
+            if (wrapped.firstChild !== options.content) wrapped.replaceChildren(options.content);
+        } else if (options.content != null) {
             wrapped.innerHTML = options.content;
         } else {
             const text = typeof options.text === 'function' ? options.text() : options.text;
@@ -324,8 +79,16 @@ vkify.once('simpleTooltips', () => {
         const mobileViewport = typeof window.isMobile === 'function'
             ? window.isMobile()
             : window.matchMedia('(max-width: 768px)').matches;
+        const parent = opts.parentTooltip?.container;
+        const parentRect = parent?.getBoundingClientRect();
         const sideFallback = mobileViewport && (opts.dir === 'left' || opts.dir === 'right');
-        const dir = sideFallback ? undefined : opts.dir;
+        let dir = sideFallback ? undefined : opts.dir;
+        if (parentRect && !mobileViewport && !dir) {
+            const fitsLeft = parentRect.left >= size.width + 10;
+            const fitsRight = window.innerWidth - parentRect.right >= size.width + 10;
+            if (fitsLeft && (!fitsRight || !parent.classList.contains('tt_right'))) dir = 'left';
+            else if (fitsRight) dir = 'right';
+        }
         const rawShift = typeof opts.shift === 'function' ? opts.shift() : opts.shift;
         const shift = (sideFallback ? null : rawShift) || (opts.black ? [11, 8, 8] : [2, 8, 8]);
         const side = dir === 'left' || dir === 'right';
@@ -336,23 +99,25 @@ vkify.once('simpleTooltips', () => {
         let vTop, vLeft;
 
         if (side) {
-            const sideGap = Number(shift[0]) || 8;
-            vTop = anchor.top + (anchor.height - size.height) / 2 - gapAbove;
-            vLeft = dir === 'right' ? anchor.right + sideGap : anchor.left - size.width - sideGap;
+            const sideGap = parentRect ? 6 : Number(shift[0]) || 8;
+            vTop = parentRect ? parentRect.top : anchor.top + (anchor.height - size.height) / 2 - gapAbove;
+            vLeft = dir === 'right' ? (parentRect || anchor).right + sideGap
+                : (parentRect || anchor).left - size.width - sideGap;
         } else {
+            const verticalAnchor = parentRect || anchor;
             if (dir === 'down' || opts.forcetoup) {
                 above = true;
             } else if (dir === 'up' || opts.forcetodown) {
                 above = false;
             } else {
-                const fitsAbove = anchor.top >= size.height + gapAbove + 8;
-                const fitsBelow = window.innerHeight - anchor.bottom >= size.height + gapBelow + 8;
+                const fitsAbove = verticalAnchor.top >= size.height + gapAbove + 8;
+                const fitsBelow = window.innerHeight - verticalAnchor.bottom >= size.height + gapBelow + 8;
                 above = opts.toup === false ? (!fitsBelow && fitsAbove) : (fitsAbove || !fitsBelow);
             }
             const gap = above ? gapAbove : gapBelow;
             const shiftX = Number(above ? shift[0] : (shift[3] ?? shift[0])) || 0;
-            vTop = above ? anchor.top - size.height - gap : anchor.bottom + gap;
-            vLeft = anchor.left - shiftX;
+            vTop = above ? verticalAnchor.top - size.height - gap : verticalAnchor.bottom + gap;
+            vLeft = parentRect ? parentRect.left : anchor.left - shiftX;
 
             needLeft = !opts.forceright && !opts.center && Boolean(
                 opts.needLeft
@@ -361,7 +126,7 @@ vkify.once('simpleTooltips', () => {
                     && window.innerWidth
                     && (vLeft + size.width > window.innerWidth - 4))
             );
-            if (needLeft) {
+            if (needLeft && !parentRect) {
                 vLeft -= size.width - (opts.reverseOffset || (opts.typeClass === 'like_tt' ? 80 : 39));
             } else if (opts.center) {
                 vLeft = anchor.left + (anchor.width - size.width) / 2;
@@ -398,11 +163,18 @@ vkify.once('simpleTooltips', () => {
     }
 
     const tooltips = {
+        getContaining(el) {
+            const container = el.closest('.tt_w');
+            if (!container) return;
+            for (const tip of instances) {
+                if (tip.container === container) return tip;
+            }
+        },
         create(el, options = {}) {
             if (el.tt && el.tt.el) return el.tt;
             if (!el.tthide) {
                 el.tthide = (event) => {
-                    if (el.contains(event.relatedTarget)) return;
+                    if (el.contains(event.relatedTarget) || inTooltipBranch(el.tt, event.relatedTarget)) return;
                     tooltips.hide(el);
                 };
                 if (!options.nohide) el.addEventListener('mouseout', el.tthide);
@@ -424,8 +196,15 @@ vkify.once('simpleTooltips', () => {
                 },
             };
             if (!options.nohideover && (!options.text || options.hasover)) {
-                container.addEventListener('mouseover', () => tooltips.show(el));
-                container.addEventListener('mouseleave', () => tooltips.hide(el));
+                container.addEventListener('mouseenter', () => {
+                    for (let tip = tt; tip; tip = tip.opts.parentTooltip) tooltips.show(tip.el);
+                });
+                container.addEventListener('mouseleave', event => {
+                    for (let tip = tt; tip; tip = tip.opts.parentTooltip) {
+                        if (tip.el.contains(event.relatedTarget) || inTooltipBranch(tip, event.relatedTarget)) break;
+                        tooltips.hide(tip.el);
+                    }
+                });
             }
             el.tt = tt;
             instances.add(tt);
@@ -465,9 +244,15 @@ vkify.once('simpleTooltips', () => {
                 if (opts.width) tt.container.style.width = `${opts.width}px`;
                 if (opts.maxWidth) tt.container.style.maxWidth = `${opts.maxWidth}px`;
                 tt.container.className = `tt_w ${opts.typeClass || (opts.black ? 'tt_black' : 'tt_default')} ${opts.className || ''}`;
-                if (!opts.noZIndex) tt.container.style.zIndex = el.closest('#fastchats_container') ? 10050 : (el.closest('.ovk-msg-all') ? 9999 : (opts.zIndex || 1501));
+                if (!opts.noZIndex) tt.container.style.zIndex = opts.parentTooltip
+                    ? Number(opts.parentTooltip.container.style.zIndex || 1501) + 1
+                    : el.closest('#fastchats_container') ? 10050 : (el.closest('.ovk-msg-all') ? 9999 : (opts.zIndex || 1501));
                 tt.container.hidden = false;
                 tt.shown = true;
+                tt.cancelDismiss = vkify.cancelStackPush?.(tt, () => {
+                    if (!el.isConnected || !tt.shown) return false;
+                    tooltips.hide(el, { fasthide: true });
+                });
                 const pos = position(tt);
                 const sp = opts.showsp !== undefined ? opts.showsp : 200;
                 if (sp && pos && tt.container.animate) {
@@ -517,6 +302,8 @@ vkify.once('simpleTooltips', () => {
                     tt.container.hidden = true;
                     tt.container.style.pointerEvents = '';
                     tt.shown = false;
+                    destroyChildren(tt);
+                    tt.cancelDismiss?.();
                     tt.opts.onHide?.(tt);
                 };
                 if (sp && !options.fasthide && tt.shown && tt.container.animate) {
@@ -537,13 +324,15 @@ vkify.once('simpleTooltips', () => {
                 tooltips.hide(tt.el, { fasthide: true });
             }
         },
-        destroy(el) {
+    destroy(el) {
             if (!el || !el.tt || !el.tt.el) return;
+            destroyChildren(el.tt);
             clearTimeout(el.ttimer);
             clearTimeout(el.hidetimer);
             if (el.tthide) el.removeEventListener('mouseout', el.tthide);
             el.tt._showAnim?.cancel();
             el.tt._hideAnim?.cancel();
+            el.tt.cancelDismiss?.();
             el.tt.container.remove();
             instances.delete(el.tt);
             delete el.tt;
@@ -587,14 +376,20 @@ vkify.once('simpleTooltips', () => {
     window.showTooltip = showTooltip;
     window.showTitle = showTitle;
 
+    document.addEventListener('click', (event) => {
+        if (event.target.closest?.('a')?.closest('.tippy-box')) {
+            window.tippy?.hideAll?.({ duration: 0 });
+        }
+    }, true);
+
     document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape') tooltips.hideAll();
+        if (event.key === 'Escape' && !vkify.cancelStackPush) tooltips.hideAll();
     });
     document.addEventListener('mousemove', (event) => {
         for (const tt of instances) {
             if (!tt.el.showing || tt.opts.nohide || tt.el.contains(event.target) || tt.el.matches(':hover')) continue;
             if (!tt.opts.nohideover && (!tt.opts.text || tt.opts.hasover)
-                && (tt.container.contains(event.target) || tt.container.matches(':hover'))) continue;
+                && (inTooltipBranch(tt, event.target) || tt.container.matches(':hover'))) continue;
             tooltips.hide(tt.el);
         }
     }, true);

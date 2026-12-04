@@ -114,7 +114,7 @@
     z-index: 0;
     width: 16px;
     cursor: default;
-    background: url(../dropdown_arrow.png) no-repeat 0 50%;
+    background: url(../../dropdown_arrow.png) no-repeat 0 50%;
     border: none;
     border-left: 1px solid transparent;
     padding: 0
@@ -124,7 +124,7 @@
 (-o-min-device-pixel-ratio: 2/1),
 (min-resolution: 192dpi) {
     .selector_container td.selector_dropdown {
-        background-image: url(../dropdown_arrow_2x.png);
+        background-image: url(../../dropdown_arrow_2x.png);
         background-size: 11px 7px
     }
 }
@@ -190,7 +190,8 @@
 }
 
 .result_list_scrollable {
-    overflow-y: scroll
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
 }
 
 .result_list ul {
@@ -391,7 +392,7 @@
 }
 
 .idd_wrap .idd_arrow {
-    background-image: url(../icons/dd_arrow.png);
+    background-image: url(../../icons/dd_arrow.png);
     background-repeat: no-repeat;
     background-position: right 5px;
     padding-right: 15px
@@ -401,7 +402,7 @@
 (-o-min-device-pixel-ratio: 2/1),
 (min-resolution: 192dpi) {
     .idd_wrap .idd_arrow {
-        background-image: url(../icons/dd_arrow_2x.png);
+        background-image: url(../../icons/dd_arrow_2x.png);
         background-size: 8px 4px
     }
 }
@@ -448,7 +449,7 @@
 }
 
 .idd_popup .idd_header.idd_arrow {
-    background-image: url(../icons/dd_arrow.png);
+    background-image: url(../../icons/dd_arrow.png);
     background-repeat: no-repeat;
     background-position: right 12px;
     padding-right: 15px
@@ -458,14 +459,15 @@
 (-o-min-device-pixel-ratio: 2/1),
 (min-resolution: 192dpi) {
     .idd_popup .idd_header.idd_arrow {
-        background-image: url(../icons/dd_arrow_2x.png);
+        background-image: url(../../icons/dd_arrow_2x.png);
         background-size: 8px 4px
     }
 }
 
 .idd_popup .idd_items_wrap {
     max-height: 290px;
-    overflow: auto
+    overflow: auto;
+    overscroll-behavior-y: contain;
 }
 
 .idd_popup .idd_items_content {
@@ -511,7 +513,7 @@
 }
 
 .idd_popup .idd_item .idd_checked {
-    background-image: url(../icons/idd_check.png?2)
+    background-image: url(../../icons/idd_check.png?2)
 }
 
 .idd_popup .idd_item .idd_item_name {
@@ -534,7 +536,7 @@
 }
 
 .idd_popup .idd_item.idd_sublist {
-    background-image: url(../icons/idd_cascade_arrow.png?1);
+    background-image: url(../../icons/idd_cascade_arrow.png?1);
     background-repeat: no-repeat;
     background-position: right 9px
 }
@@ -543,7 +545,7 @@
 (-o-min-device-pixel-ratio: 2/1),
 (min-resolution: 192dpi) {
     .idd_popup .idd_item.idd_sublist {
-        background-image: url(../icons/idd_cascade_arrow_2x.png?1);
+        background-image: url(../../icons/idd_cascade_arrow_2x.png?1);
         background-size: 11px 8px
     }
 }
