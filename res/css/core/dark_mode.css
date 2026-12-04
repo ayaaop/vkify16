@@ -152,7 +152,7 @@ body.dark-mode .button .profile_gift_icon, .bigPlayer .playButtons .playButton .
 	filter: invert(1)!important
 }
 body.dark-mode .sidebar_inner .link .link_icon,
-body.dark-mode .post-attach-menu__icon,body.dark-mode .action_icon {
+body.dark-mode .post-attach-menu__icon,body.dark-mode:not(.mode-2018) .post_full_like_wrap .action_icon {
 	color: #71aaeb;
 }
 body.dark-mode:not(.mode-2018).no-post-views .action_button.side_button,
