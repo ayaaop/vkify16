@@ -5,7 +5,7 @@ window.parseAjaxResponse = function (responseString) {
     try {
         const response = JSON.parse(responseString);
         if (response.flash)
-            NewNotification(response.flash.title, response.flash.message || "", null);
+            NewNotification(escapeHtml(response.flash.title), escapeHtml(response.flash.message), null);
 
         return response.success || false;
     } catch (error) {

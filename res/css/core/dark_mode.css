@@ -136,11 +136,6 @@ body.dark-mode {
 	--im-empty-text-color: var(--text-color--tertiary);
 }
 
-body.dark-mode .home_navigation .top_nav_btn_icon,
-body.dark-mode .bigPlayer .musicIcon,
-body.dark-mode .audioEntry .buttons .musicIcon {
-	filter: grayscale(1);
-}
 body.dark-mode .home_navigation .top_nav_btn_icon {
 	filter: grayscale(1) contrast(0);
 }
@@ -156,14 +151,9 @@ body.dark-mode input[type="radio"] {
 body.dark-mode .button .profile_gift_icon, .bigPlayer .playButtons .playButton .playIcon, [src*="/icons/no_music.svg"] {
 	filter: invert(1)!important
 }
-body.dark-mode .sidebar_inner .link .link_icon {
+body.dark-mode .sidebar_inner .link .link_icon,
+body.dark-mode .post-attach-menu__icon,body.dark-mode .action_icon {
 	color: #71aaeb;
-}
-body.dark-mode .action_icon {
-	color: #71aaeb;
-}
-body.dark-mode.mode-2018 .action_icon {
-	color: var(--text-color--tertiary);
 }
 body.dark-mode:not(.mode-2018).no-post-views .action_button.side_button,
 body.dark-mode:not(.mode-2018).no-post-views .side_button .action_count {
@@ -179,7 +169,8 @@ body.dark-mode .ovk-diag-head {
 	border-bottom: 1px solid var(--border-color);
 }
 .ovk-diag-head .picker-header-back,
-.choose_upload_area,.video_choose_upload_area_cont .video_add_external {
+.choose_upload_area,.video_choose_upload_area_cont .video_add_external,
+body.dark-mode .ui_actions_menu a, body.dark-mode .ui_actions_menu form button {
 	color: var(--text-color)
 }
 .ovk-diag-head .picker-header-back:hover {

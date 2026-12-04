@@ -2,7 +2,7 @@
 {block title}{_about_this_instance}{/block}
 
 {block headIncludes}
-    <link rel="stylesheet" href="/themepack/{$theme->getId()}/{$theme->getVersion()}/resource/css/profile.css" data-vkify-route-style="profile" />
+    <link rel="stylesheet" href="/themepack/{$theme->getId()}/{$theme->getVersion()}/resource/css/social/profile.css" data-vkify-route-style="profile" />
 {/block}
 
 {block content}
@@ -20,7 +20,7 @@
                     </div>
                 </div>
                 {var $adminsCount = sizeof($admins)}
-                <div class="page_block module page_list_module">
+                <div n:if="$showAdmins && $adminsCount > 0" class="page_block module page_list_module">
                     <div class="module_header">
                         <h3 class="header_top clear_fix">
                             <span class="header_label fl_l">{_administrators}</span>
