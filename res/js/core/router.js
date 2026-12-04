@@ -714,7 +714,9 @@ window.router = new class Router {
             if (this._activeNavigation !== navigation) return { aborted: true };
             const parsedContent = new DOMParser().parseFromString(responseText, 'text/html');
             const incomingCore = parsedContent.querySelector('script[data-vkify-common][src]');
+            const incomingScope = parsedContent.body?.dataset.vkifyAssetScope;
             if ((incomingCore && !stManager.has({ node: incomingCore }))
+                || (incomingScope && incomingScope !== document.body.dataset.vkifyAssetScope)
                 || !parsedContent.querySelector('meta[name="vkify-router"][content="vkify16"]')) {
                 return { fullLoad: true, url: response.redirected ? response.url : resolvedUrl.href };
             }

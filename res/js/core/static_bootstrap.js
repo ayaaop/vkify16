@@ -4,7 +4,7 @@
         .filter(file => /^js\/(?:composer|media|navigation|settings|social|ui)\/[\w-]+\.js$/.test(file));
 
     const files = vkifyRouteFiles(document);
-    const preloads = Promise.all(files.map(file => stManager.preload(file).catch(() => {})));
+    for (const file of files) stManager.preload(file).catch(() => {});
 
     window.vkifyStaticReady = (async () => {
         if (document.readyState === 'loading') {
@@ -18,7 +18,6 @@
                 : ['dark-mode-css', '2018-mode-css'].includes(node.id) ? node.id : 'shared';
             stManager.adopt(node, { owner }).catch(() => {});
         }
-        await preloads;
         for (const file of files) {
             await stManager.add(file).catch(vkify.warn);
         }

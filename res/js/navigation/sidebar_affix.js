@@ -38,8 +38,8 @@ vkify.once("updateNarrow", () => {
             s.dirty = true;
         }
         if (s.dirty) {
-            s.barBlock = s.bar ? s.bar.querySelector('.page_block') : null;
-            s.barMT = s.barBlock ? (parseFloat(getComputedStyle(s.barBlock).marginTop) || 0) : 0;
+            s.barBlock = s.bar ? geByClass1('page_block', s.bar) : null;
+            s.barMT = s.barBlock ? floatval(getStyle(s.barBlock, 'marginTop')) : 0;
             s.dirty = false;
         }
         if (!s.wideCol || !s.wideCol.isConnected) {
@@ -78,14 +78,14 @@ vkify.once("updateNarrow", () => {
         const barMT = s.barMT;
         const barH = Math.round(bar.offsetHeight) - (isFixed ? barMT : 0);
         const pageH = Math.round(wideCol.offsetHeight);
-        const pagePos = Math.round(wideCol.getBoundingClientRect().top + st);
+        const pagePos = Math.round(getXY(wideCol)[1]);
         const tooBig = barH >= pageH - barMT;
 
         const barMB = barMT;
         const barBottom = st + wh - pageH - pagePos - barMB;
         const barPB = Math.max(0, barBottom);
         const barPT = pagePos - headH;
-        const barPos = Math.round(bar.getBoundingClientRect().top + st) + (isFixed ? barMT : 0);
+        const barPos = Math.round(getXY(bar)[1]) + (isFixed ? barMT : 0);
 
         const lastSt = s.lastSt;
         const lastStyles = s.lastStyles;
@@ -138,15 +138,13 @@ vkify.once("updateNarrow", () => {
         const allKeys = ['top', 'bottom', 'marginTop', 'marginLeft', 'right'];
         const same = allKeys.every((key) => (styles[key] || '') === (lastStyles[key] || ''));
         if (!same) {
-            for (let i = 0; i < allKeys.length; i++) {
-                bar.style[allKeys[i]] = styles[allKeys[i]] || '';
-            }
+            for (const key of allKeys) setStyle(bar, key, styles[key] || '');
             s.lastStyles = styles;
         }
 
         if (needFix !== isFixed) {
-            bar.classList.toggle('fixed', needFix);
-            bar.style.position = needFix ? 'fixed' : '';
+            toggleClass(bar, 'fixed', needFix);
+            setStyle(bar, 'position', needFix ? 'fixed' : '');
             s.isFixed = needFix;
         }
 

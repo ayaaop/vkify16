@@ -113,19 +113,6 @@
         }
     }
 
-    function insertHeadNodeBeforeOverrides(node) {
-        if (node.id === 'dark-mode-css' || node.id === '2018-mode-css') {
-            document.head.appendChild(node);
-            return;
-        }
-        const anchor = ge('dark-mode-css') || ge('2018-mode-css') || document.querySelector('link[href*="/resource/css/mobile.css"]');
-        if (anchor && anchor.parentNode === document.head) {
-            document.head.insertBefore(node, anchor);
-        } else {
-            document.head.appendChild(node);
-        }
-    }
-
     function staticAsset(file) {
         const asset = typeof file === 'string' ? { url: file } : file;
         const source = asset.node;
@@ -215,9 +202,10 @@
             } else if (asset.after && ge(asset.after)) {
                 ge(asset.after).after(node);
             } else {
-                const anchor = ge('vkify-css-slot-' + (slot || url?.pathname.split('/').pop().slice(0, -4)));
+                const anchor = ge('vkify-css-slot-' + (slot || url?.pathname.split('/').pop().slice(0, -4)))
+                    || ge('vkify-css-slot-components');
                 if (anchor) anchor.before(node);
-                else insertHeadNodeBeforeOverrides(node);
+                else document.head.appendChild(node);
             }
         };
         if (inline || (adopted && (asset.ready || adopted.sheet || staticEvents.get(adopted) === 'load'))) {
@@ -341,7 +329,7 @@
         if (resourceBase) return;
         const cs = document.currentScript;
         if (cs && cs.src) {
-            resourceBase = cs.src.replace(/\/js\/core\/vkify\.js(?:\?.*)?$/, '');
+            resourceBase = cs.src.replace(/\/js\/core\/common\.js(?:\?.*)?$/, '');
             themeBase = resourceBase.replace(/\/resource$/, '');
         }
     }
@@ -352,6 +340,21 @@
         if (!path) return resourceBase || '';
         const sep = path.startsWith('/') ? '' : '/';
         return (resourceBase || '') + sep + path;
+    }
+
+    function getAvatarUrl(src, { group = false, deactivated = false } = {}) {
+        if (deactivated) return getResourceUrl('deactivated_200.png');
+        if (typeof src === 'string' && src.trim()) {
+            try {
+                const url = new URL(src, location.href);
+                if (/^https?:$/.test(url.protocol)) {
+                    const stock = /^\/assets\/packages\/static\/openvk\/img\/(banned\.jpg|camera_(?:50|100|200)\.png)$/.exec(url.pathname);
+                    if (stock?.[1] === 'banned.jpg') return getResourceUrl('deactivated_200.png');
+                    if (!stock) return url.href;
+                }
+            } catch { /* Use the theme placeholder. */ }
+        }
+        return getResourceUrl(group ? 'community_200.png' : 'camera_200.png');
     }
 
     function getThemeUrl(path) {
@@ -446,6 +449,24 @@
         };
     }
 
+    const cancelStack = new Map();
+    function cancelStackPush(key, close) {
+        cancelStack.delete(key);
+        cancelStack.set(key, close);
+        return () => cancelStack.delete(key);
+    }
+    document.addEventListener('keyup', event => {
+        if (event.key !== 'Escape' || event.defaultPrevented) return;
+        while (cancelStack.size) {
+            const [key, close] = Array.from(cancelStack).at(-1);
+            cancelStack.delete(key);
+            if (close() === false) continue;
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            break;
+        }
+    }, true);
+
     const pageLifecycleCallbacks = {
         beforePageLeave: { before: [], after: [] },
         afterPageSwap: { before: [], after: [] },
@@ -537,6 +558,7 @@
         debounce: debounce,
 
         resourceUrl: getResourceUrl,
+        getAvatarUrl,
         themeUrl: getThemeUrl,
         get resourceBase() { return resourceBase; },
         get themeBase() { return themeBase; },
@@ -546,6 +568,7 @@
         bindOnce: bindOnce,
         ready: ready,
         createRequestScope: createRequestScope,
+        cancelStackPush,
 
         observeDOM: observeDOM,
         unobserveDOM: unobserveDOM,
@@ -612,6 +635,175 @@
     defineGlobal('stripHTML', s => String(s ?? '').replace(/<(?:.|\s)*?>/g, ''));
     defineGlobal('clean', s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'));
     defineGlobal('unclean', s => String(s ?? '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&'));
+
+    function isSameDate(first, second) {
+        const a = new Date(first);
+        const b = new Date(second);
+        return a.getFullYear() === b.getFullYear() &&
+            a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+    }
+    defineGlobal('isSameDate', isSameDate);
+
+    vkify.getDateText = function (timestamp, { dateOnly = false } = {}) {
+        const seconds = Number(timestamp);
+        const date = new Date(seconds * 1000);
+        if (!seconds || !Number.isFinite(date.getTime())) return '';
+        const now = new Date();
+        const diff = (now - date) / 1000;
+        const candidate = window.openvk?.locale || document.documentElement.lang || undefined;
+        let locale;
+        try { locale = Intl.getCanonicalLocales(candidate)[0]; } catch { /* Use the browser locale. */ }
+        const relative = (value, unit, numeric = 'always') =>
+            new Intl.RelativeTimeFormat(locale, { numeric }).format(value, unit);
+        if (diff >= 0 && diff < 60) return window.tr?.('time_just_now') || relative(0, 'second', 'auto');
+        if (diff >= 60 && diff < 3600) return relative(-Math.floor(diff / 60), 'minute');
+        if (diff >= 3600 && diff < 4 * 3600) return relative(-Math.floor(diff / 3600), 'hour');
+        const yesterday = new Date(now);
+        yesterday.setDate(now.getDate() - 1);
+        if (isSameDate(date, now)) return relative(0, 'day', 'auto');
+        if (isSameDate(date, yesterday)) return relative(-1, 'day', 'auto');
+        return new Intl.DateTimeFormat(locale, {
+            dateStyle: 'medium', ...(dateOnly ? {} : { timeStyle: 'short' })
+        }).format(date);
+    };
+
+    vkify.getSelectionText = function () {
+        return window.getSelection()?.toString() || '';
+    };
+
+    defineGlobal('getCaretBoundingRect', node => {
+        const empty = { left: 0, top: 0, bottom: 0 };
+        const selection = node?.ownerDocument?.getSelection();
+        if (!selection?.rangeCount || !node.contains(selection.focusNode)) return empty;
+        const bounds = node.getBoundingClientRect();
+        if (!bounds.height) return empty;
+
+        const range = selection.getRangeAt(0).cloneRange();
+        range.setStart(selection.focusNode, selection.focusOffset);
+        range.collapse(true);
+        const caret = range.getClientRects()[0];
+        if (!caret) return empty;
+        return {
+            left: caret.left - bounds.left,
+            top: caret.top - bounds.top,
+            bottom: caret.bottom - bounds.top
+        };
+    });
+
+    // Search variants: Cyrillic transliteration and Russian keyboard layout.
+    const russian = Array.from({ length: 32 }, (_, index) => String.fromCharCode(0x430 + index));
+    const latin = 'a b v g d e zh z i j k l m n o p r s t u f kh ts ch sh sch " y \' eh yu ya'.split(' ');
+    const toLatin = new Map(russian.map((char, index) => [char, latin[index]]));
+    toLatin.set('\u0451', 'yo');
+    const toCyrillic = new Map(Array.from(toLatin, ([char, spelling]) => [spelling, char]));
+    for (const [alias, spelling] of [['shch', 'sch'], ['h', 'kh'], ['c', 'ts']]) {
+        toCyrillic.set(alias, toCyrillic.get(spelling));
+    }
+    const latinPattern = new RegExp(
+        Array.from(toCyrillic.keys()).sort((a, b) => b.length - a.length).join('|'), 'gi'
+    );
+    const latKeys = "qwertyuiop[]asdfghjkl;'zxcvbnm,./`";
+    const rusKeys = '\u0439\u0446\u0443\u043a\u0435\u043d\u0433\u0448\u0449\u0437\u0445\u044a' +
+        '\u0444\u044b\u0432\u0430\u043f\u0440\u043e\u043b\u0434\u0436\u044d' +
+        '\u044f\u0447\u0441\u043c\u0438\u0442\u044c\u0431\u044e.\u0451';
+    const keyMap = new Map(Array.from(latKeys, (key, index) => [key, rusKeys[index]]));
+    const reverseKeyMap = new Map(Array.from(keyMap, ([key, char]) => [char, key]));
+    const russianLetters = /[\u0401\u0410-\u044f\u0451]/g;
+
+    function mapSearchText(text, pattern, mapping) {
+        const result = text.replace(pattern, token => {
+            const value = mapping.get(token.toLowerCase());
+            if (value === undefined) return token;
+            return token === token.toUpperCase() && token !== token.toLowerCase() ? value.toUpperCase()
+                : token[0] !== token[0].toLowerCase() ? value[0].toUpperCase() + value.slice(1) : value;
+        });
+        return result === text ? null : result;
+    }
+
+    defineGlobal('parseLatin', text => mapSearchText(text, latinPattern, toCyrillic));
+    defineGlobal('parseCyr', text => mapSearchText(text, russianLetters, toLatin));
+    defineGlobal('parseLatKeys', text => mapSearchText(text, /./g, keyMap));
+
+    vkify.searchVariants = function (query) {
+        const variants = [query];
+        if (/[a-z]/i.test(query) && !/[\u0400-\u04ff]/.test(query)) {
+            variants.push(window.parseLatKeys(query.toLowerCase()), window.parseLatin(query));
+        } else if (/[\u0401\u0410-\u044f\u0451]/.test(query) && !/[a-z]/i.test(query)) {
+            variants.push(mapSearchText(query, russianLetters, reverseKeyMap), window.parseCyr(query));
+        }
+        return [...new Set(variants.filter(Boolean))];
+    };
+
+    function clientAppUrl(value) {
+        if (!value?.trim() || /^(null|undefined)$/i.test(value.trim())) return null;
+        try {
+            const url = new URL(value, location.href);
+            return /^https?:$/.test(url.protocol) ? url.href : null;
+        } catch {
+            return null;
+        }
+    }
+
+    vkify.mobileOnlineTip = function (el, immediate = false) {
+        const { appName, appTag, appUrl, appImg } = el.dataset;
+        const name = appName || appTag;
+        if (!name || !window.showTooltip) return;
+        const content = ce('div', { className: 'mott_content client_app_tip' });
+        const icon = clientAppUrl(appImg);
+        if (icon) content.append(ce('img', { src: icon, alt: '' }));
+        const url = clientAppUrl(appUrl);
+        const title = ce(url ? 'a' : 'strong', { textContent: name });
+        if (url) title.href = url;
+        const info = ce('div', { className: 'mott_text' });
+        info.append(title, ce('div', { className: 'client_app_tip_label', textContent: window.tr('app') }));
+        content.append(info);
+        const tip = window.showTooltip(el, {
+            content, className: 'mobile_tt', center: true, toup: false, shift: [0, 8],
+            appendEl: document.body, showdt: immediate ? 0 : 200, hidedt: 200, hasover: true
+        });
+        content.addEventListener('focusout', event => {
+            if (!content.contains(event.relatedTarget) && event.relatedTarget !== el) tip?.hide();
+        });
+    };
+
+    const clientAppSelector = '.client_app[data-tippy-trigger="manual"]';
+    const showClientAppTip = event => {
+        const el = event.target.closest?.(clientAppSelector);
+        if (el && !el.contains(event.relatedTarget)) vkify.mobileOnlineTip(el, event.type === 'focusin');
+    };
+    document.addEventListener('mouseover', showClientAppTip);
+    document.addEventListener('focusin', showClientAppTip);
+    document.addEventListener('focusout', event => {
+        const el = event.target.closest?.(clientAppSelector);
+        if (el?.tt && !el.tt.container.contains(event.relatedTarget)) el.tt.hide();
+    });
+
+    vkify.pageVerifiedTip = function (el, immediate = false) {
+        if (!window.showTooltip) return;
+        const title = window.tr('verified_page');
+        if (el.matches('a[href]') && !el.hasAttribute('aria-label')) el.setAttribute('aria-label', title);
+        const content = ce('div', { className: 'verified_tt_content' });
+        content.append(
+            ce('strong', { className: 'verified_tt_header', textContent: title }),
+            ce('div', { className: 'verified_tt_text', textContent: window.vkifylang?.verified_page_tip || 'This badge marks a verified profile or community.' })
+        );
+        return window.showTooltip(el, {
+            content, className: 'verified_tt', center: true, shift: [0, 7],
+            appendEl: document.body, showdt: immediate ? 0 : 200, hidedt: 200
+        });
+    };
+
+    const showVerifiedTip = event => {
+        const el = event.target.closest?.('.page_verified');
+        if (el && !el.contains(event.relatedTarget)) vkify.pageVerifiedTip(el, event.type === 'focusin');
+    };
+    document.addEventListener('mouseover', showVerifiedTip);
+    document.addEventListener('focusin', showVerifiedTip);
+    document.addEventListener('focusout', event => {
+        const el = event.target.closest?.('.page_verified');
+        if (el && !el.contains(event.relatedTarget)) el.tt?.hide();
+    });
+
     defineGlobal('intval', v => parseInt(v, 10) || 0);
     defineGlobal('floatval', v => parseFloat(v) || 0);
     defineGlobal('positive', v => Math.max(0, window.intval(v)));

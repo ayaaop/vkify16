@@ -4,7 +4,6 @@
 
 const Hb = window.Handlebars;
 
-const DEFAULT_AVATAR_PATH = '/assets/packages/static/openvk/img/camera_200.png';
 
 const peopleModuleTpl = Hb.compile(
     '<div class="module clear people_module">' +
@@ -19,7 +18,7 @@ const peopleModuleTpl = Hb.compile(
                 '{{#each items}}' +
                     '<div class="people_cell">' +
                         '<a class="people_cell_ava" href="{{url}}">' +
-                            '<img src="{{{photo_50}}}" class="avatar people_cell_img" width="50" height="50" alt="{{name}}">' +
+                            '<img src="{{photo_50}}" class="avatar people_cell_img" width="50" height="50" alt="{{name}}">' +
                         '</a>' +
                         '<div class="people_cell_name"><a href="{{url}}">{{name}}</a></div>' +
                     '</div>' +
@@ -29,10 +28,10 @@ const peopleModuleTpl = Hb.compile(
     '</div>'
 );
 
-function renderPeopleModule(items, limit, headerUrl, label, count, urlPrefix, placeholder, nameFn) {
+function renderPeopleModule(items, limit, headerUrl, label, count, urlPrefix, group, nameFn) {
     const mapped = items.slice(0, limit).map(item => ({
         url: urlPrefix + item.id,
-        photo_50: item.photo_50 && item.photo_50.indexOf(DEFAULT_AVATAR_PATH) === -1 ? item.photo_50 : vkify.resourceUrl(placeholder),
+        photo_50: vkify.getAvatarUrl(item.photo_50, { group, deactivated: item.deactivated }),
         name: nameFn(item)
     }));
     return peopleModuleTpl({ headerUrl, label, count, items: mapped });
@@ -253,26 +252,23 @@ vkify.once("initializeSearchFastTips", () => {
         }
 
         searchInput.on('input', async function (e) {
-            const query = u(e.target).first().value.trim();
+            const input = e.target;
+            const query = input.value.trim();
+            clearTimeout(searchTimeout);
+            const thisSearchId = ++currentSearchId;
+            const isCurrent = () => input.isConnected && thisSearchId === currentSearchId && input.value.trim() === query;
 
             if (query.length >= 3) {
-                stManager.add('css/profile.css').catch(vkify.warn);
+                stManager.add('css/social/profile.css').catch(vkify.warn);
                 fastTipsContainer.first().style.display = 'block';
-                clearTimeout(searchTimeout);
-
-                currentSearchId++;
-                const thisSearchId = currentSearchId;
 
                 searchTimeout = setTimeout(async () => {
-                    const currentQuery = u(e.target).first().value.trim();
-                    if (currentQuery !== query || currentQuery.length < 3 || thisSearchId !== currentSearchId) return;
+                    if (!isCurrent()) return;
 
                     fastTipsContainer.html('<div class="fasttipswrap" id="fastTipsLoader"></div>');
                     window.LoaderUtils.show('#fastTipsLoader', { size: 'small' });
 
                     try {
-                        const audioQ = currentQuery.replace(/[+\-<>()~*"\\]/g, ' ').trim();
-
                         const mediaCode = vkify.isLoggedIn() ? [
                             'var audios = API.audio.search({ q: audioQ, count: 300 });',
                             'var videos = API.video.search({ q: q, count: 3, extended: 1 });',
@@ -291,10 +287,21 @@ vkify.once("initializeSearchFastTips", () => {
                             'return { users: users, groups: groups, audios: audios, videos: videos };'
                         ].join('\n');
 
-                        const res = await window.OVKAPI.call('execute', { code: code, q: currentQuery, audio_q: audioQ });
-
-                        if (!res || !res.users || !res.groups || !res.audios || !res.videos) {
-                            throw new Error('execute search returned incomplete results');
+                        let currentQuery = query;
+                        let res;
+                        for (const candidate of vkify.searchVariants(query)) {
+                            const audioQ = candidate.replace(/[+\-<>()~*"\\]/g, ' ').trim();
+                            const results = await window.OVKAPI.call('execute', { code, q: candidate, audio_q: audioQ });
+                            if (!isCurrent()) return;
+                            if (!results || !['users', 'groups', 'audios', 'videos'].every(key => Array.isArray(results[key]?.items))) {
+                                throw new Error('execute search returned incomplete results');
+                            }
+                            res ??= results;
+                            if (Object.values(results).some(section => section?.items?.length > 0)) {
+                                currentQuery = candidate;
+                                res = results;
+                                break;
+                            }
                         }
 
                         const usersd = res.users;
@@ -302,20 +309,18 @@ vkify.once("initializeSearchFastTips", () => {
                         const audiosd = res.audios;
                         const videosd = res.videos;
 
-                        if (thisSearchId !== currentSearchId) return;
-
                         const groups_items = (groupsd.items || []).filter(item => item.type !== 'event').slice(0, 3);
                         const events_items = (groupsd.items || []).filter(item => item.type === 'event').slice(0, 3);
 
-                        const users_html = renderPeopleModule(usersd.items, 5, '/search?section=users&q=' + encodeURIComponent(currentQuery), tr('users'), usersd.count, '/id', 'camera_200.png', item =>
+                        const users_html = renderPeopleModule(usersd.items, 5, '/search?section=users&q=' + encodeURIComponent(currentQuery), tr('users'), usersd.count, '/id', false, item =>
                             (item.first_name || '') + (item.last_name ? ' ' + item.last_name : '')
                         );
 
-                        const groups_html = renderPeopleModule(groups_items, 3, '/search?section=groups&q=' + encodeURIComponent(currentQuery), tr('groups'), groups_items.length, '/club', 'community_200.png', item =>
+                        const groups_html = renderPeopleModule(groups_items, 3, '/search?section=groups&q=' + encodeURIComponent(currentQuery), tr('groups'), groups_items.length, '/club', true, item =>
                             item.name
                         );
 
-                        const events_html = renderPeopleModule(events_items, 3, '/search?section=events&q=' + encodeURIComponent(currentQuery), tr('s_events'), events_items.length, '/event', 'community_200.png', item =>
+                        const events_html = renderPeopleModule(events_items, 3, '/search?section=events&q=' + encodeURIComponent(currentQuery), tr('s_events'), events_items.length, '/event', true, item =>
                             item.name
                         );
 
@@ -402,7 +407,7 @@ vkify.once("initializeSearchFastTips", () => {
                         }, 50);
                     } catch (error) {
                         console.error('Failed to load search tip results:', error);
-                        if (thisSearchId !== currentSearchId) return;
+                        if (!isCurrent()) return;
                         window.LoaderUtils.hide(fastTipsContainer);
                     }
                 }, 1000);
@@ -414,7 +419,7 @@ vkify.once("initializeSearchFastTips", () => {
         searchInput.on('focus', function (e) {
             const inputValue = u(e.target).first().value;
             if (inputValue.length >= 3) {
-                stManager.add('css/profile.css').catch(vkify.warn);
+                stManager.add('css/social/profile.css').catch(vkify.warn);
             }
             fastTipsContainer.first().style.display = inputValue.length >= 3 ? 'block' : 'none';
         });

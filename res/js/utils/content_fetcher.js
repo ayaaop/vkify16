@@ -1,5 +1,47 @@
 vkify.once('contentFetcher', function() {
     const ContentFetcher = {
+        createReadScope() {
+            const pending = new Map();
+            return {
+                read(key, load) {
+                    if (pending.has(key)) return pending.get(key);
+                    const request = Promise.resolve().then(() => load(() => pending.get(key) === request))
+                        .finally(() => {
+                            if (pending.get(key) === request) pending.delete(key);
+                        });
+                    pending.set(key, request);
+                    return request;
+                },
+                clear() { pending.clear(); }
+            };
+        },
+
+        bindLoadMore({ host, trigger, load, canAutoLoad = () => true, scroller, distance = 80, signal }) {
+            const events = new AbortController();
+            let pending = false;
+            const run = async (automatic = false) => {
+                const button = trigger();
+                if (events.signal.aborted || pending || !button || (automatic && !canAutoLoad())) return;
+                pending = true;
+                try { return await load(button); }
+                finally { pending = false; }
+            };
+            const onClick = event => {
+                if (trigger()?.contains(event.target)) run();
+            };
+            host.addEventListener('click', onClick, { signal: events.signal });
+            scroller?.addEventListener('scroll', () => {
+                if (scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight <= distance) run(true);
+            }, { passive: true, signal: events.signal });
+            const destroy = () => {
+                events.abort();
+                signal?.removeEventListener('abort', destroy);
+            };
+            if (signal?.aborted) destroy();
+            else signal?.addEventListener('abort', destroy, { once: true });
+            return { run, destroy };
+        },
+
         async request(url, options = {}) {
             const {
                 method = 'GET',

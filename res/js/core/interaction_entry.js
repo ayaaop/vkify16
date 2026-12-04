@@ -1,4 +1,68 @@
 (function () {
+    const vendor = '/assets/packages/static/openvk/js/node_modules/';
+    const pending = new WeakSet();
+    let busyCount = 0;
+    async function withFeedback(target, action) {
+        if (target && pending.has(target)) return;
+        const previousBusy = target?.getAttribute('aria-busy');
+        if (target) {
+            pending.add(target);
+            target.setAttribute('aria-busy', 'true');
+        }
+        if (++busyCount === 1) document.body.classList.add('vkify-interaction-loading');
+        try {
+            return await action();
+        } finally {
+            if (target) {
+                pending.delete(target);
+                if (previousBusy === null) target.removeAttribute('aria-busy');
+                else target.setAttribute('aria-busy', previousBusy);
+            }
+            if (--busyCount === 0) document.body.classList.remove('vkify-interaction-loading');
+        }
+    }
+
+    const loadCropper = () => stManager.add([
+        vendor + 'cropperjs/dist/cropper.css',
+        { url: vendor + 'cropperjs/dist/cropper.js', module: true },
+    ]);
+    vkify.loadAvatarCropper = () => withFeedback(null, loadCropper);
+    const stockAvatar = window.OpenAvatarUpdateDialogue;
+    if (typeof stockAvatar === 'function') {
+        window.OpenAvatarUpdateDialogue = async function (...args) {
+            const source = location.href;
+            try {
+                await withFeedback(null, loadCropper);
+                if (source === location.href) return stockAvatar.apply(this, args);
+            } catch (error) {
+                vkify.warn(error);
+                window.makeError?.(tr('error'));
+            }
+        };
+    }
+
+    const loadMap = (geocoder = false) => stManager.add([
+        vendor + 'leaflet/dist/leaflet.css',
+        vendor + 'leaflet/dist/leaflet.js',
+        ...(geocoder ? [
+            vendor + 'leaflet-control-geocoder/dist/Control.Geocoder.css',
+            vendor + 'leaflet-control-geocoder/dist/Control.Geocoder.js',
+        ] : []),
+    ]);
+    const stockOpenGeo = window.openGeo;
+    if (typeof stockOpenGeo === 'function') {
+        window.openGeo = async function (...args) {
+            const source = location.href;
+            try {
+                await withFeedback(null, () => loadMap());
+                if (source === location.href) return stockOpenGeo.apply(this, args);
+            } catch (error) {
+                vkify.warn(error);
+                window.makeError?.(tr('error'));
+            }
+        };
+    }
+
     function lazy(name, load, fallback, cancelEvent = false) {
         const entry = async function (...args) {
             if (cancelEvent) args[0]?.preventDefault?.();
@@ -37,10 +101,14 @@
             event?.preventDefault();
             event?.stopPropagation();
             if (canOpen && !canOpen()) return;
+            const target = event?.target?.closest?.('a, button, [role="button"]') || null;
+            if (target && pending.has(target)) return;
             try {
                 // Don't replace the entry point until its stylesheet is usable.
-                await stManager.add(files[0]);
-                await stManager.add(files[1]);
+                await withFeedback(target, async () => {
+                    await stManager.add(files[0]);
+                    await stManager.add(files[1]);
+                });
                 if (ViewerClass[method] === openViewer) throw new Error(method + ' did not register');
             } catch (error) {
                 vkify.warn(error);
@@ -72,6 +140,20 @@
 
     document.addEventListener('click', async event => {
         if (event.defaultPrevented || event.button || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
+        const geo = event.target.closest?.('#__geoAttacher');
+        if (geo && !window.L?.Control?.geocoder) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            if (pending.has(geo)) return;
+            try {
+                await withFeedback(geo, () => loadMap(true));
+                if (geo.isConnected && window.L?.Control?.geocoder) geo.click();
+            } catch (error) {
+                vkify.warn(error);
+                window.makeError?.(tr('error'));
+            }
+            return;
+        }
         const pollForm = event.target.closest?.('.attach_poll')?.closest('.post-buttons')?.closest('form');
         const videoDelete = event.target.closest?.('.video_thumb_action_delete[href*="/remove"]');
         if (pollForm?.querySelector('input[name="poll"]') || videoDelete) {
@@ -100,10 +182,12 @@
             const form = playlistMode ? u('.PE_wrapper') : u(button).closest('form, #write');
             const club = Number(button.dataset.club ?? 0);
             try {
-                await stManager.add(picker);
-                if (!button.isConnected) return;
-                if (type === 'photo') await new window.PhotoPicker({ form, club }).open();
-                else await window.openAttachmentPicker(type, form, club, { playlistMode });
+                await withFeedback(button, async () => {
+                    await stManager.add(picker);
+                    if (!button.isConnected) return;
+                    if (type === 'photo') await new window.PhotoPicker({ form, club }).open();
+                    else await window.openAttachmentPicker(type, form, club, { playlistMode });
+                });
             } catch (error) {
                 vkify.warn(error);
                 window.makeError?.(tr('error'));
