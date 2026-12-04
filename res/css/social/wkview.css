@@ -37,7 +37,7 @@
   margin-top: -15px;
   width: 20px;
   height: 30px;
-  background: url(../icons/pv_layer_controls.png) no-repeat;
+  background: url(../../icons/pv_layer_controls.png) no-repeat;
   opacity: 0.4;
   transition: opacity 0.15s ease-in-out;
 }

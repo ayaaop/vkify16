@@ -126,7 +126,7 @@
 
 @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
     .medadd_poll .page_media_x {
-        background-image: url(../icons/attach_icons_2x.png?4);
+        background-image: url(../../icons/attach_icons_2x.png?4);
         background-size: 32px 254px;
     }
 }

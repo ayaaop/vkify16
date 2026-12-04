@@ -90,7 +90,7 @@
     flex: none;
     width: 14px;
     height: 14px;
-    background: url(../icons/upload_icon.png) center / 14px 14px no-repeat;
+    background: url(../../icons/upload_icon.png) center / 14px 14px no-repeat;
 }
 
 .sticker_editor .sticker_editor_section_header {
@@ -124,7 +124,7 @@
     height: 16px;
     width: 16px;
     background-repeat: no-repeat;
-    background-image: url(../icons/photo_edit_actions.png)
+    background-image: url(../../icons/photo_edit_actions.png)
 }
 
 .sticker_editor .photos_edit_actions > :is(button, label) {
@@ -300,12 +300,12 @@
 
 @media (min-resolution: 192dpi) {
     .sticker_editor .docs_choose_upload_area_label::before {
-        background-image: url(../icons/upload_icon_2x.png);
+        background-image: url(../../icons/upload_icon_2x.png);
         background-size: 14px 14px;
     }
 
     .sticker_editor .photos_edit_actions .icon {
-        background-image: url(../icons/photo_edit_actions_2x.png);
+        background-image: url(../../icons/photo_edit_actions_2x.png);
         background-size: 16px 148px;
     }
 }
