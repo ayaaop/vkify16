@@ -2,7 +2,7 @@
 import { createInputChrome } from './input_chrome.js';
 
 export function createInputArea({ html, tr, AttachmentMenu, getReplySnippet, getEmojiHex, MentionAutocomplete }) {
-    const { ReplyBar, EditBar, ForwardBar, MountainPill, CantWriteBar, getCantWriteInfo, inputEndClass } = createInputChrome({ html, tr, getReplySnippet });
+    const { ReplyBar, EditBar, ForwardBar, MountainPill, CantWriteBar, getCantWriteInfo, inputEndClass, positionMentionPopup } = createInputChrome({ html, tr, getReplySnippet });
     return function InputArea({ editMsg, replyTo, onRemoveReply, onSend, onKeyPress, currentDraft, onInput, togglePeerInfo, clickOnReply, convo, forwarded_msg, onRemoveForward, mentionActive, mentionMatches, mentionSelectedIndex, onApplyMention }) {
         const is_editing = editMsg != null;
         const cls = inputEndClass({ editMsg, replyTo, forwarded_msg, convo });
@@ -59,7 +59,7 @@ export function createInputArea({ html, tr, AttachmentMenu, getReplySnippet, get
                 <${CantWriteBar} info=${cantWriteInfo} />
             ` : html`
             <div class="im-chat-input clear_fix im-chat-input_classic ${is_editing ? 'is_msg_editing' : ''}" id="write">
-                <div class="im-chat-input--textarea messenger-app--input---messagebox">
+                <div class="im-chat-input--textarea messenger-app--input---messagebox" ref=${el => positionMentionPopup(el, mentionActive)}>
                     ${MentionAutocomplete && mentionActive && mentionMatches && mentionMatches.length > 0 ? html`
                         <${MentionAutocomplete}
                             items=${mentionMatches}

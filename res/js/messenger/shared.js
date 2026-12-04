@@ -14,6 +14,30 @@ export function isCompactMode(im) {
     }
 }
 
+export function syncCompactModeLayout() {
+    try {
+        const enabled = isCompactMode();
+        const onImPage = /^\/im(?:\/|$)/.test(window.location.pathname);
+        document.body.classList.toggle('body_im_modern', onImPage && enabled);
+
+        const pageLayout = document.getElementById('page_layout');
+        if (pageLayout) {
+            if (onImPage && enabled) {
+                pageLayout.style.width = '968px';
+            } else if (!enabled && pageLayout.style.width === '968px') {
+                pageLayout.style.width = '';
+            }
+        }
+
+        const container = document.querySelector('#im_container.at_page');
+        if (!onImPage || !container?.isConnected) return null;
+        container.classList.toggle('compact', enabled);
+        return container;
+    } catch (e) {
+        return null;
+    }
+}
+
 export function imImport(relUrl) {
     // Query-less URLs so we share upstream's module instances (its ?mod=
     // cache-buster would give us a second copy; patching a copy does nothing).
@@ -171,7 +195,7 @@ export function fallbackPeerAvatar({ html, peer = null, className = '', loading 
 
     if (peer.supposed_type === 'chat' && !peer.has_custom_avatar) {
         const avatars = (typeof peer.getMosaicAvatars === 'function' ? peer.getMosaicAvatars() : null) || [];
-        const [cell0, cell1, cell2, cell3] = avatars;
+        const [cell0, cell1, cell2, cell3] = avatars.map(src => src && vkify.getAvatarUrl(src));
 
         if (avatars.length == 2) {
             return html`
@@ -205,7 +229,9 @@ export function fallbackPeerAvatar({ html, peer = null, className = '', loading 
         return html`<img class="${className}" src="${defaultAvatar}" loading="${loading}" onClick=${onClick} />`;
     }
 
-    const src = typeof peer.getAvatar === 'function' ? peer.getAvatar(size) : defaultAvatar;
+    const avatar = peer.getAvatar?.(size);
+    const src = peer.supposed_type === 'chat' ? (avatar || defaultAvatar)
+        : vkify.getAvatarUrl(avatar, { group: peer.supposed_type === 'club', deactivated: peer.data?.deactivated });
     return html`<img class="${className}" src=${src} loading="${loading}" onClick=${onClick} />`;
 }
 

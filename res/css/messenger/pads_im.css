@@ -81,7 +81,7 @@
     content: ' ';
     width: 9px;
     height: 11px;
-    background: url(../icons/chats.png) no-repeat 0 -116px;
+    background: url(../../icons/chats.png) no-repeat 0 -116px;
     margin-bottom: -1px;
     margin-left: 4px;
 }
@@ -145,7 +145,7 @@
     content: ' ';
     width: 14px;
     height: 14px;
-    background: url(../icons/chats.png) no-repeat 3px -43px;
+    background: url(../../icons/chats.png) no-repeat 3px -43px;
     opacity: 0.7;
 }
 
@@ -193,7 +193,7 @@
 
 /* Sprite & Window Box Chrome */
 #fastchats_container .chats_sp {
-    background: url(../icons/chats.png) no-repeat;
+    background: url(../../icons/chats.png) no-repeat;
 }
 
 #fastchats_container .rb_box_wrap.fc_friends_window,
@@ -428,7 +428,7 @@ body.dark-mode #fastchats_container .rb_inactive .fc_tab_head {
 
 #fastchats_container .fc_contact:hover .fc_contact_status {
     display: block;
-    background: url(../icons/chats.png) no-repeat 0 -153px;
+    background: url(../../icons/chats.png) no-repeat 0 -153px;
     margin-top: 11px;
     margin-right: 3px;
     height: 13px;

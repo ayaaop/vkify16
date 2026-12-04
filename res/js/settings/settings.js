@@ -305,7 +305,7 @@
                     if (contentType.includes('application/json')) {
                         const data = await response.json();
                         if (data.success) {
-                            if (styleAvatar === '1') await stManager.add({ url: 'css/square_avatars.css', owner: 'square_avatars', id: 'vkify-style-square_avatars' });
+                            if (styleAvatar === '1') await stManager.add({ url: 'css/settings/square_avatars.css', owner: 'square_avatars', id: 'vkify-style-square_avatars' });
                             else if (styleAvatar !== null) stManager.release('square_avatars');
                             if (privateLikes !== null && window.openvk) window.openvk.private_likes = privateLikes === '0';
                             showSavedLabel(form);
@@ -341,7 +341,7 @@
                         flashErrorFields(form, flash.title, flash.message, lastChangedEl);
                         lastSave += ERROR_COOLDOWN;
                     } else {
-                        if (styleAvatar === '1') await stManager.add({ url: 'css/square_avatars.css', owner: 'square_avatars', id: 'vkify-style-square_avatars' });
+                        if (styleAvatar === '1') await stManager.add({ url: 'css/settings/square_avatars.css', owner: 'square_avatars', id: 'vkify-style-square_avatars' });
                         else if (styleAvatar !== null) stManager.release('square_avatars');
                         if (privateLikes !== null && window.openvk) window.openvk.private_likes = privateLikes === '0';
                         showSavedLabel(form, flash ? flash.title : null);
@@ -379,6 +379,11 @@
                 lastChangedEl = el;
                 if (el.dataset.act === 'localstorage_item' || el.closest('#vkifySettings')) {
                     showSavedLabel(el);
+                    if (el.name === 'tw.im.modern_mode') {
+                        window.dispatchEvent(new CustomEvent('vkify:im-compact-mode-changed', {
+                            detail: { enabled: el.checked }
+                        }));
+                    }
                     return;
                 }
                 if (el.type === 'checkbox' && sidebarMap[el.name]) {

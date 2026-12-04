@@ -1,5 +1,22 @@
 // ovk-equiv: Web/static/js/messages/components/common.js (InputArea controls)
 export function createInputChrome({ html, tr, getReplySnippet }) {
+    function positionMentionPopup(box, active) {
+        if (!box) return;
+        box.classList.remove('vkify_mention_anchored');
+        if (!active) return;
+
+        const editor = box.querySelector('[contenteditable="true"]');
+        const caret = editor && window.getCaretBoundingRect(editor);
+        if (!caret || caret.bottom <= caret.top) return;
+        const bounds = box.getBoundingClientRect();
+        const input = editor.getBoundingClientRect();
+        const offset = input.left - bounds.left + caret.left;
+        const maxLeft = Math.max(0, bounds.width - 280);
+        box.style.setProperty('--mention-left', `${Math.max(0, Math.min(offset, maxLeft))}px`);
+        box.style.setProperty('--mention-bottom', `${Math.max(0, bounds.bottom - input.top - caret.top + 4)}px`);
+        box.classList.add('vkify_mention_anchored');
+    }
+
     function ReplyBar({ replyTo, onRemoveReply, clickOnReply }) {
         if (!replyTo) return null;
         const senderName = replyTo.sender && typeof replyTo.sender.getName === 'function'
@@ -112,5 +129,5 @@ export function createInputChrome({ html, tr, getReplySnippet }) {
         ].join(" ");
     }
 
-    return { ReplyBar, EditBar, ForwardBar, MountainPill, CantWriteBar, getCantWriteInfo, inputEndClass };
+    return { ReplyBar, EditBar, ForwardBar, MountainPill, CantWriteBar, getCantWriteInfo, inputEndClass, positionMentionPopup };
 }

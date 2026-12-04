@@ -129,6 +129,7 @@ export async function installMessengerRenderer() {
         './components/common.js',
         './components/render.js',
         '../node_modules/preact/dist/preact.mjs',
+        './components/messages.js',
     ];
     const loaded = [];
     for (const u of moduleUrls) {
@@ -139,7 +140,21 @@ export async function installMessengerRenderer() {
             loaded.push(null);
         }
     }
-    const [messengerPagesMod, messageMod, commonMod, renderMod, preactMod] = loaded;
+    const [messengerPagesMod, messageMod, commonMod, renderMod, preactMod, messagesMod] = loaded;
+
+    // ovk-equiv: Web/static/js/messages/components/messages.js (ChatGeneralForm.getAvatar)
+    const peerPrototype = messagesMod?.ChatGeneralForm?.prototype;
+    if (typeof peerPrototype?.getAvatar === 'function') {
+        const getAvatar = peerPrototype.getAvatar;
+        peerPrototype.getAvatar = function (size, countSelf) {
+            const src = getAvatar.call(this, size, countSelf);
+            if (this.supposed_type === 'chat' || (countSelf && this.isSavedMessages())) return src;
+            return vkify.getAvatarUrl(src, {
+                group: this.supposed_type === 'club',
+                deactivated: this.data?.deactivated
+            });
+        };
+    }
 
     const { MessengerPage } = messengerPagesMod || {};
     const { MessageListView } = messageMod || {};
@@ -190,8 +205,10 @@ export async function installMessengerRenderer() {
         </div>
     `;
 
-    const use2018 = window.vkify ? window.vkify.getSetting('mode2018') : false;
-    const InputAreaComponent = (use2018 || isMobileViewport()) ? VkInputArea : StockInputArea;
+    const getInputAreaComponent = () => {
+        const use2018 = window.vkify ? window.vkify.getSetting('mode2018') : false;
+        return (use2018 || isMobileViewport()) ? VkInputArea : StockInputArea;
+    };
 
     installPeerWindow({ h, preactMod, commonMod });
     await installClassicTabBar({ html, render, commonMod });
@@ -260,7 +277,7 @@ export async function installMessengerRenderer() {
         try {
             const result = await vkifyRenderMessenger.call(this, container, options, orig_messenger, {
                 html, render, h, Fragment, ErrorConversation, MessageListView,
-                ActionsBar: VkActionsBar, PeerInfoView, PinnedMessageBar, InputAreaComponent,
+                ActionsBar: VkActionsBar, PeerInfoView, PinnedMessageBar, InputAreaComponent: getInputAreaComponent(),
             });
             lastRenderError = null;
             return result;

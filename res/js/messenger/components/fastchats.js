@@ -35,7 +35,7 @@ function formatFcDate(ts, formatTime) {
     if (isNaN(d.getTime())) return '';
     const now = new Date();
     const pad = (n) => (n < 10 ? '0' + n : String(n));
-    if (d.toDateString() === now.toDateString()) {
+    if (window.isSameDate(d, now)) {
         if (typeof formatTime === 'function') {
             return formatTime(ts, false);
         }
@@ -200,7 +200,7 @@ function formatFcReplyDate(ts, formatTime) {
         ? formatTime(d, false)
         : pad(d.getHours()) + ':' + pad(d.getMinutes());
     const now = new Date();
-    if (d.toDateString() === now.toDateString()) {
+    if (window.isSameDate(d, now)) {
         return timeStr;
     }
     const day = d.getDate();
@@ -230,7 +230,7 @@ function groupMessagesForVk(messages, currentUserId, chat, currentUserAvatar, fo
         const msgDate = Number(msg.date || 0);
         const dateStr = msg.time_str || formatFcDate(msgDate, formatTime);
         const authorName = isOut ? (typeof window.tr === 'function' ? window.tr('you') : 'You') : (msg.author_name || chat.title || '');
-        const authorAva = (isOut ? currentUserAvatar : (msg.author_photo || chat.photo)) || '/assets/packages/static/openvk/img/camera_50.png';
+        const authorAva = vkify.getAvatarUrl(isOut ? currentUserAvatar : (msg.author_photo || chat.photo), { group: fromId < 0 });
         const authorLink = fromId < 0 ? `/club${Math.abs(fromId)}` : `/id${fromId}`;
 
         const prev = groups.length > 0 ? groups[groups.length - 1] : null;
@@ -243,7 +243,8 @@ function groupMessagesForVk(messages, currentUserId, chat, currentUserAvatar, fo
             && prev.fromId === fromId
             && prev.isOut === isOut
             && prev.isUnread === isUnread
-            && (!msgDate || !prev.lastDate || Math.abs(msgDate - prev.lastDate) < 300);
+            && (!msgDate || !prev.lastDate || (Math.abs(msgDate - prev.lastDate) < 300 &&
+                window.isSameDate(msgDate * 1000, prev.lastDate * 1000)));
 
         if (canMerge) {
             prev.messages.push(msg);
@@ -451,7 +452,7 @@ export async function installFastChatsRenderer({ html, render, commonMod, messag
                                     || friends.find((f) => Number(f.id) === Number(peerId));
                                 const isOnline = Boolean(friend && (friend.online === 1 || friend.online === true));
                                 const isMobileOnline = Boolean(isOnline && friend?.last_seen?.platform && friend.last_seen.platform !== 7);
-                                const ava = chat.photo || friend?.photo_50 || '/assets/packages/static/openvk/img/camera_50.png';
+                                const ava = vkify.getAvatarUrl(chat.photo || friend?.photo_50, { group: Number(peerId) < 0, deactivated: friend?.deactivated });
                                 const href = Number(peerId) >= 2000000000
                                     ? `/im?sel=${peerId}`
                                     : (Number(peerId) < 0 ? `/club${Math.abs(peerId)}` : `/id${peerId}`);
@@ -543,11 +544,12 @@ export async function installFastChatsRenderer({ html, render, commonMod, messag
             ? (allFriends.length > 0 ? allFriends : friends)
             : friends;
 
-        const filteredFriends = baseList.filter((f) => {
-            if (!searchQuery) return true;
-            const name = `${f.first_name || ''} ${f.last_name || ''}`.toLowerCase();
-            return name.includes(searchQuery.toLowerCase());
-        });
+        const queries = window.vkify.searchVariants(searchQuery.trim().toLowerCase());
+        const matchingQuery = friend => {
+            const name = `${friend.first_name || ''} ${friend.last_name || ''}`.toLowerCase();
+            return queries.find(query => name.includes(query));
+        };
+        const filteredFriends = queries.length ? baseList.filter(friend => matchingQuery(friend)) : baseList;
 
         const isFixed = !position;
         const toBottom = isFixed || Boolean(onlineWindow.toBottom);
@@ -663,13 +665,13 @@ export async function installFastChatsRenderer({ html, render, commonMod, messag
                                                     }}
                                                 >
                                                     <img
-                                                        src=${f.photo_50 || '/assets/packages/static/openvk/img/camera_50.png'}
+                                                        src=${vkify.getAvatarUrl(f.photo_50, f)}
                                                         class="fc_contact_photo fc_avatar"
                                                     />
                                                 </span>
                                                 <span class="fc_contact_status"></span>
                                                 <span class="fc_contact_name fc_name">
-                                                    ${renderHighlightedName(html, fullName, searchQuery)}
+                                                    ${renderHighlightedName(html, fullName, matchingQuery(f))}
                                                     <span id=${`fc_contact_unread${f.id}`} class="fc_contact_unread">
                                                         ${unreadCount > 0 ? html` <b>+${unreadCount}</b>` : ''}
                                                     </span>
@@ -945,7 +947,7 @@ export async function installFastChatsRenderer({ html, render, commonMod, messag
                                                             const replyMessage = msg.reply_message || msg.data?.reply_message || null;
                                                             let replyFromId = null;
                                                             let replyAuthorName = '...';
-                                                            let replyAuthorAvatar = '/assets/packages/static/openvk/img/camera_50.png';
+                                                            let replyAuthorAvatar = vkify.getAvatarUrl();
                                                             let replyDateStr = '';
                                                             let replyHtml = '';
                                                             if (replyMessage) {
@@ -953,11 +955,11 @@ export async function installFastChatsRenderer({ html, render, commonMod, messag
                                                                 const replySender = replyMessage.sender
                                                                     || replyMessage.data?.sender
                                                                     || (window.im?.cached_profiles?._findCachedProfileByIdEvenIfNotCached?.(replyFromId));
+                                                                replyAuthorAvatar = vkify.getAvatarUrl(replySender?.getAvatar?.('mid', false), {
+                                                                    group: Number(replyFromId) < 0, deactivated: replySender?.data?.deactivated
+                                                                });
                                                                 if (replySender && typeof replySender.getName === 'function') {
                                                                     replyAuthorName = replySender.getName();
-                                                                    if (typeof replySender.getAvatar === 'function') {
-                                                                        replyAuthorAvatar = replySender.getAvatar('mid', false) || replyAuthorAvatar;
-                                                                    }
                                                                 } else if (replyFromId) {
                                                                     replyAuthorName = 'id' + replyFromId;
                                                                 }
@@ -1041,9 +1043,9 @@ export async function installFastChatsRenderer({ html, render, commonMod, messag
                                                                                 const fwdName = fwdSender?.getName
                                                                                     ? fwdSender.getName()
                                                                                     : (fwdFromId ? 'id' + fwdFromId : '...');
-                                                                                const fwdAva = fwdSender?.getAvatar
-                                                                                    ? fwdSender.getAvatar('mid', false)
-                                                                                    : '/assets/packages/static/openvk/img/camera_50.png';
+                                                                                const fwdAva = vkify.getAvatarUrl(fwdSender?.getAvatar?.('mid', false), {
+                                                                                    group: Number(fwdFromId) < 0, deactivated: fwdSender?.data?.deactivated
+                                                                                });
                                                                                 const fwdTs = fwd.date || fwd.data?.date || (typeof fwd.getSentTime === 'function' ? fwd.getSentTime() : null);
                                                                                 const fwdDateStr = typeof fwd.getDate === 'function' ? fwd.getDate(0) : formatFcReplyDate(fwdTs, formatTime);
                                                                                 const fwdHtml = typeof fwd.getText === 'function'

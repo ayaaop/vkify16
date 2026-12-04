@@ -360,6 +360,24 @@ export function createPeerInfoView({ html, tr, PeerAvatar = null }) {
             }
         };
 
+        // upstream PeerWindow gates club allow/deny on the peer *or* the
+        // operator being a club; isClubMessagesBlocked reads peer.data flags
+        const isClubRelated = peer.supposed_type === 'club'
+            || window.im?.state?.getOperator?.()?.supposed_type === 'club';
+        const clubMessagesBlocked = isClubRelated
+            && typeof peer.isClubMessagesBlocked === 'function'
+            && peer.isClubMessagesBlocked();
+
+        const onClubMessagesClick = (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            try {
+                peer.toggleClubMessagesBlockness(e, clubMessagesBlocked ? 'enable' : 'disable');
+            } catch (err) {
+                console.error(err);
+            }
+        };
+
         const onReportClick = (e) => {
             e.preventDefault();
             e.stopPropagation();
@@ -438,7 +456,7 @@ export function createPeerInfoView({ html, tr, PeerAvatar = null }) {
                             <a class="${menuItem} im-action_clear" onClick=${onClearClick}>
                                 ${tr('clear_history')}
                             </a>
-                            ${(canLeave || canReturn || (isUser && !isSelfSaved)) ? html`<div class="ui_actions_menu_sep"></div>` : ''}
+                            ${(canLeave || canReturn || isClubRelated || (isUser && !isSelfSaved)) ? html`<div class="ui_actions_menu_sep"></div>` : ''}
                             ${canReturn ? html`
                             <a class="${menuItem} im-action_return" onClick=${onReturnClick}>
                                 ${tr('return_to_chat')}
@@ -446,6 +464,10 @@ export function createPeerInfoView({ html, tr, PeerAvatar = null }) {
                             ${canLeave ? html`
                             <a class="${menuItem} im-action_leave" onClick=${onLeaveClick}>
                                 ${tr('leave_chat')}
+                            </a>` : ''}
+                            ${isClubRelated ? html`
+                            <a class="${menuItem} ${clubMessagesBlocked ? 'im-action_unblock' : 'im-action_block'}" onClick=${onClubMessagesClick}>
+                                ${clubMessagesBlocked ? tr('group_allow_messages') : tr('group_deny_messages')}
                             </a>` : ''}
                             ${isUser && !isSelfSaved ? html`
                             <a class="${menuItem} ${isBlacklistedByMe ? 'im-action_unblock' : 'im-action_block'}" data-name=${firstName} data-val=${isBlacklistedByMe ? 0 : 1} data-id=${userId} onClick=${onBlacklistClick}>

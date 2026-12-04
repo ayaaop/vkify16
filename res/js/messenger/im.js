@@ -1,13 +1,45 @@
-import { installMessengerRenderer } from '../messenger/messenger_page.js';
-import { forceClassicModeOnMobile, watchImVisualViewport } from '../messenger/mobile_mode.js';
-import { installAudioNormalizer } from '../messenger/audio_normalizer.js';
-import { patchMonthDayString, syncBodyPeerWindow } from '../messenger/shared.js';
+import { installMessengerRenderer } from './messenger_page.js';
+import { forceClassicModeOnMobile, watchImVisualViewport } from './mobile_mode.js';
+import { installAudioNormalizer } from './audio_normalizer.js';
+import { patchMonthDayString, syncBodyPeerWindow, syncCompactModeLayout } from './shared.js';
 
 installAudioNormalizer();
 patchMonthDayString();
 watchImVisualViewport();
 
 forceClassicModeOnMobile();
+
+async function refreshMountedCompactMode() {
+    const root = syncCompactModeLayout();
+    const im = window.im;
+    if (!root || !im) return;
+
+    try {
+        const selectedTab = typeof im.getSelectedTabId === 'function' ? im.getSelectedTabId() : null;
+        if (selectedTab && typeof im.selectTab === 'function') {
+            await im.selectTab(selectedTab);
+        }
+        if (typeof im.updateTabs === 'function') {
+            im.updateTabs();
+        }
+
+        const updates = [];
+        ['conversations', 'messenger'].forEach((pageId) => {
+            const page = im.getTab?.(pageId)?.render_class;
+            if (!page?.container?.isConnected || typeof page.update !== 'function') return;
+            updates.push(Promise.resolve(page.update()).catch((e) => {
+                console.error(`vkify16 | compact refresh failed for ${pageId}:`, e);
+            }));
+        });
+        await Promise.all(updates);
+    } catch (e) {
+        console.error('vkify16 | compact mode refresh failed:', e);
+    }
+}
+
+window.addEventListener('vkify:im-compact-mode-changed', () => {
+    refreshMountedCompactMode().catch((e) => console.error('vkify16 | compact mode refresh failed:', e));
+});
 
 let wasImPage = typeof document !== 'undefined' && (Boolean(document.querySelector('#im_container')) || /^\/im(?:\/|$)/.test(window.location.pathname));
 

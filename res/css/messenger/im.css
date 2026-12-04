@@ -389,7 +389,7 @@ body.vkify-force-classic label:has(> input#im\.modern_mode) {
     height: 48px;
     width: 48px;
     flex: 0 0 auto;
-    background: url(../icons/post_more.png) no-repeat center center;
+    background: url(../../icons/post_more.png) no-repeat center center;
     cursor: pointer;
 }
 
@@ -402,7 +402,7 @@ body.vkify-force-classic label:has(> input#im\.modern_mode) {
     content: "";
     width: 20px;
     height: 15px;
-    background: url(../icons/im_actions.png) no-repeat 5px -184px;
+    background: url(../../icons/im_actions.png) no-repeat 5px -184px;
     display: inline-block;
     padding-left: 15px;
     opacity: .7;
@@ -646,7 +646,7 @@ body:not(.im_mobile) #im_container.compact .messages--actions .message-tab.messa
 
 .messages--actions .message-tab.message-tab-counter a:after {
     content: '';
-    background: url(../icons/cross.png) center no-repeat;
+    background: url(../../icons/cross.png) center no-repeat;
     width: 10px;
     height: 10px;
     display: inline-block;
@@ -921,7 +921,7 @@ body[data-themepack="vkify16"] .at_page:not(.compact) .messages--peers-header-wr
 }
 
 .messages--peers-tabs .messages--peers-tab-close .cross {
-    background: url(../icons/cross.png) center no-repeat;
+    background: url(../../icons/cross.png) center no-repeat;
 }
 
 /* ==========================================================================
@@ -949,7 +949,7 @@ body[data-themepack="vkify16"] .at_page:not(.compact) .messages--peers-header-wr
     padding-left: 28px !important;
     border: 0;
     border-left: 20px solid var(--transparent);
-    background: url(../icons/search_icon.png) no-repeat;
+    background: url(../../icons/search_icon.png) no-repeat;
     background-position: 0;
     line-height: 18px;
 }
@@ -970,7 +970,7 @@ body[data-themepack="vkify16"] .at_page:not(.compact) .messages--peers-header-wr
     text-indent: -9999px;
     color: var(--transparent);
     background-color: var(--transparent) !important;
-    background-image: url(../icons/ui_rmenu_icons.png) !important;
+    background-image: url(../../icons/ui_rmenu_icons.png) !important;
     background-repeat: no-repeat;
     background-position: 11px 10px;
     opacity: .5;
@@ -983,7 +983,7 @@ body[data-themepack="vkify16"] .at_page:not(.compact) .messages--peers-header-wr
 
 #conversations-top-buttons .button:first-of-type {
     right: 34px;
-    background-image: url(../icons/im_actions.png) !important;
+    background-image: url(../../icons/im_actions.png) !important;
     background-position: 5px -87px;
 }
 
@@ -1682,7 +1682,7 @@ body #im_container.compact .crp-list .crp-entry--message---av {
     width: 17px;
     height: 17px;
     margin: 0 8px;
-    background-image: url(../icons/msg_check.png);
+    background-image: url(../../icons/msg_check.png);
     background-repeat: no-repeat;
     background-position: 0 0;
     transition: opacity 0.15s ease;
@@ -1765,7 +1765,7 @@ body:not(.im_mobile) #im_container:not(.compact) .messenger-app--messages---mess
 .messenger-app--messages---message.msg-important .actions-2 .star-icon, .messenger-app--messages---message .actions-2 .star-icon.active {
     width: 12px !important;
     height: 13px !important;
-    background: url(../icons/m_star_small.png) no-repeat 0 0 !important;
+    background: url(../../icons/m_star_small.png) no-repeat 0 0 !important;
     background-size: 12px auto !important;
 }
 
@@ -1775,7 +1775,7 @@ body:not(.im_mobile) #im_container:not(.compact) .messenger-app--messages---mess
 
 .messenger-app--messages---message.msg-important .actions-2 .star-icon,
 .messenger-app--messages---message .actions-2 .star-icon.active {
-    background: url(../icons/m_star_small.png) no-repeat 0 0 !important;
+    background: url(../../icons/m_star_small.png) no-repeat 0 0 !important;
     opacity: 0.85 !important;
 }
 
@@ -2234,7 +2234,7 @@ body:not(.im_mobile) #im_container:not(.compact) .messenger-app--messages---mess
 
 .msg-media-tile-video .compact_video .play-button .play-button-ico,
 .messenger-app--messages---message .msg-attach-wall-card .attachments_b .compact_video .play-button .play-button-ico {
-    background: url(../video_play_small.png?1) no-repeat;
+    background: url(../../video_play_small.png?1) no-repeat;
     display: inline-block;
     height: 24px;
     width: 17px;
@@ -2325,8 +2325,14 @@ body:not(.im_mobile) #im_container:not(.compact) .messenger-app--messages---mess
     align-items: center;
     gap: 6px;
     position: static;
-    height: 16px;
+    height: auto;
     width: unset;
+}
+
+@media (min-width: 769px) {
+    body:not(.mode-2018) .msg-attach-audio-player .audioEntry.audio_row:hover .buttons.audio_acts {
+        gap: 0;
+    }
 }
 
 /* Documents */
@@ -2666,7 +2672,7 @@ body:not(.im_mobile) #im_container:not(.compact) .messenger-app--messages---mess
     width: 69px;
     height: 66px;
     margin-bottom: 20px;
-    background: url(../icons/empty_icon.svg) no-repeat top;
+    background: url(../../icons/empty_icon.svg) no-repeat top;
     background-size: contain;
 }
 
@@ -2725,7 +2731,7 @@ body:not(.im_mobile) #im_container:not(.compact) .messenger-app--messages---mess
 
 .messenger-app .messenger-app-status .write-bar.is-typing:not(:empty)::before,
 .messenger-app .messenger-app-status .write-bar:not(.is-offline):not(:empty)::before {
-    background: url(../icons/typing.gif) no-repeat 0 0;
+    background: url(../../icons/typing.gif) no-repeat 0 0;
 }
 
 .messenger-app--messages .messenger-special-message {
@@ -2792,7 +2798,7 @@ body:not(.im_mobile) #im_container:not(.compact) .messenger-app--messages---mess
     border: 0;
     border-left: 20px solid var(--transparent);
     border-radius: 0;
-    background: url(../icons/search_icon.png) no-repeat 0 center;
+    background: url(../../icons/search_icon.png) no-repeat 0 center;
     font-size: 13px;
     line-height: 18px;
 }
@@ -3001,7 +3007,7 @@ body:not(.im_mobile) #im_container:not(.compact) .messenger-app--messages---mess
     display: block;
     width: 6px;
     height: 10px;
-    background: url(../icons/search_arrow.png) no-repeat;
+    background: url(../../icons/search_arrow.png) no-repeat;
     position: absolute;
     right: 24px;
     top: 50%;
@@ -3044,7 +3050,7 @@ body:not(.im_mobile) #im_container:not(.compact) .messenger-app--messages---mess
     animation-duration: 700ms;
     animation-iteration-count: infinite;
     animation-timing-function: linear;
-    background-image: url(../icons/round_spinner.png)
+    background-image: url(../../icons/round_spinner.png)
 }
 
 .im_top_loader img,#load_skeleton img, .im_page_loader img {
@@ -3110,7 +3116,7 @@ body:not(.im_mobile) #im_container:not(.compact) .messenger-app--messages---mess
     -moz-user-select: none;
     -ms-user-select: none;
     user-select: none;
-    background: var(--page-background-color) url(../icons/history_end.png) no-repeat 14px center;
+    background: var(--page-background-color) url(../../icons/history_end.png) no-repeat 14px center;
     border-radius: 102.5px;
     display: inline-block;
     color: var(--link-color);
@@ -3455,6 +3461,15 @@ body:not(.im_mobile) #im_container:not(.compact) .messenger-app--messages---mess
     color: var(--text-color--secondary);
 }
 
+.messenger-app--input---messagebox.vkify_mention_anchored {
+    position: relative;
+}
+
+.vkify_mention_anchored > .im-mention-autocomplete {
+    inset: auto auto var(--mention-bottom) var(--mention-left);
+    width: min(100%, 280px);
+}
+
 .input--messagebox-left {
     margin-top: 6px;
 }
@@ -3537,7 +3552,7 @@ body:not(.im_mobile) #im_container:not(.compact) .messenger-app--messages---mess
     width: 36px;
     height: 36px;
     margin-top: -18px;
-    background: url(../icons/alert.svg) 50% / 36px 36px no-repeat;
+    background: url(../../icons/alert.svg) 50% / 36px 36px no-repeat;
 }
 
 .im-cant-write-text {
@@ -3561,7 +3576,7 @@ body:not(.im_mobile) #im_container:not(.compact) .messenger-app--messages---mess
     width: 20px;
     height: 20px;
     margin-top: -10px;
-    background: url(../icons/alert.svg) 50% / 20px 20px no-repeat;
+    background: url(../../icons/alert.svg) 50% / 20px 20px no-repeat;
 }
 
 .fc_cant_write_text {
@@ -3624,6 +3639,7 @@ body:not(.im_mobile) #im_container:not(.compact) .messenger-app--messages---mess
     background-color: var(--page-background-color);
     border: 1px solid var(--border-color);
     border-left: 0;
+    border-bottom: 0;
     display: flex;
     flex-direction: column;
     scrollbar-color: color-mix(in srgb, var(--text-color) 20%, var(--transparent)) var(--transparent);
@@ -3745,7 +3761,7 @@ body:not(.im_mobile) #im_container:not(.compact) .messenger-app--messages---mess
     .peer-side .peer-info .avatar-opener .lupa {
         width: 13px;
         height: 13px;
-        background: url(../icons/zoom_photo.png) 0px 0px;
+        background: url(../../icons/zoom_photo.png) 0px 0px;
         filter: none;
         opacity: 0.75;
     }
