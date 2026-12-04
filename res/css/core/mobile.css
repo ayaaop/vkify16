@@ -784,7 +784,7 @@
     .settings_padding,.settings_block_msg,.audio_pl_edit_box .ape_header {
         padding-block: 16px;
     }
-    .form_group {
+    .form_group,.post-signature, .post .sourceDiv, .post .post-geo {
         margin-inline: 16px;
     }
     .page_padding .form_group {
@@ -1565,18 +1565,26 @@
         height: auto !important;
         padding-top: 16px !important;
         overflow-y: auto;
-        max-height: calc(100dvh - var(--header-height));
+        max-height: none;
     }
     .ovk-msg-fullscreen .ovk-diag-action {
         display: none;
     }
 
     /* media viewers (fullscreen with appbar) */
+    .ovk-photo-view-dimmer:not(.ovk-msg-minimized) {
+        top: var(--overlay-top);
+        bottom: auto;
+        height: var(--overlay-height);
+        overflow: hidden;
+    }
     .post_popup_modal .ovk-modal-video-window,
     .ovk-photo-view-dimmer:not(.ovk-msg-minimized) .ovk-modal-player-window,
     .ovk-modal-doc-window {
         width: 100% !important;
-        height: var(--ovk-vv-height, 100dvh) !important;
+        height: 100% !important;
+        box-sizing: border-box;
+        padding-bottom: var(--overlay-safe-bottom);
         max-height: none;
         margin: 0;
         display: flex;
@@ -1683,11 +1691,33 @@
     .ovk-modal-player-window #ovk-player-info {
         flex: none;
     }
+
+    /* Share the viewer's scroll container without moving the comment form in the DOM. */
+    :is(.post_popup_modal .post_viewer_page, .ovk-photo-view-dimmer:not(.ovk-msg-minimized) .ovk-video-player-body):has(#standaloneCommentBox) {
+        display: flex;
+        flex-direction: column;
+    }
+    .post_popup_modal .post_viewer_page :is(.ovk-post-details, #itemContentComments):has(#standaloneCommentBox),
+    .ovk-photo-view-dimmer:not(.ovk-msg-minimized) .ovk-video-player-body :is(#player-infos, #ovk-player-info, .video_comments):has(#standaloneCommentBox) {
+        display: contents;
+    }
+    .post_popup_modal .post_viewer_page :is(.photo_viewer_wrapper, #replies),
+    .ovk-modal-player-window .ovk-video-player-body :is(.video_info, #replies) {
+        flex: none;
+    }
+    :is(.post_popup_modal .post_viewer_page, .ovk-photo-view-dimmer:not(.ovk-msg-minimized) .ovk-video-player-body) #standaloneCommentBox {
+        position: sticky;
+        inset: auto 0 0;
+        flex: none;
+        margin: auto 0 0;
+        border-radius: 0;
+        z-index: 7;
+    }
     .ovk-photo-view-dimmer:not(.ovk-msg-minimized) .ovk-modal-player-window #player-video-queue {
-        position: fixed;
+        position: absolute;
         left: 0;
         right: 0;
-        bottom: 0;
+        bottom: var(--overlay-safe-bottom);
         top: auto;
         width: 100%;
         height: auto;
@@ -1695,13 +1725,15 @@
         display: flex;
         flex-direction: column;
         white-space: normal;
+        visibility: hidden;
         transform: translateY(105%);
-        transition: transform 0.2s ease;
+        transition: transform 0.2s ease, visibility 0.2s;
         z-index: 10;
     }
     .ovk-photo-view-dimmer.queue-shown:not(.ovk-msg-minimized) .ovk-modal-player-window #player-video-queue {
         width: 100%;
         max-height: 45%;
+        visibility: visible;
         transform: translateY(0);
     }
     .ovk-modal-player-window #player-video-queue #player-video-items {
@@ -2659,9 +2691,6 @@
     .audioEntry .buttons > .musicIcon {
         display: none !important;
     }
-    .audio_mobile_actions .ui_actions_menu [hidden] {
-        display: none !important;
-    }
     .audioEmbed .lyrics.showed {
         display: none !important;
     }
@@ -2708,11 +2737,6 @@
     .bigPlayer .playButtons .playButton .playIcon {
         width: 34px;
         height: 34px;
-        background-size: 34px auto;
-    }
-    .bigPlayer .playButtons .playButton.pause .playIcon {
-        background-size: 34px auto;
-        background-position: 0px -68px;
     }
 
     .audiosSideContainer .scroll_node:not(:last-child) .audioEmbed,
@@ -2721,12 +2745,6 @@
      .ovk-msg-sheet .audio_attachment_header,
      .search_content:not(:last-child) .audioEmbed {
         margin-bottom: 10px;
-    }
-    .musfooter {
-        width: 100% !important;
-        left: 0;
-        box-sizing: border-box;
-        bottom: calc(var(--header-height) * 2);
     }
     .playlistContainer {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -4050,8 +4068,7 @@
     .reply_actions {
         display: none !important;
     }
-    .reply_mobile_actions,
-    .audio_mobile_actions {
+    .reply_mobile_actions {
         position: relative;
         display: block !important;
     }
@@ -4060,7 +4077,7 @@
         display: none !important;
     }
     .reply_mobile_actions .mobile_actions_trigger,
-    .audio_mobile_actions .mobile_actions_trigger {
+    .audio_row__action_menu .audio_row__action_more {
         display: flex;
         align-items: center;
         justify-content: center;
@@ -4074,12 +4091,11 @@
         cursor: pointer;
     }
     .reply_mobile_actions.shown .mobile_actions_trigger,
-    .audio_mobile_actions.shown .mobile_actions_trigger,
+    .audio_row__action_menu.shown .audio_row__action_more,
     .reply_mobile_actions .mobile_actions_trigger:active,
-    .audio_mobile_actions .mobile_actions_trigger:active {
+    .audio_row__action_menu .audio_row__action_more:active {
         opacity: 1;
     }
-    .audio_mobile_actions .ui_actions_menu,
     .reply_mobile_actions .ui_actions_menu {
         max-height: calc(100dvh - 110px);
         overflow-y: auto;

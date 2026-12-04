@@ -6,63 +6,64 @@
 {php $isAvailable = $audio->isAvailable()}
 {php $performers = $audio->getPerformers()}
 {php $editable = isset($thisUser) && $audio->canBeModifiedBy($thisUser)}
+{var $lyrics = html_entity_decode($audio->getLyrics() ?? '', \ENT_NOQUOTES | \ENT_XHTML, 'UTF-8')}
 <div id="audioEmbed-{$id}" data-realid="{$audio->getId()}" data-prettyid="{$audio->getPrettyId()}" data-readonly="{$readOnly ? 1 : 0}" data-owner-id="{isset($club) ? ($club->getId() * -1) : $audio->getOwner()->getId()}" data-name="{$audio->getName()}" data-genre="{$audio->getGenre()}" n:class="audioEmbed, ctx_place, !$isAvailable ? processed, $isWithdrawn ? withdrawn" data-length="{$audio->getLength()}" data-keys="{json_encode($audio->getKeys())}" data-url="{$audio->getURL()}">
     <audio class="audio" />
 
-    <div id="miniplayer" class="audioEntry">
-        <div class='audioEntryWrapper' draggable='true'>
-            <div class="playerButton">
+    <div id="miniplayer" class="audioEntry audio_row">
+        <div class="audioEntryWrapper audio_row_content audio_row__inner">
+            <div class="playerButton audio_play_wrap audio_row__cover">
                 <div class="playIcon">
+                    <svg class="audio_row__cover_icon" width="24" height="24" aria-hidden="true"><use href="#audio-cover"/></svg>
                     <svg class="playGlyph" viewBox="0 0 24 24"><use href="#play-24"/></svg>
                     <svg class="pauseGlyph" viewBox="0 0 24 24"><use href="#pause-24"/></svg>
                 </div>
             </div>
 
-            <div class="status">
-                <div class="mediaInfo noOverflow">
+            <div class="status audio_info audio_row__performer_title">
+                <div class="mediaInfo audio_title_wrap noOverflow">
                     <div class="info">
-                        <strong class="performer">
+                        <strong class="performer audio_performer audio_row__performers">
                             {foreach $performers as $performer}
                                 <a draggable='false' href="/search?section=audios&order=listens&only_performers=on&q={$performer}">{$performer}</a>{if $performer != end($performers)}, {/if}
                             {/foreach}
                         </strong>
-                        <span class="tire">—</span>
-                        <span draggable='false' class="title {if !empty($audio->getLyrics())}withLyrics{/if}">{$audio->getTitle()}</span>
+                        <span class="tire audio_info_divider">—</span>
+                        <span draggable='false' class="title audio_title audio_title_inner audio_row__title {if !empty($audio->getLyrics())}withLyrics{/if}">{$audio->getTitle()}</span>
                     </div>
 
-                    <svg n:if="$audio->isExplicit()" class="explicitMark" xmlns="http://www.w3.org/2000/svg" height="11" viewBox="0 0 11 11" width="11" fill="currentColor">
-                        <path d="m1 2.506v5.988a1.5 1.5 0 0 0 1.491 1.506h6.019c.827 0 1.49-.674 1.49-1.506v-5.988a1.5 1.5 0 0 0 -1.491-1.506h-6.019c-.827 0-1.49.674-1.49 1.506zm4 2.494v-1h2v-1h-3v5h3v-1h-2v-1h2v-1zm-5-2.494a2.496 2.496 0 0 1 2.491-2.506h6.019a2.5 2.5 0 0 1 2.49 2.506v5.988a2.496 2.496 0 0 1 -2.491 2.506h-6.019a2.5 2.5 0 0 1 -2.49-2.506z" />
-                    </svg>
+                    <svg n:if="$audio->isExplicit()" class="explicitMark" width="11" height="11" aria-hidden="true"><use href="#audio-explicit-11"/></svg>
                 </div>
             </div>
 
-            <div class="mini_timer">
-                <span class="nobold {if !$hideButtons}hideOnHover{/if}" data-unformatted="{$audio->getLength()}">{$audio->getFormattedLength()}</span>
-                <div class="buttons">
+            <div class="mini_timer audio_duration_wrap audio_row__info">
+                <span class="nobold audio_duration audio_row__duration {if !$hideButtons}hideOnHover{/if}" data-unformatted="{$audio->getLength()}">{$audio->getFormattedLength()}</span>
+                <div class="buttons audio_row__actions audio_acts">
                     {php $hasAudio = isset($thisUser) && $audio->isInLibraryOf($thisUser)}
 
                     {if !$hideButtons}
-                        <div class="remove-icon musicIcon" data-id="{$audio->getId()}" n:if="isset($thisUser) && $hasAudio" data-title="{_remove}" onmouseover="showTitle(this)"></div>
-                        <div class="add-icon musicIcon hovermeicon" data-id="{$audio->getId()}" n:if="isset($thisUser) && !$hasAudio && !$isWithdrawn && !$readOnly" data-title="{_add}" onmouseover="showTitle(this)"></div>
-                        <div class="remove-icon-group musicIcon" data-id="{$audio->getId()}" data-club="{$club->getId()}" n:if="isset($thisUser) && isset($club) && $club->canBeModifiedBy($thisUser)" data-title="{_c_remove_from_group}" onmouseover="showTitle(this)"></div>
-                        <div class="add-icon-group musicIcon hidden" data-id="{$audio->getId()}" n:if="isset($thisUser) && !$isWithdrawn && !$readOnly" data-title="{_c_add_to_group}" onmouseover="showTitle(this)"></div>
-                        <a class="download-icon musicIcon" n:if='isset($thisUser) && !$isWithdrawn && $isAvailable && !$readOnly && \OPENVK_ROOT_CONF["openvk"]["preferences"]["music"]["exposeOriginalURLs"]' href="{$audio->getOriginalURL()}" download="{$audio->getDownloadName()}" data-title="{_download_video}" onmouseover="showTitle(this)"></a>
-                        <div class="edit-icon musicIcon" data-album-id="{$audio->getAlbumId()}" data-owner-id="{isset($club) ? ($club->getId() * -1) : $audio->getOwner()->getId()}" data-lyrics="{$audio->getLyrics()}" data-title="{$audio->getTitle()}" data-performer="{$audio->getPerformer()}" data-explicit="{(int)$audio->isExplicit()}" data-searchable="{(int)!$audio->isUnlisted()}" n:if="isset($thisUser) && $editable && !$isWithdrawn" onmouseover="showTitle(this, this.dataset.tipTitle)" data-tip-title="{_edit}"></div>
-                        <div class="report-icon musicIcon" data-id="{$audio->getId()}" n:if="isset($thisUser) && !$editable && !$isWithdrawn" data-title="{_report}" onmouseover="showTitle(this)"></div>
-                        <div class="audio_mobile_actions ui_actions_menu_wrap mobileonly">
-                            <button type="button" class="mobile_actions_trigger" aria-label="{_show_more}"><svg viewBox="0 0 12 24" width="22" height="22" fill="currentColor"><use href="#more-vertical-24"></use></svg></button>
-                            <div class="ui_actions_menu">
-                                <a data-audio-action="library" n:if="isset($thisUser) && !$isWithdrawn && ($hasAudio || !$readOnly)">{$hasAudio ? tr('remove') : tr('add')}</a>
-                                <a data-audio-action="remove-group" n:if="isset($thisUser) && isset($club) && $club->canBeModifiedBy($thisUser)">{_c_remove_from_group}</a>
-                                <a data-audio-action="download" n:if='isset($thisUser) && !$isWithdrawn && $isAvailable && !$readOnly && \OPENVK_ROOT_CONF["openvk"]["preferences"]["music"]["exposeOriginalURLs"]'>{_download_video}</a>
-                                <a data-audio-action="edit" n:if="isset($thisUser) && $editable && !$isWithdrawn">{_edit}</a>
-                                <a data-audio-action="report" n:if="isset($thisUser) && !$editable && !$isWithdrawn">{_report}</a>
-                                <a data-audio-action="lyrics" n:if="!empty($audio->getLyrics()) || $editable" n:attr="hidden => empty($audio->getLyrics()) ? true : null">{_lyrics}</a>
-                                <div class="separator"></div>
-                                <a data-audio-action="copy" n:if="!$readOnly">{_copy_link_to_audio}</a>
-                                <a data-audio-action="playlist">{_playlist}</a>
-                                <a data-audio-action="add-group" n:if="isset($thisUser) && !$isWithdrawn && !$readOnly">{_audio_ctx_add_to_group}</a>
-                                <a data-audio-action="add-playlist" n:if="isset($thisUser) && !$isWithdrawn && !$readOnly">{_audio_ctx_add_to_playlist}</a>
+                        {capture $libraryGlyphs}<svg class="audio_glyph" aria-hidden="true"><use href="#audio-row-add"/></svg><svg class="audio_glyph audio_glyph_active" aria-hidden="true"><use href="#audio-row-delete"/></svg>{/capture}
+                        <div class="remove-icon musicIcon" data-id="{$audio->getId()}" n:if="isset($thisUser) && $hasAudio" data-title="{_remove}" onmouseover="showTitle(this)">{$libraryGlyphs}</div>
+                        <div class="add-icon musicIcon hovermeicon" data-id="{$audio->getId()}" n:if="isset($thisUser) && !$hasAudio && !$isWithdrawn && !$readOnly" data-title="{_add}" onmouseover="showTitle(this)">{$libraryGlyphs}</div>
+                        <div class="remove-icon-group musicIcon" data-id="{$audio->getId()}" data-club="{$club->getId()}" n:if="isset($thisUser) && isset($club) && $club->canBeModifiedBy($thisUser)" data-title="{_c_remove_from_group}" onmouseover="showTitle(this)"><svg class="audio_glyph" aria-hidden="true"><use href="#audio-row-delete"/></svg></div>
+                        <div class="add-icon-group musicIcon hidden" data-id="{$audio->getId()}" n:if="isset($thisUser) && !$isWithdrawn && !$readOnly" data-title="{_c_add_to_group}" onmouseover="showTitle(this)"><svg class="audio_glyph" aria-hidden="true"><use href="#audio-row-add"/></svg></div>
+                        <div class="edit-icon musicIcon" data-album-id="{$audio->getAlbumId()}" data-owner-id="{isset($club) ? ($club->getId() * -1) : $audio->getOwner()->getId()}" data-lyrics="{$lyrics}" data-title="{$audio->getTitle()}" data-performer="{$audio->getPerformer()}" data-explicit="{(int)$audio->isExplicit()}" data-searchable="{(int)!$audio->isUnlisted()}" n:if="isset($thisUser) && $editable && !$isWithdrawn" onmouseover="showTitle(this, this.dataset.tipTitle)" data-tip-title="{_edit}"><svg class="audio_glyph" aria-hidden="true"><use href="#audio-row-edit"/></svg></div>
+                        <div class="report-icon musicIcon" hidden data-id="{$audio->getId()}" n:if="isset($thisUser) && !$editable && !$isWithdrawn"></div>
+                        <div class="audio_row__action_menu ui_actions_menu_wrap" data-menu-manual-toggle data-menu-stable-placement onhide="this.firstElementChild.setAttribute('aria-expanded', 'false')">
+                            <button type="button" class="audio_row__action_more" aria-label="{_show_more}" aria-expanded="false"><svg width="24" height="24" aria-hidden="true"><use href="#audio-row-more"/></svg></button>
+                            <div class="ui_actions_menu audio_row__more_actions">
+                              <div class="audio_row__more_actions_body" data-action-menu-scroll>
+                                <a href="#" role="button" class="ui_actions_menu_item mobileonly" data-audio-action="library" n:if="isset($thisUser) && ($hasAudio || (!$isWithdrawn && !$readOnly))">{$hasAudio ? tr('remove') : tr('add')}</a>
+                                <a href="#" role="button" class="ui_actions_menu_item mobileonly" data-audio-action="remove-group" n:if="isset($thisUser) && isset($club) && $club->canBeModifiedBy($thisUser)">{_c_remove_from_group}</a>
+                                <a class="ui_actions_menu_item" data-audio-action="download" n:if='isset($thisUser) && !$isWithdrawn && $isAvailable && !$readOnly && \OPENVK_ROOT_CONF["openvk"]["preferences"]["music"]["exposeOriginalURLs"]' href="{$audio->getOriginalURL()}" download="{$audio->getDownloadName()}">{_download_video}</a>
+                                <a href="#" role="button" class="ui_actions_menu_item mobileonly" data-audio-action="edit" n:if="isset($thisUser) && $editable && !$isWithdrawn">{_edit}</a>
+                                <a href="#" role="button" class="ui_actions_menu_item" data-audio-action="report" n:if="isset($thisUser) && !$editable && !$isWithdrawn">{_report}</a>
+                                <a href="#" role="button" class="ui_actions_menu_item mobileonly" data-audio-action="lyrics" n:if="!empty($audio->getLyrics()) || $editable" n:attr="hidden => empty($audio->getLyrics()) ? true : null">{_lyrics}</a>
+                                <div class="separator mobileonly"></div>
+                                <a href="#" role="button" class="ui_actions_menu_item" data-audio-action="copy" n:if="!$readOnly">{_copy_link_to_audio}</a>
+                                <a href="#" role="button" class="ui_actions_menu_item audio_row__more_action_add_to_playlist" data-audio-action="add-group" aria-expanded="false" n:if="isset($thisUser) && !$isWithdrawn && !$readOnly">{_audio_ctx_add_to_group}</a>
+                                <a href="#" role="button" class="ui_actions_menu_item audio_row__more_action_add_to_playlist" data-audio-action="add-playlist" aria-expanded="false" n:if="isset($thisUser) && !$isWithdrawn && !$readOnly">{_audio_ctx_add_to_playlist}</a>
+                              </div>
                             </div>
                         </div>
                     {/if}
@@ -96,6 +97,6 @@
     </div>
 
     <div class="lyrics" n:if="!empty($audio->getLyrics())">
-        {nl2br(htmlspecialchars($audio->getLyrics(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'))|noescape}
+        {nl2br(htmlspecialchars($lyrics, \ENT_QUOTES | \ENT_SUBSTITUTE, 'UTF-8'))|noescape}
     </div>
 </div>

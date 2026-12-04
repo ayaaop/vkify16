@@ -69,30 +69,36 @@
         {/if}
     </script>
 
-    <div class="wide_column_left">
+    <div class="wide_column_left audio_catalog">
         <div class="narrow_column_wrap">
             <div class="narrow_column">
 
-                {include "tabs.latte"}
+                {include "tabs.latte", isMy => $isMy, isMyClub => $isMyClub, club => $club, friendsAudios => $friendsAudios}
 
             </div>
         </div>
         <div class="wide_column_wrap">
             <div class="wide_column">
-                <div class="page_block">
+                <div class="page_block audio_catalog_player">
                     {include "bigplayer.latte", buttonsShow_summary => ($audiosCount ?? 0) > 10}
                 </div>
                 
-                <div class="page_block">
-                    {if !$isMy && $mode != 'new' && $mode != 'popular' && $mode != 'alone_audio' && $mode != 'uploaded'}
-                        {var $crumbs = [
-                            ['title' => $ownerId > 0 ? $owner->getCanonicalName() : $club->getName(), 'href' => $ownerId > 0 ? $owner->getURL() : $club->getURL()],
-                            ['title' => $mode == 'playlists' ? tr('playlists') : tr('audios'), 'count' => $audioHeaderCount]
-                        ]}
-                        {include "../components/page_crumb_header.latte", crumbs => $crumbs}
-                    {else}
-                        {include "../components/page_block_header.latte", title => $pageTitle, count => $audioHeaderCount, translate => false}
-                    {/if}
+                <div class="page_block audio_catalog_content" n:attr="data-audio-playlists => $mode === 'playlists' ? '1' : null">
+                    {var $showCatalogHeading = !$isMy && !in_array($mode, ['new', 'popular', 'uploaded'], true)}
+                    <div n:class="audio_catalog_heading, !$showCatalogHeading ? audio_catalog_heading_redundant">
+                        {if !$isMy && $mode != 'new' && $mode != 'popular' && $mode != 'alone_audio' && $mode != 'uploaded'}
+                            {var $crumbs = [
+                                ['title' => $ownerId > 0 ? $owner->getCanonicalName() : $club->getName(), 'href' => $ownerId > 0 ? $owner->getURL() : $club->getURL()],
+                                ['title' => $mode == 'playlists' ? tr('playlists') : tr('audios'), 'count' => $audioHeaderCount]
+                            ]}
+                            {include "../components/page_crumb_header.latte", crumbs => $crumbs}
+                        {else}
+                            {include "../components/page_block_header.latte", title => $pageTitle, count => $audioHeaderCount, translate => false}
+                        {/if}
+                    </div>
+                    <div class="audio_catalog_nav" hidden>
+                        {include "tabs.latte", horizontal => true, white => $showCatalogHeading ? true : null, isMy => $isMy, isMyClub => $isMyClub, club => $club}
+                    </div>
                     {include "../components/search_bar.latte",
                         id => 'audios_search_header',
                         form_class => 'search_page_form',
@@ -103,14 +109,32 @@
                         input_title => tr('header_search'),
                         input_maxlength => '59',
                         autocomplete => 'off',
-                        class => 'audios_search_header'
+                        class => 'audios_search_header',
+                        submit_class => 'audio_catalog_search_submit'
                     }
+                    {if $isMy && $mode === 'list' && $page < 2 && ($_COOKIE['vkify16_2018mode'] ?? '0') === '1'}
+                        {var $previewPlaylists = vkifyAudioPlaylistPreview($ownerId)}
+                        <section n:if="$previewPlaylists" class="audio_catalog_playlist_preview" hidden>
+                            <div class="audio_catalog_section_heading">
+                                <strong>{_playlists}</strong>
+                                <a href="/playlists{$ownerId}">{_show_more}</a>
+                            </div>
+                            <div class="playlistContainer">
+                                {foreach $previewPlaylists as $playlist}
+                                    {include 'playlistListView.latte', playlist => $playlist}
+                                {/foreach}
+                            </div>
+                        </section>
+                    {/if}
+                    <div class="audio_catalog_section_heading audio_catalog_count" hidden>
+                        <strong>{if $mode === 'playlists'}{_playlists} {$audioHeaderCount}{else}{tr('audios_count', $audioHeaderCount)}{/if}</strong>
+                    </div>
                     <div class="audiosDiv" n:if="$mode != 'playlists'">
                         <div class="audiosContainer audiosSideContainer">
                             {if ($audiosCount ?? 0) <= 0}
                                 {include "../components/content_error.latte", icon => "no_music.svg", description => $ownerId > 0 ? ($ownerId == $thisUser->getId() ? tr("no_audios_thisuser") : tr("no_audios_user")) : tr("no_audios_club")}
                             {/if}
-                            <div n:if="($audiosCount ?? 0) > 0" class="scroll_container">
+                            <div n:if="($audiosCount ?? 0) > 0" class="scroll_container" id="audio_catalog_tracks">
                                 <div class="scroll_node" data-uniqueid="audio-{$audio->getId()}" n:foreach="($audios ?? []) as $audio">
                                     {include "player.latte", audio => $audio, club => $club}
                                 </div>
@@ -127,10 +151,13 @@
                                 ]}
                             </div>
                         </div>
+                        <aside n:if="$friendsAudios" class="audio_catalog_friends" hidden>
+                            {include "friends.latte", friendMenuId => 'audio_catalog_friends', friendsAudios => $friendsAudios}
+                        </aside>
                     </div>
                     
                     {if $mode == 'playlists'}
-                        <div n:if="$playlistsCount <= 0" style='height: 100%;'>
+                        <div n:if="$playlistsCount <= 0">
                             {include "../components/content_error.latte", icon => "no_music.svg", description => $ownerId > 0 ? ($ownerId == $thisUser->getId() ? tr("no_playlists_thisuser") : tr("no_playlists_user")) : tr("no_playlists_club")}
                         </div>
 

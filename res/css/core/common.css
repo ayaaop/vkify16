@@ -55,6 +55,8 @@
     display: inline;
     float: left;
     padding: 16px 4px 12px;
+    border: 0;
+    background: none;
     cursor: pointer;
 }
 .top_audio_player .top_audio_player_next {
@@ -66,27 +68,28 @@
 .top_audio_player .top_audio_player_play {
     padding: 14px 4px;
 }
-.top_audio_player .top_audio_player_btn > div {
+.top_audio_player .top_audio_player_btn_icon {
+    display: block;
     width: 14px;
     height: 14px;
-    background-image: url(../icons/head_icons.svg);
+    background-image: url(../../icons/head_icons.svg);
     opacity: 0.65;
     -o-transition: opacity 60ms linear;
     transition: opacity 60ms linear;
 }
-.top_audio_player .top_audio_player_btn:hover > div {
+.top_audio_player .top_audio_player_btn:is(:hover, :focus-visible) .top_audio_player_btn_icon {
     opacity: 1;
 }
-.top_audio_player .top_audio_player_prev > div {
+.top_audio_player .top_audio_player_prev .top_audio_player_btn_icon {
     background-position: -32px -89px;
 }
-.top_audio_player .top_audio_player_play > div {
+.top_audio_player .top_audio_player_play .top_audio_player_btn_icon {
     background-position: 0 -87px;
 }
-.top_audio_player.top_audio_player_playing .top_audio_player_play > div {
+.top_audio_player.top_audio_player_playing .top_audio_player_play .top_audio_player_btn_icon {
     background-position: -17px -87px;
 }
-.top_audio_player .top_audio_player_next > div {
+.top_audio_player .top_audio_player_next .top_audio_player_btn_icon {
     background-position: -48px -89px;
 }
 .top_audio_player .top_audio_player_title_wrap {

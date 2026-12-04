@@ -31,7 +31,8 @@
     {script "js/al_api.js"}
     {script "js/al_polls.js"}
     {script "js/al_comments.js"}
-    {script "js/al_music.js"}
+    <script src="/themepack/vkify16/{$theme->getVersion()}/resource/js/media/audio_html5.js"></script>
+    <script src="/themepack/vkify16/{$theme->getVersion()}/resource/js/media/audio.js"></script>
     {ifset $thisUser}
         {script "js/al_notifs.js"}
         {script "js/al_feed.js"}
@@ -61,8 +62,8 @@
         'ui/box.js', 'ui/choice_labels.js', 'navigation/sidebar_affix.js',
         'ui/wide_dd.js', 'ui/ui_common.js', 'ui/tooltips.js',
         'ui/form_modal.js', 'navigation/qsearch.js',
-        'compat/player_stub.js', 'compat/viewer_author_guard.js',
-        'media/audioplayer.js', 'media/media_modals.js',
+        'compat/viewer_author_guard.js',
+        'media/audio_context.js', 'media/audioplayer.js', 'media/media_modals.js',
         'social/wall.js',
         'media/html5video.js', 'social/likes.js', 'navigation/pagination.js',
         'core/startup_diagnostics.js',

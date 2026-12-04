@@ -1,17 +1,41 @@
 // ovk-equiv: Web/static/js/messages/components/message.js (AudioAttachment markup)
 // Normalizes upstream IM audio-track markup to the site player structure so
-// music-popup.js/stylesheet.css work on it (see .devin/adapting_messages.md).
+// the shared audio styles work on it (see .devin/adapting_messages.md).
 
 // Upstream IM renders .playIcon empty; the site player template ships SVG
 // glyphs that the stylesheet toggles via .paused / .nowPlaying.
 const PLAY_GLYPHS =
+    '<svg class="audio_row__cover_icon" width="24" height="24" aria-hidden="true"><use href="#audio-cover"/></svg>' +
     '<svg class="playGlyph" viewBox="0 0 24 24"><use href="#play-24"/></svg>' +
     '<svg class="pauseGlyph" viewBox="0 0 24 24"><use href="#pause-24"/></svg>';
 
 function normalizePlayer(player) {
+    for (const [selector, classes] of [
+        ['.audioEntry', ['audio_row']],
+        ['.audioEntryWrapper', ['audio_row__inner']],
+        ['.playerButton', ['audio_row__cover']],
+        ['.status', ['audio_row__performer_title']],
+        ['.performer', ['audio_row__performers']],
+        ['.title', ['audio_row__title']],
+        ['.mini_timer', ['audio_row__info']],
+        ['.nobold', ['audio_row__duration']],
+        ['.buttons', ['audio_acts']],
+    ]) {
+        player.querySelector(selector)?.classList.add(...classes);
+    }
     const icon = player.querySelector('.playerButton .playIcon');
     if (icon && !icon.querySelector('.playGlyph')) {
         icon.innerHTML = PLAY_GLYPHS;
+    }
+    const add = player.querySelector('.buttons .add-icon');
+    if (add && !add.querySelector('.audio_glyph')) {
+        add.innerHTML = '<svg class="audio_glyph" aria-hidden="true"><use href="#audio-row-add"/></svg>';
+    }
+    const download = player.querySelector('.buttons .download-icon');
+    if (download && !download.querySelector('.audio_glyph')) {
+        download.innerHTML =
+            '<svg class="audio_glyph audio_download_glyph_classic" viewBox="0 0 16 16" aria-hidden="true"><use href="#download-outline-16"/></svg>' +
+            '<svg class="audio_glyph audio_download_glyph_2018" viewBox="0 0 24 24" aria-hidden="true"><use href="#download-24"/></svg>';
     }
     player.querySelectorAll('.selectableTrack').forEach(normalizeTrack);
 }
@@ -23,7 +47,8 @@ function normalizeTrack(track) {
     let loadProgress = track.querySelector(':scope > .selectableTrackLoadProgress');
     const wrap = track.querySelector(':scope > .selectableTrackSlider');
 
-    const expected = [rail, loadProgress, played, slider].filter(Boolean);
+    const hint = track.querySelector(':scope > .audio_player_hint');
+    const expected = [rail, loadProgress, played, slider, hint].filter(Boolean);
     const children = [...track.children];
     if (
         !wrap
@@ -62,7 +87,7 @@ function normalizeTrack(track) {
         }
     }
 
-    track.replaceChildren(...[rail, loadProgress, played, slider].filter(Boolean));
+    track.replaceChildren(...[rail, loadProgress, played, slider, hint].filter(Boolean));
 }
 
 export function installAudioNormalizer() {

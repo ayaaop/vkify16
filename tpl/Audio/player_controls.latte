@@ -1,0 +1,63 @@
+{var $tidy = $tidy ?? false}
+<div n:class="bigPlayer, ctx_place, audio_page_player, audio_page_player2, $tidy ? tidy" n:attr="data-audio-player => $surface ?? 'page'">
+    <div class="bigPlayerWrapper">
+        <div class="audio_page_player__cover" aria-hidden="true"><svg width="24" height="24"><use href="#audio-cover"/></svg></div>
+        <div class="playButtons audio_page_player_ctrl">
+            <button type="button" class="playButton musicIcon audio_page_player_play" aria-label="{_play_tip}" data-title="{_play_tip} [Space]" onmouseover="{='showTitle(this, null, null, {dir: "up"})'|noescape}"><span class="playIcon icon"><svg class="audio_glyph" aria-hidden="true"><use href="#audio-play"/></svg><svg class="audio_glyph audio_glyph_active" aria-hidden="true"><use href="#audio-pause"/></svg></span></button>
+                
+            <div class="arrowsButtons">
+                <button type="button" class="backButton musicIcon audio_page_player_prev" aria-label="{_back}" data-title="" onmouseover="{='showTitle(this, null, null, {dir: "up"})'|noescape}"><svg class="audio_glyph" aria-hidden="true"><use href="#audio-prev"/></svg></button>
+                <button type="button" class="nextButton musicIcon audio_page_player_next" aria-label="{_next}" data-title="" onmouseover="{='showTitle(this, null, null, {dir: "up"})'|noescape}"><svg class="audio_glyph" aria-hidden="true"><use href="#audio-next"/></svg></button>
+            </div>
+        </div>
+
+        <div class="trackPanel audio_page_player_ctrl audio_page_player_track audio_page_player_track_wrap">
+            <div class="trackInfo audio_page_player_track_info_wrap">
+                <div class="trackName audio_page_player_title">
+                    <span class="trackPerformers audio_page_player_title_performer">
+                        <a>{_track_unknown}</a>
+                    </span><i class="audio_page_player_title_separator" aria-hidden="true"> — </i>
+                    <span class="audio_page_player_title_song"><span class="audio_page_player_title_song_title">{_track_noname}</span></span>
+                </div>
+
+                <div class="timer audio_page_player_duration">
+                    <span class="time">00:00</span>
+                    <span>/</span>
+                    <button type="button" class="elapsedTime">-00:00</button>
+                </div>
+            </div>
+
+            <div class="track audio_page_player_track_slider">
+                <div class="selectableTrack">
+                    <div class="selectableTrackRail"></div>
+                    <div class='selectableTrackLoadProgress'>
+                        <div class="load_bar"></div>
+                    </div>
+                    <div class="selectableTrackPlayed"></div>
+                    <div class="slider"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="volumePanel audio_page_player_volume_wrap">
+            <div class="volumePanelTrack audio_page_player_volume_slider">
+                <div class="selectableTrack">
+                    <div class="selectableTrackRail"></div>
+                    <div class="selectableTrackPlayed"></div>
+                    <div class="slider"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="additionalButtons audio_page_player_ctrl audio_page_player_btns">
+            <button type="button" class="repeatButton musicIcon" aria-label="{_repeat_tip}" aria-pressed="false" onmouseover="{='showTitle(this, null, null, {dir: "up", align: "end"})'|noescape}" data-title="{_repeat_tip} [R]"><svg class="audio_glyph" aria-hidden="true"><use href="#audio-repeat"/></svg><svg class="audio_glyph audio_glyph_active" aria-hidden="true"><use href="#audio-repeat-on"/></svg></button>
+            <button type="button" class="shuffleButton musicIcon" aria-label="{_shuffle_tip}" onmouseover="{='showTitle(this, null, null, {dir: "up", align: "end"})'|noescape}" data-title="{_shuffle_tip}"><svg class="audio_glyph" aria-hidden="true"><use href="#audio-shuffle"/></svg><svg class="audio_glyph audio_glyph_active" aria-hidden="true"><use href="#audio-shuffle-on"/></svg></button>
+			<form name="status_popup_form" style="display: none !important;">
+				<input type="text" name="status" size="50" value="{$thisUser->getStatus()}">
+				<input type="checkbox" name="broadcast" n:attr="checked => $thisUser->isBroadcastEnabled()">
+				<input type="hidden" name="hash" value="{$csrfToken}">
+			</form>
+			<button type="button" class="statusButton musicIcon{if $thisUser->isBroadcastEnabled()} pressed{/if}" aria-label="{_broadcast_audio}" onmouseover="{='showTitle(this, null, null, {dir: "up", align: "end"})'|noescape}" data-title="{_broadcast_audio}"><svg class="audio_glyph" aria-hidden="true"><use href="#audio-broadcast"/></svg></button>
+        </div>
+    </div>
+</div>

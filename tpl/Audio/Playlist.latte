@@ -20,7 +20,7 @@
             "url": {$playlist->getURL()}
         }
     </script>
-    <link rel="stylesheet" href="/themepack/{$theme->getId()}/{$theme->getVersion()}/resource/css/playlist.css" data-vkify-route-style="playlist" />
+    <link rel="stylesheet" href="/themepack/{$theme->getId()}/{$theme->getVersion()}/resource/css/media/playlist.css" data-vkify-route-style="playlist" />
 {/block}
 
 {block content}
@@ -31,12 +31,14 @@
         window.__current_page_audio_context = {
             name: 'playlist_context',
             entity_id: {$playlist->getId()},
+            title: {$playlist->getName()},
+            cover: {$cover ? $cover->getURLBySizeId('xsmall') : null},
             page: {$page}
         }
     </script>
-    {var $playlistAudios = $audios ?? iterator_to_array($playlist->fetch($page, 10))}
+    {var $isCommentsView = ($act ?? 'audios') === 'comments'}
+    {var $playlistAudios = $isCommentsView ? [] : ($audios ?? iterator_to_array($playlist->fetch($page, 10)))}
     {var $playlistSort = $sort ?? ($_GET['sort'] ?? 'asc')}
-    {var $playlistComments = $comments ?? iterator_to_array($playlist->getComments($page, null, $playlistSort == 'asc' ? 'ASC' : 'DESC'))}
     <div class="_playlist_page_content_block">
         {include "../components/page_crumb_header.latte", crumbs: [
             ['href' => $owner->getURL(), 'title' => $owner->getCanonicalName()],
@@ -94,7 +96,7 @@
                             <span class="action_label">{tr('mobile_like')}</span>
                             <span class="action_count">{if $likesCount > 0}{$likesCount}{/if}</span>
                         </a>
-                        <a class="action_button post_reply" href="#replies" onclick="document.getElementById('replies')?.scrollIntoView({ behavior: 'smooth' }); return false;">
+                        <a class="action_button post_reply" href="/playlist{$playlist->getPrettyId()}?act=comments" onclick="openPlaylistComments({=json_encode($playlist->getPrettyId())|noescape}, event); return false;">
                             <svg class="action_icon"><use class="i16" href="#comment-14"/><use class="i18" href="#comment-outline-24"/></svg>
                             <span class="action_label">{_comments}</span>
                             <span class="action_count">{if $cCount > 0}{$cCount}{/if}</span>
@@ -121,12 +123,12 @@
                     </div>
                 </div>
 
-                <div class="AudioPlaylistSnippet__body">
+                <div class="AudioPlaylistSnippet__body" n:if="!$isCommentsView">
                     <button n:if="$count >= 1" class="AudioPlaylistSnippet__actionButton ActionButton--shuffle" id="playlistShuffleBtn">
                         <span class="ActionButton--shuffle__text">{=vkifyTr('shuffle_all')|noescape}</span>
                     </button>
 
-                    <div class="AudioPlaylistSnippet__list audiosContainer scroll_container infContainer">
+                    <div class="AudioPlaylistSnippet__list audiosContainer scroll_container infContainer" data-playlist-cover="{$cover ? $cover->getURLBySizeId('xsmall') : ''}">
                         {if $count < 1}
                             {include "../components/content_error.latte", icon => "no_music.svg", description => tr("empty_playlist")}
                         {else}  
@@ -149,11 +151,14 @@
         </div>
     </div>
 
-    <div class="AudioPlaylistSnippet__comments">
-        {include "../components/comments.latte",
-            comments => $playlistComments, count => $cCount, page => $page,
-            model => "audio_playlists", parent => $playlist, sort => $playlistSort, readOnly => ($readOnly ?? false)}
-    </div>
+    {if $isCommentsView}
+        {var $playlistComments = $comments ?? iterator_to_array($playlist->getComments($page, null, $playlistSort == 'asc' ? 'ASC' : 'DESC'))}
+        <div class="AudioPlaylistSnippet__comments">
+            {include "../components/comments.latte",
+                comments => $playlistComments, count => $cCount, page => $page,
+                model => "audio_playlists", parent => $playlist, sort => $playlistSort, readOnly => ($readOnly ?? false)}
+        </div>
+    {/if}
 
     <script>
         (function() {

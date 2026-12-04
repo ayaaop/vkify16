@@ -15,9 +15,13 @@
   @param extra        (optional) HTML content or button after the tabs
   @param white        (optional) Boolean, if true use white background
   @param additionalCssClass (optional) Additional CSS classes
+  @param tabsCssClass (optional) Additional CSS classes for the tab list
+  @param followLink   (optional) Follow the original link after the slider animation
+  @param tabsLabel    (optional) Accessible label for the tab list
 *}
 <h2 class="page_block_h2 tabs_header {$additionalCssClass ?? ''}">
-  <ul class="ui_tabs clear_fix {if !isset($white)} ui_tabs_header{/if}" id="{=$id ?? 'apps_top_tabs'}">
+  <ul class="ui_tabs clear_fix {if !isset($white)} ui_tabs_header{/if} {$tabsCssClass ?? ''}" id="{=$id ?? 'apps_top_tabs'}"
+      n:attr="data-tab-slider-follow-link => ($followLink ?? false) ? 'true' : null, aria-label => $tabsLabel ?? null">
     {foreach $tabs as $tab}
       <li{if isset($tab['id'])} id="{$tab['id']}"{/if}>
         <a class="ui_tab{if !empty($tab['active'])} ui_tab_sel{/if}" href="{$tab['url']}"{if isset($tab['attrs'])} {foreach $tab['attrs'] as $attr => $val}{$attr}="{$val}" {/foreach}{/if}>

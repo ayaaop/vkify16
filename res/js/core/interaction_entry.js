@@ -92,7 +92,8 @@
     window.initVKGraffiti.__vkifyIsGraffitiStub = true;
     window.vkifyGraffiti.__vkifyIsGraffitiStub = true;
 
-    lazy('showAudioUploadPopup', () => stManager.add('js/media/audio_upload.js'));
+    lazy('showAudioUploadPopup', () => stManager.add({ url: 'js/media/audio_upload.js', module: true }));
+    lazy('openPlaylistComments', () => stManager.add({ url: 'js/media/audio_upload.js', module: true }));
     lazy('vkifyDocEdit', () => stManager.add('js/media/docs.js'), null, true);
 
     function lazyViewer(ViewerClass, method, files, canOpen) {

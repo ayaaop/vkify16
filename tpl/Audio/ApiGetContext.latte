@@ -2,6 +2,6 @@
 <input type="hidden" name="pagesCount" value="{$pagesCount}">
 <input type="hidden" name="page" value="{$page}">
 
-{foreach $audios as $audio} 
-    {include "player.latte", audio => $audio, hideButtons => true}
+{foreach $audios as $audio}
+    {include "player.latte", audio => $audio, hideButtons => ($_POST['vkifyTrackActions'] ?? '') !== '1'}
 {/foreach}

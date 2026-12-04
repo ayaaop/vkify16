@@ -348,3 +348,21 @@
 	border-bottom-left-radius: var(--page-border-radius);
 	border-bottom-right-radius: var(--page-border-radius);
 }
+
+/* comments dialog */
+.ovk-diag-cont.playlist_comments {
+	width: min(640px, calc(100vw - 32px));
+}
+.playlist_comments.ovk-msg-sheet .ovk-diag-body {
+	padding: 0 !important;
+}
+.playlist_comments_mount .pr {
+	display: block;
+	margin: 0 auto;
+	padding: 48px 0;
+}
+.playlist_comments .playlist_comments_mount .page_block {
+	background: transparent;
+	box-shadow: none;
+	border-radius: 0;
+}

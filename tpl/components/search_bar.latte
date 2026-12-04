@@ -16,6 +16,7 @@
   @param autocomplete     (optional) Form autocomplete attribute, defaults to 'off'
   @param onsubmit         (optional) Form onsubmit handler
   @param hidden_fields    (optional) Array of name=>value pairs for hidden inputs
+  @param submit_class     (optional) Class for a visible search button
 *}
 
 {var $search_id = $id ?? 'ui_search'}
@@ -34,7 +35,7 @@
 {var $search_onsubmit = $onsubmit ?? ''}
 {var $search_hidden_fields = $hidden_fields ?? []}
 
-<div class="ui_search {if $search_input_value == ''} ui_search_field_empty{/if} {$search_class}" id="{$search_id}">
+<div class="ui_search {ifset $submit_class}ui_search_new{/ifset} {if $search_input_value == ''}ui_search_field_empty{/if} {$search_class}" id="{$search_id}">
   <div class="ui_search_input_block">
     <form autocomplete="{$search_autocomplete}" action="{$search_action}" method="get" {if $search_onsubmit} onsubmit="{$search_onsubmit}"{/if} {if $search_form_id} id="{$search_form_id}"{/if}{if $search_form_class} class="{$search_form_class}"{/if}{if $search_name} name="{$search_name}"{/if}>
       {if $search_section}
@@ -43,8 +44,12 @@
       {foreach $search_hidden_fields as $hf_name => $hf_value}
         <input name="{$hf_name}" type="hidden" value="{$hf_value}">
       {/foreach}
+      {ifset $submit_class}
+        <button type="submit" class="ui_search_button_search {$submit_class}" aria-label="{_header_search}"><svg class="ui_search_glyph" width="24" height="24" aria-hidden="true"><use href="#ui-search-24"/></svg></button>
+        <div class="ui_search_input_inner">
+      {/ifset}
       <input type="text" class="ui_search_field" name="{$search_input_name}"{if $search_input_value} value="{$search_input_value}"{/if} autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="{$search_placeholder}"{if $search_input_title} title="{$search_input_title}"{/if}{if $search_input_maxlength} maxlength="{$search_input_maxlength}"{/if}>
-      <input type="submit" style="display: none;">
+      {ifset $submit_class}</div>{else}<input type="submit" hidden>{/ifset}
     </form>
     <div class="ui_search_reset" title="Clear search"></div>
   </div>

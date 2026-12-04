@@ -1,0 +1,20 @@
+{if !empty($friendsAudios)}
+    {var $friendsMenuItems = []}
+    {foreach $friendsAudios as $friend}
+        {breakIf $iterator->counter > 5}
+        {var $friendsMenuItems[] = [
+            'url'            => '/audios' . $friend->getRealId(),
+            'title'          => $friend->getCanonicalName(),
+            'translate'      => false,
+            'avatar'         => $friend->getAvatarURL(),
+            'additionalInfo' => ($audioStatus ?? null) ? $audioStatus->getName() : tr('audios_count', $friend->getAudiosCollectionSize()),
+            'isRich'         => true
+        ]}
+    {/foreach}
+    {include "../components/ui_rmenu.latte",
+        items => $friendsMenuItems,
+        additionalCssClass => 'show_as_menu_on_mobile friends_audio_list',
+        id => $friendMenuId ?? 'friends_audio_list',
+        autoExpand => !isset($friendMenuId)
+    }
+{/if}

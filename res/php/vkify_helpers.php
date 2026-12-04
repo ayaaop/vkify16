@@ -3,6 +3,12 @@
 declare(strict_types=1);
 
 if (!function_exists('vkifyGroupStatsGraphData')) {
+    function vkifyAudioPlaylistPreview(int $ownerId): array
+    {
+        $audios = new \openvk\Web\Models\Repositories\Audios();
+        return iterator_to_array($audios->getPlaylistsByEntityId($ownerId, 0, 5), false);
+    }
+
     function vkifyGroupStatsGraphData(?array $stats): array
     {
         $lines = [];

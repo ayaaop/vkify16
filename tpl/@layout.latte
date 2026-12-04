@@ -106,8 +106,8 @@
                             <div id="search_box_fr">
                                 <form id="search_form" action="/search" method="get">
                                     <div id="search_and_one_more_wrapper">
-                                                                                <svg class="ui_search_glyph" width="24" height="24" aria-hidden="true"><use href="#ui-search-24"/></svg>
-<input n:attr="value => $_REQUEST['q'] ?? NULL" autocomplete="off" type="search" maxlength="79" name="q" placeholder="{tr("header_search")}" title="{tr("header_search")} [Alt+Shift+F]" accesskey="f">
+                                        <svg class="ui_search_glyph" width="24" height="24" aria-hidden="true"><use href="#ui-search-24"/></svg>
+                                        <input n:attr="value => $_REQUEST['q'] ?? NULL" autocomplete="off" type="search" maxlength="79" name="q" placeholder="{tr("header_search")}" title="{tr("header_search")} [Alt+Shift+F]" accesskey="f">
                                     </div>
                                     <button class="search_box_button">
                                         <span>{tr("header_search")}</span>
@@ -131,9 +131,9 @@
                                         <div class="top_nav_btn_icon"></div>
                                     </a>
                                     <div class="top_audio_player" id="top_audio_player">
-                                        <div class="top_audio_player_btn top_audio_player_prev"><div class="top_audio_player_btn_icon"></div></div>
-                                        <div class="top_audio_player_btn top_audio_player_play _top_audio_player_play"><div class="top_audio_player_btn_icon"></div></div>
-                                        <div class="top_audio_player_btn top_audio_player_next"><div class="top_audio_player_btn_icon"></div></div>
+                                        <button type="button" class="top_audio_player_btn top_audio_player_prev" aria-label="{_back}"><span class="top_audio_player_btn_icon"></span></button>
+                                        <button type="button" class="top_audio_player_btn top_audio_player_play _top_audio_player_play" aria-label="{_play_tip}"><span class="top_audio_player_btn_icon"></span></button>
+                                        <button type="button" class="top_audio_player_btn top_audio_player_next" aria-label="{_next}"><span class="top_audio_player_btn_icon"></span></button>
                                         <a class="top_audio_player_title_wrap" href="/audios{$thisUser->getId()}" aria-label="{_my_audios}" accesskey="m">
                                             <div class="top_audio_player_title"></div>
                                         </a>
@@ -348,6 +348,10 @@
                 </div>
             </div>
             {include "components/cookies.latte"}
+        <template n:ifset="$thisUser" id="vkify_audio_layer_player">
+            {include "Audio/player_controls.latte", surface => 'layer'}
+        </template>
+
         {include "_includeJS.latte", section => 'stock'}
         
         <script>

@@ -9,6 +9,158 @@
 .ovk-diag-body .audio_pl_edit_box .audios_tab_content.ape_content_list {
   padding: 25px 25px 0;
 }
+.audio_pl_edit_box.attachment_selector [hidden] {
+  display: none;
+}
+.audio_pl_edit_box .ape_add_pl_audios_btn,
+.audio_pl_edit_box .ape_pl_item {
+  display: block;
+  width: 100%;
+  position: relative;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.audio_pl_edit_box .ape_add_pl_audios_btn {
+  width: calc(100% + 50px);
+  margin: 12px -25px 0;
+  padding: 16px 68px;
+}
+.audio_pl_edit_box .ape_playlist_list {
+  margin: 12px -25px 0;
+}
+.audio_pl_edit_box .ape_pl_item {
+  padding: 0 20px;
+}
+.audio_pl_edit_box .ape_pl_item_inner {
+  display: flex;
+  align-items: baseline;
+  padding: 16px 60px 16px 47px;
+  border-bottom: 1px solid var(--border-color);
+}
+.audio_pl_edit_box .ape_pl_item:last-child .ape_pl_item_inner {
+  border-bottom-color: transparent;
+}
+.audio_pl_edit_box .ape_pl_title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.audio_pl_edit_box .ape_pl_size {
+  flex-shrink: 0;
+  margin-inline-start: 7px;
+  color: var(--text-color--secondary);
+}
+.audio_pl_edit_box .ape_add_pl_audios_btn:hover,
+.audio_pl_edit_box .ape_pl_item:hover {
+  background-color: var(--audio-background-color--secondary);
+}
+.audio_pl_edit_box .ape_add_pl_audios_btn::before,
+.audio_pl_edit_box .ape_pl_item::before,
+.audio_pl_edit_box .ape_add_pl_audios_btn::after,
+.audio_pl_edit_box .ape_pl_item::after {
+  content: "";
+  width: 24px;
+  height: 24px;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: var(--text-color--secondary);
+  mask: url(../../icons/audio_playlist_row.svg) center no-repeat;
+  pointer-events: none;
+}
+.audio_pl_edit_box .ape_add_pl_audios_btn::before,
+.audio_pl_edit_box .ape_pl_item::before {
+  inset-inline-start: 31px;
+  background-color: var(--accent-color--secondary);
+}
+.audio_pl_edit_box .ape_add_pl_audios_btn::after,
+.audio_pl_edit_box .ape_pl_item::after {
+  mask-image: url(../../icons/audio_playlist_chevron.svg);
+}
+.audio_pl_edit_box .ape_add_pl_audios_btn::after {
+  inset-inline-end: 32px;
+}
+.audio_pl_edit_box .ape_pl_item::after {
+  inset-inline-end: 21px;
+}
+.ovk-diag-body:has(> .audio_atp_content) {
+  padding: 0 !important;
+}
+.audio_atp_list {
+  max-height: min(360px, 50vh);
+  overflow: auto;
+}
+.audio_atp_content .ape_pl_item {
+  box-sizing: border-box;
+  margin-top: -1px;
+  border-top: 1px solid transparent;
+}
+.audio_atp_content .ape_pl_item:hover {
+  border-top-color: var(--border-color);
+  box-shadow: inset 0 -1px var(--border-color);
+}
+.audio_atp_content .ape_pl_item:hover .ape_pl_item_inner {
+  border-bottom-color: transparent;
+}
+.audio_atp_content .ape_pl_item_inner {
+  overflow: visible;
+}
+.audio_atp_content .ape_pl_title {
+  max-width: 270px;
+}
+.audio_atp_content .ape_pl_item::before {
+  top: 13px;
+  transform: none;
+  background-color: var(--text-color--quaternary);
+}
+.audio_atp_content .ape_pl_item::after {
+  display: none;
+}
+.audio_atp_groups .ape_pl_item::before {
+  display: none;
+}
+.audio_atp_groups .ape_pl_item_inner {
+  padding-inline-start: 11px;
+}
+.audio_atp_list .ape_check {
+  display: block;
+  float: inline-end;
+  padding: 15px 10px 0;
+}
+.audio_atp_list .ape_check input {
+  position: absolute;
+  opacity: 0;
+}
+.audio_atp_list .ape_check_icon {
+  display: block;
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--text-color--quaternary);
+  border-radius: 50%;
+  color: transparent;
+  pointer-events: none;
+}
+.audio_atp_list input:checked + .ape_check_icon {
+  border: 0;
+  background: var(--accent-color--secondary);
+  color: var(--accent-text-color);
+}
+.audio_atp_list input:focus-visible + .ape_check_icon {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
+}
+.audio_atp_content > button,
+.audio_atp_status:not(:empty) {
+  margin: 12px 20px;
+}
+.audio_atp_status:empty {
+  display: none;
+}
 .audios_search_container .audio_search_type {
 	position: absolute;
 	top: 50%;
@@ -37,6 +189,9 @@
   box-sizing: border-box;
   padding: 20px;
   margin: 0 -25px;
+}
+.ovk-diag-body .audio_pl_edit_box .ape_playlist_browser + .audiosInsert.ape_item_list {
+  padding-top: 0;
 }
 .audio_pl_edit_box .ape_audio_item_wrap.audio_attachment_header {
   position: relative;

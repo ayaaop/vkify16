@@ -1,4 +1,5 @@
 {var $tabMenuItems = []}
+{var $otherCatalog = ($horizontal ?? false) && !$isMy && in_array($mode, ['list', 'playlists'], true)}
 
 {* Own user tabs *}
 {if isset($thisUser)}
@@ -23,6 +24,16 @@
         'id'     => $mode === 'uploaded' ? 'used' : null
     ]}
 
+    {var $playlistsTab = [
+        'url'    => '/playlists' . $thisUser->getId(),
+        'title'  => 'my_playlists',
+        'active' => $mode === 'playlists' && $ownerId == $thisUser->getId(),
+        'id'     => ($mode === 'playlists' && $ownerId == $thisUser->getId()) ? 'used' : null
+    ]}
+    {if $horizontal ?? false}
+        {var $tabMenuItems[] = $playlistsTab}
+    {/if}
+
     {var $tabMenuItems[] = [
         'url'    => '/search?section=audios',
         'title'  => 'audio_new',
@@ -39,12 +50,9 @@
 
     {var $tabMenuItems[] = ['isSeparator' => true]}
 
-    {var $tabMenuItems[] = [
-        'url'    => '/playlists' . $thisUser->getId(),
-        'title'  => 'my_playlists',
-        'active' => $mode === 'playlists' && $ownerId == $thisUser->getId(),
-        'id'     => ($mode === 'playlists' && $ownerId == $thisUser->getId()) ? 'used' : null
-    ]}
+    {if !($horizontal ?? false)}
+        {var $tabMenuItems[] = $playlistsTab}
+    {/if}
 
     {var $tabMenuItems[] = [
         'url'    => '/audios/newPlaylist',
@@ -69,6 +77,7 @@
             ? [
                 'url'     => '/player/upload?gid=' . abs($ownerId),
                 'class'   => 'addAudioSmall',
+                'forGroup' => true,
                 'content' => '<div class="addIcon"></div>',
                 'onclick' => 'showAudioUploadPopup({ ownerId: ' . $ownerId . ' }); return false;'
             ]
@@ -89,38 +98,49 @@
             'url'    => '/audios/newPlaylist?gid=' . abs($ownerId),
             'title'  => 'new_playlist',
             'active' => false,
+            'forGroup' => true,
             'onclick' => 'return showNewPlaylistModal(event, ' . abs($ownerId) . ');'
         ]}
     {/if}
 
 {/if}
 
+{if $horizontal ?? false}
+    {var $catalogTabs = []}
+    {foreach $tabMenuItems as $item}
+        {continueIf $item['isSeparator'] ?? false}
+        {continueIf isset($item['onclick'])}
+        {continueIf $otherCatalog && in_array($item['title'], ['my_music', 'my_audios_small_uploaded', 'my_playlists', 'audio_new', 'audio_popular'], true)}
+        {var $catalogTabs[] = [
+            'url' => $item['url'],
+            'title' => tr($item['title']),
+            'translate' => false,
+            'active' => $item['active'],
+            'attrs' => ['aria-current' => $item['active'] ? 'page' : 'false']
+        ]}
+    {/foreach}
+    {include "../components/page_tabs_header.latte", tabs => $catalogTabs, white => $white ?? null, id => 'audio_catalog_tabs', additionalCssClass => 'audio_catalog_tab_header', tabsCssClass => 'audio_catalog_tabs', followLink => true, tabsLabel => tr('audios')}
+    <div class="audio_catalog_actions">
+        {foreach $tabMenuItems as $item}
+            {continueIf $otherCatalog && !($item['forGroup'] ?? $item['extraItem']['forGroup'] ?? false)}
+            {if isset($item['onclick'])}
+                <a class="audio_catalog_new_playlist" href="{$item['url']}" onclick="{$item['onclick']}" aria-label="{_$item['title']}" data-title="{_$item['title']}" onmouseover="showTitle(this)"><svg width="24" height="24" aria-hidden="true"><use href="#audio-new-playlist"/></svg></a>
+            {/if}
+        {/foreach}
+        {foreach $tabMenuItems as $item}
+            {continueIf $otherCatalog && !($item['forGroup'] ?? $item['extraItem']['forGroup'] ?? false)}
+            {if isset($item['extraItem'])}
+                {var $upload = $item['extraItem']}
+                <a class="audio_catalog_upload" href="{$upload['url']}" onclick="{$upload['onclick']}" aria-label="{_upload_audio}" data-title="{_upload_audio}" onmouseover="showTitle(this)"><svg width="26" height="19" aria-hidden="true"><use href="#audio-upload"/></svg></a>
+            {/if}
+        {/foreach}
+    </div>
+{else}
 {include "../components/ui_rmenu.latte",
     items => $tabMenuItems,
     additionalCssClass => 'show_as_menu_on_mobile audio_tabs',
     id => 'audio_tabs'
 }
 
-{* Friends audios *}
-{if $friendsAudios}
-    {var $friendsMenuItems = []}
-
-    {foreach $friendsAudios as $friend}
-        {if $iterator->counter <= 5}
-            {var $friendsMenuItems[] = [
-                'url'            => '/audios' . $friend->getRealId(),
-                'title'          => $friend->getCanonicalName(),
-                'translate'      => false,
-                'avatar'         => $friend->getAvatarURL(),
-                'additionalInfo' => ($audioStatus ?? null) ? $audioStatus->getName() : tr('audios_count', $friend->getAudiosCollectionSize()),
-                'isRich'         => true
-            ]}
-        {/if}
-    {/foreach}
-
-    {include "../components/ui_rmenu.latte",
-        items => $friendsMenuItems,
-        additionalCssClass => 'show_as_menu_on_mobile friends_audio_list',
-        id => 'friends_audio_list'
-    }
+{include 'friends.latte'}
 {/if}

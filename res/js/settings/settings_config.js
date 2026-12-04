@@ -108,17 +108,38 @@
 
     vkify.registerSetting('darkMode', false, 'vkify16_darkmode');
     vkify.registerSetting('mode2018', false, 'vkify16_2018mode');
+    vkify.registerSetting('audioArtwork', false, 'vkify16_itunes_artwork');
     vkify.registerSetting('vkGraffiti', false, 'vkify16_graffiti');
     vkify.registerSetting('ovkHat', true, 'ovkhat');
     vkify.registerSetting('postViews', true, 'vkify16_postviews');
+    vkify.registerSetting('replyTree', true, 'vkify16_reply_tree');
 
     window.toggleDarkMode = function (enabled) {
-        toggleTheme(enabled, 'dark-mode', 'dark-mode-css', 'dark_mode.css');
+        toggleTheme(enabled, 'dark-mode', 'dark-mode-css', 'core/dark_mode.css');
     };
 
+    function refreshLiveMessengerChrome() {
+        const im = window.im;
+        const page = im?.getTab?.('messenger')?.render_class;
+        if (!page?.container?.isConnected || typeof im?.messenger?.update !== 'function') return;
+        try {
+            Promise.resolve(im.messenger.update()).catch((e) => vkify.warn('Messenger refresh failed:', e));
+        } catch (e) {
+            vkify.warn('Messenger refresh failed:', e);
+        }
+    }
+
     window.toggle2018Mode = function (enabled) {
-        toggleTheme(enabled, 'mode-2018', '2018-mode-css', '2018.css');
+        toggleTheme(enabled, 'mode-2018', '2018-mode-css', 'core/2018.css');
+        syncArtworkSetting();
+        refreshLiveMessengerChrome();
     };
+
+    function syncArtworkSetting() {
+        const option = document.getElementById('vkify_audio_artwork_setting');
+        if (option) option.hidden = !vkify.getSetting('mode2018');
+        vkify.musicPopup?.refreshArtwork?.();
+    }
 
     if (vkify.getSetting('darkMode')) {
         window.toggleDarkMode(true);
@@ -151,9 +172,12 @@
         };
         bindToggle('theme_mode', 'darkMode', window.toggleDarkMode);
         bindToggle('mode_2018', 'mode2018', window.toggle2018Mode);
+        bindToggle('audio_artwork', 'audioArtwork', syncArtworkSetting);
+        syncArtworkSetting();
         bindToggle('vkgraffiti', 'vkGraffiti', null);
         bindToggle('ovkhat', 'ovkHat', window.toggleOvkHat);
         bindToggle('post_views', 'postViews', window.togglePostViews);
+        bindToggle('reply_tree', 'replyTree');
     }
 
     vkify.onPageLifecycle('afterPageReady', bindSettingsToggles, 'after');

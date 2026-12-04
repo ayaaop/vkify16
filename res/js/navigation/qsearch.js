@@ -198,7 +198,7 @@ document.addEventListener('click', async (e) => {
         player.__resetContext();
         player.__container_node = tipList;
         player.connectionType = '.content_list';
-        player.context.object = { url, name: 'fasttip_search' };
+        player.context.object = { url, name: 'fasttip_search', preserveSelection: true };
         player.context.pagesCount = 1;
         player.context.playedPages = [1];
         tipList.querySelectorAll('.audioEmbed:not(.withdrawn):not(.processed)').forEach(row => {
@@ -219,7 +219,7 @@ document.addEventListener('click', async (e) => {
 
     if (!player.hasTrackWithId(id)) return;
     const changed = player.current_track_id != id;
-    if (changed) await player.setTrack(id);
+    if (changed) await player.setTrack(id, null, { preserveContext: !pageList });
     if (changed || player.audioPlayer.paused) {
         await player.play();
     } else {

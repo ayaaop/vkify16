@@ -7,7 +7,7 @@
     if (IS_IOS) {
         document.documentElement.classList.add('platform-ios');
         // ios.css ships separately so non-iOS devices never download it.
-        stManager.add({ url: 'css/ios.css', id: 'ios-css', after: 'vkify-mobile-css' }).catch(vkify.warn);
+        stManager.add({ url: 'css/core/ios.css', id: 'ios-css' }).catch(vkify.warn);
         // iOS only fires :active while a touch listener exists on the page.
         document.addEventListener('touchstart', () => {}, { passive: true });
     }
@@ -16,114 +16,114 @@
         window.vkify.updateDropdowns?.();
     });
 
-    function audioLyrics(player) {
-        const edit = player.querySelector('.edit-icon');
-        if (edit) return edit.dataset.lyrics || '';
-        const lyrics = player.querySelector('.lyrics')?.cloneNode(true);
-        if (!lyrics) return '';
-        lyrics.querySelectorAll('br').forEach(br => br.replaceWith('\n'));
-        return lyrics.textContent || '';
+    function syncCommentWriteBar(composer) {
+        const field = composer.querySelector('textarea[name="text"]');
+        const send = composer.querySelector('.comment-writebar-send');
+        if (!field || !send) return;
+        const hasText = Boolean(field.value.trim());
+        const hasAttachments = Boolean(composer.querySelector('.post-horizontal > *, .post-vertical > *'));
+        send.disabled = !hasText && !hasAttachments;
+        const authorName = composer.querySelector('.comment-author-name');
+        if (authorName) {
+            const asGroup = send.form.elements.namedItem('as_group')?.checked;
+            const name = composer.querySelector(`.comment-author-option[data-comment-author="${asGroup ? 'group' : 'user'}"] span`)?.textContent;
+            if (name && authorName.textContent !== name) authorName.textContent = name;
+        }
     }
 
-    async function openAudioPlaylist(player) {
-        const trackId = Number(player.dataset.realid);
-        const audios = await window.OVKAPI.call('audio.getById', { audios: trackId });
-        const audio = audios.items[0];
-        if (!audio) return;
-        const albumId = String(audio.album_id || '').split('_').pop();
-        if (!audio.editable) {
-            if (Number(albumId)) window.router.route('/playlist' + albumId);
+    for (const event of ['input', 'change', 'focusin', 'reset']) {
+        document.addEventListener(event, ({ target }) => {
+            const composer = target.closest?.('.comment-composer');
+            if (composer) queueMicrotask(() => syncCommentWriteBar(composer));
+        });
+    }
+
+    vkify.onPage(() => document.querySelectorAll('.comment-composer').forEach(syncCommentWriteBar));
+    const commentViewport = window.visualViewport;
+    let commentViewportFrame = 0;
+    const revealFocusedComment = () => {
+        if (commentViewportFrame) return;
+        commentViewportFrame = requestAnimationFrame(() => {
+            commentViewportFrame = 0;
+            const field = document.activeElement;
+            const composer = isMobileViewport() && (!commentViewport || Math.abs(commentViewport.scale - 1) <= 0.01)
+                && field?.matches('textarea, [contenteditable="true"]') && field.closest('.comment-composer');
+            if (!composer) {
+                document.body.style.removeProperty('--comment-keyboard-overlap');
+                return;
+            }
+            const top = commentViewport?.offsetTop ?? 0;
+            const bottom = top + (commentViewport?.height ?? window.innerHeight);
+            const inModal = composer.closest('.ovk-photo-view-dimmer, .ovk-msg-all');
+            document.body.style.setProperty('--comment-keyboard-overlap',
+                `${inModal ? 0 : Math.max(0, document.documentElement.clientHeight - bottom)}px`);
+            const rect = composer.getBoundingClientRect();
+            if (rect.bottom > bottom - 8 || field.getBoundingClientRect().top < top) {
+                composer.scrollIntoView({ block: 'end', inline: 'nearest', behavior: 'instant' });
+                if (!inModal) {
+                    const overlap = composer.getBoundingClientRect().bottom - bottom + 8;
+                    if (overlap > 0) window.scrollBy({ top: overlap, behavior: 'instant' });
+                }
+            }
+        });
+    };
+    document.addEventListener('focusin', revealFocusedComment);
+    document.addEventListener('focusout', revealFocusedComment);
+    commentViewport?.addEventListener('resize', revealFocusedComment);
+    commentViewport?.addEventListener('scroll', revealFocusedComment);
+    window.addEventListener('resize', revealFocusedComment);
+    vkify.observeDOM(mutations => {
+        const composers = new Set();
+        for (const { target, addedNodes } of mutations) {
+            const composer = target.closest?.('.comment-composer');
+            if (composer) composers.add(composer);
+            for (const node of addedNodes) {
+                if (node.matches?.('.comment-composer')) composers.add(node);
+                node.querySelectorAll?.('.comment-composer').forEach(item => composers.add(item));
+            }
+        }
+        composers.forEach(syncCommentWriteBar);
+    });
+
+    document.addEventListener('click', event => {
+        const authorControl = event.target.closest?.('.comment-author-toggle, .comment-author-option');
+        if (authorControl) {
+            const chooser = authorControl.closest('.comment-author-chooser');
+            const input = authorControl.form?.elements.namedItem('as_group');
+            if (!input || input.disabled) return;
+            const toggle = chooser.querySelector('.comment-author-toggle');
+            if (authorControl === toggle) {
+                for (const option of chooser.querySelectorAll('.comment-author-option')) {
+                    option.setAttribute('aria-pressed', String((option.dataset.commentAuthor === 'group') === input.checked));
+                }
+                // The photo viewer clips menus that extend below its docked composer.
+                chooser.classList.toggle('ui_actions_menu_top', isMobileViewport() || Boolean(chooser.closest('.pv_wrapper')));
+                window.uiActionsMenu?.toggle(chooser, null, { align: 'left' });
+                toggle.setAttribute('aria-expanded', String(chooser.classList.contains('shown')));
+            } else {
+                if ((authorControl.dataset.commentAuthor === 'group') !== input.checked) input.click();
+                toggle.focus();
+            }
             return;
         }
-
-        const albums = await window.OVKAPI.call('audio.getAlbums', {
-            count: 100,
-            owner_id: Number(player.dataset.ownerId) || audio.owner_id
-        });
-        const options = albums.items.map(album =>
-            `<option value="${Number(album.id)}" ${String(album.id) === albumId ? 'selected' : ''}>${escapeHtml(album.title)}</option>`
-        ).join('');
-        const msg = new CMessageBox({
-            title: tr('audio_edit_album'),
-            body: `<div><span>${tr('album')}</span> <select id="playlist_id"><option value="0">${tr('none')}</option>${options}</select></div>`,
-            buttons: [tr('ok'), tr('cancel')],
-            callbacks: [async () => {
-                try {
-                    await window.OVKAPI.call('audio.moveToAlbum', {
-                        do_link: 1,
-                        audio_ids: trackId,
-                        album_id: msg.getNode().find('#playlist_id').nodes[0].value
-                    });
-                } catch (error) {
-                    makeError(error.message);
-                }
-            }, () => {}]
-        });
-    }
+        const photoShortcut = event.target.closest?.('.comment-photo-shortcut');
+        if (photoShortcut) {
+            photoShortcut.closest('form')?.querySelector('#__photoAttachment')?.click();
+            return;
+        }
+        const trigger = event.target.closest?.('.comment-attach-trigger, .comment-composer .post_settings');
+        if (!trigger || isMobileViewport()) return;
+        if (trigger.matches('.comment-attach-trigger') && document.body.classList.contains('mode-2018')) {
+            if (event.detail === 0) {
+                window.uiActionsMenu?.toggle(trigger.parentElement, null, { autopos: true });
+            }
+            return;
+        }
+        window.uiActionsMenu?.toggle(trigger.parentElement, null, { align: 'left' });
+    });
 
     document.addEventListener('click', (e) => {
         if (!window.isMobile?.() || !(e.target instanceof Element)) return;
-        const trigger = e.target.closest('.audio_mobile_actions .mobile_actions_trigger');
-        if (trigger) {
-            e.preventDefault();
-            e.stopImmediatePropagation();
-            const wrap = trigger.closest('.audio_mobile_actions');
-            const player = wrap.closest('.audioEmbed');
-            const library = wrap.querySelector('[data-audio-action="library"]');
-            const libraryIcon = player.querySelector('.buttons > .remove-icon, .buttons > .add-icon');
-            if (library) {
-                library.hidden = !libraryIcon;
-                if (libraryIcon) library.textContent = tr(libraryIcon.classList.contains('remove-icon') ? 'remove' : 'add');
-            }
-            const removeGroup = wrap.querySelector('[data-audio-action="remove-group"]');
-            if (removeGroup) removeGroup.hidden = !player.querySelector('.buttons > .remove-icon-group');
-            const lyrics = wrap.querySelector('[data-audio-action="lyrics"]');
-            if (lyrics) lyrics.hidden = !audioLyrics(player);
-            document.querySelectorAll('.ui_actions_menu_wrap.shown').forEach(open => {
-                if (open !== wrap) window.uiActionsMenu.toggle(open, false, { immediate: true });
-            });
-            window.uiActionsMenu.toggle(wrap);
-            return;
-        }
-
-        const action = e.target.closest('.audio_mobile_actions [data-audio-action]');
-        if (action) {
-            e.preventDefault();
-            e.stopImmediatePropagation();
-            const wrap = action.closest('.audio_mobile_actions');
-            const player = wrap.closest('.audioEmbed');
-            window.uiActionsMenu.toggle(wrap, false, { immediate: true });
-            const type = action.dataset.audioAction;
-            if (player.dataset.readonly === '1' && ['copy', 'add-group', 'add-playlist', 'download'].includes(type)) return;
-            const icon = {
-                library: '.buttons > .remove-icon, .buttons > .add-icon',
-                'remove-group': '.buttons > .remove-icon-group',
-                download: '.buttons > .download-icon',
-                edit: '.buttons > .edit-icon',
-                report: '.buttons > .report-icon'
-            }[type];
-            if (icon) {
-                player.querySelector(icon)?.click();
-            } else if (type === 'lyrics') {
-                const msg = new CMessageBox({
-                    title: '',
-                    body: '',
-                    buttons: [tr('close')],
-                    callbacks: [() => {}]
-                });
-                const body = msg.getNode().find('.ovk-diag-body').nodes[0];
-                body.textContent = audioLyrics(player);
-                body.style.whiteSpace = 'pre-wrap';
-            } else if (type === 'copy') {
-                copyToClipboard(location.origin + '/audio' + player.dataset.prettyid);
-            } else if (type === 'playlist') {
-                openAudioPlaylist(player).catch(error => makeError(error.message));
-            } else if (type === 'add-group' || type === 'add-playlist') {
-                __showAudioAddDialog(Number(player.dataset.realid), type === 'add-playlist' ? 'playlist' : 'club');
-            }
-            return;
-        }
-
         const title = e.target.closest('.audioEmbed .title.withLyrics');
         if (title) {
             e.preventDefault();
@@ -231,7 +231,7 @@
             const touch = e.touches[0];
             const isOpen = body.classList.contains('menu-expanded');
             if (isOpen ? !e.target.closest?.('.sidebar') : (
-                touch.clientX > 24 || body.classList.contains('dimmed')
+                touch.clientX < 24 || touch.clientX > 56 || body.classList.contains('dimmed')
                 || e.target.closest?.('input, textarea, select, [contenteditable="true"]')
             )) return;
             drawerGesture = {
@@ -500,7 +500,8 @@
 
         const wrap = document.createElement('div');
         wrap.className = 'ui_actions_menu_wrap ui_actions_menu_no_chevron appbar-tabs-menu-wrap';
-        wrap.setAttribute('onclick', 'if (event.target.closest(\'.ui_actions_menu\')) return; uiActionsMenu.toggle(this, null, {align: \'left\', noChevron: true});');
+        wrap.setAttribute('onclick', 'if (event.target.closest(\'.ui_actions_menu\')) return; uiActionsMenu.toggle(this, null, {noChevron: true});');
+        wrap.dataset.align = IS_IOS ? 'center' : 'left';
 
         const menu = document.createElement('div');
         menu.className = 'ui_actions_menu appbar-tabs-menu';
