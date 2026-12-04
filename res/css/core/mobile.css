@@ -88,6 +88,7 @@
     }
     .layout {
         margin-bottom: 0 !important;
+        padding-bottom: var(--comment-keyboard-overlap, 0px);
     }
     .page_footer {
         display: none !important;
@@ -930,11 +931,187 @@
     .post_field_user_link {
         left: 16px;
     }
-    .composer.model_content_textarea:not(.shown) #wallAttachmentMenu {
+    .composer.model_content_textarea:not(.shown, .comment-composer) #wallAttachmentMenu {
         padding: 15px 16px;
     }
     .composer.model_content_textarea.shown .post-bottom-acts {
         padding: 16px;
+    }
+
+    #write.comment-composer {
+        --comment-writebar-row-height: 52px;
+        background: var(--page-background-color);
+        border-top: 1px solid var(--border-color);
+    }
+    .comments + .commentsTextFieldWrap #write.comment-composer,
+    #standaloneCommentBox #write.comment-composer {
+        border-top: 0;
+    }
+    .comment-composer > form {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: end;
+        padding-inline: 8px;
+    }
+    #write.comment-composer .post-buttons,
+    #write.comment-composer .post-bottom-acts,
+    #write.comment-composer .post-bottom-buttons {
+        display: contents !important;
+    }
+    .comment-composer :is(.comment-author-chooser, .post-replyto, .post-horizontal, .post-vertical) {
+        grid-column: 1 / -1;
+        margin: 0;
+    }
+    #write.comment-composer .comment-author-chooser {
+        display: block;
+        grid-row: 1;
+    }
+    #write.comment-composer .post-replyto { grid-row: 2; }
+    #write.comment-composer :is(.comment-author-chooser, .post-replyto:not(:empty)) {
+        margin: 0 -8px;
+        background: var(--page-background-color--secondary);
+        color: var(--text-color--secondary);
+        font-size: 13px;
+        line-height: 18px;
+    }
+    #write.comment-composer .post-replyto:not(:empty) {
+        display: flex;
+        padding: 0 12px;
+        align-items: center;
+        justify-content: space-between;
+        text-align: start;
+    }
+    #write.comment-composer .comment-reply-name {
+        display: inline !important;
+    }
+    .comment-composer :is(.comment-reply-name, .comment-author-toggle) {
+        color: var(--accent-color--secondary);
+    }
+    .comment-composer .comment-author-toggle {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        width: 100%;
+        min-height: 26px;
+        padding: 0 12px;
+        border: 0;
+        background: none;
+        font: inherit;
+        cursor: pointer;
+    }
+    .comment-author-name {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+    #write.comment-composer .post-replyto #remove_reply_button {
+        flex: none;
+        width: 28px;
+        height: 26px;
+        margin: 0 -6px 0 4px;
+    }
+    .comment-composer .post-horizontal { grid-row: 3; }
+    .comment-composer .post-vertical { grid-row: 4; }
+    .comment-composer :is(.post-horizontal, .post-vertical):empty,
+    .comment-composer .wall-comment-cancel,
+    .comment-composer .post_field_user_link,
+    .comment-composer .emoji_smile_icon_vector {
+        display: none;
+    }
+    #write.comment-composer #wallAttachmentMenu {
+        grid-area: 5 / 1;
+        position: relative;
+        inset: auto;
+        width: auto;
+        margin: 0;
+        padding: 0;
+        flex-direction: row;
+        overflow: visible;
+        z-index: auto;
+    }
+    #write.comment-composer #wallAttachmentMenu .comment-attachment-options > a {
+        display: flex;
+        align-items: center;
+    }
+    .comment-attachment-options .post-attach-menu__icon {
+        flex: none;
+    }
+    #write.comment-composer .textareas {
+        grid-area: 5 / 2;
+        display: flex;
+        align-items: end;
+        min-width: 0;
+        position: relative;
+    }
+    #write.comment-composer .content-editable-wrap {
+        flex: 1;
+        min-width: 0;
+    }
+    #write.comment-composer.model_content_textarea .textareas :is(textarea, .content-editable) {
+        box-sizing: border-box;
+        width: 100% !important;
+        min-height: 52px !important;
+        max-height: 120px;
+        margin: 0;
+        padding: 16px 8px;
+        overflow-y: auto;
+        border: 0;
+        background: transparent;
+        color: var(--text-color);
+        font-size: 16px;
+        line-height: 20px;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+    #write.comment-composer textarea {
+        field-sizing: content;
+    }
+    #write.comment-composer .emoji_picker_entrypoint {
+        position: static;
+    }
+    #write.comment-composer :is(.comment-attach-trigger, .emoji_picker_entrypoint, .comment-writebar-send) {
+        display: grid;
+        place-items: center;
+        box-sizing: border-box;
+        flex: 0 0 44px;
+        width: 44px;
+        height: var(--comment-writebar-row-height);
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--accent-color--secondary);
+        opacity: 1;
+        cursor: pointer;
+    }
+    #write.comment-composer .comment-attach-trigger::after {
+        content: none;
+    }
+    .comment-composer .comment-writebar-send {
+        grid-area: 5 / 3;
+    }
+    #write.comment-composer .comment-writebar-send:disabled {
+        color: var(--text-color--secondary);
+        cursor: default;
+    }
+    #write.comment-composer .post-opts-trigger {
+        display: none;
+    }
+    .platform-ios #write.comment-composer {
+        --comment-writebar-row-height: 54px;
+    }
+    .platform-ios #write.comment-composer .textareas {
+        margin-block: 8px;
+        border-radius: 18px;
+        border: 1px solid var(--border-color);
+        background: var(--page-background-color--secondary);
+    }
+    .platform-ios #write.comment-composer.model_content_textarea .textareas :is(textarea, .content-editable) {
+        min-height: 36px !important;
+        padding: 8px 0 8px 12px;
+    }
+    .platform-ios #write.comment-composer .emoji_picker_entrypoint {
+        height: 36px;
     }
 
     /* buttons */
@@ -3520,6 +3697,30 @@
         opacity: 0;
         pointer-events: none;
     }
+    .mobile-photo-comments.ovk-msg-fullscreen .ovk-diag-body {
+        padding: 0 !important;
+        overflow: hidden;
+    }
+    .mobile-photo-comments .pv_comments {
+        border: 0;
+    }
+    .mobile-photo-comments #standaloneCommentBox {
+        flex: none;
+    }
+    .mobile-photo-comments #replies {
+        display: flex;
+        flex-direction: column;
+        margin: 0;
+    }
+    .mobile-photo-comments .photo-comments-empty {
+        display: flex;
+        flex: 1;
+        justify-content: center;
+        align-items: center;
+    }
+    .mobile-photo-comments .pv_comments:has(.post.comment, .vkify-paginator) .photo-comments-empty {
+        display: none;
+    }
     .mobile-photo-footer .pv_desc {
         color: #fff!important;
         padding: 0 15px;
@@ -3644,7 +3845,7 @@
     .pv_wrapper:not(.mobile-photo-modal) :is(.pv_nav_left, .pv_nav_right) {
         display: none !important;
     }
-    .pv_wrapper .pv_comments {
+    .pv_wrapper:not(.mobile-photo-modal) .pv_comments {
         display: block;
     }
     .pv_comments #standaloneCommentBox {
@@ -4106,8 +4307,8 @@
         align-items: start;
      }
 
-     .reply_mobile_actions .ui_actions_menu {
-        --ui-actions-menu-distance: calc(10px * -1);
+    .reply_mobile_actions .ui_actions_menu {
+        --ui-actions-menu-distance: -10px;
      }
 
     /* message dropdown matches the action-menu surface and opening distance */

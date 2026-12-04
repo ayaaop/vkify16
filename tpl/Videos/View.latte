@@ -88,14 +88,14 @@
                     {if $canEdit ?? false}
                         {var $vDescPlain = $video->getDescription() ?? ''}
                         {if !empty($vDescPlain)}
-                            {include "../components/truncated_text.latte", html => $video->getDescription(), plain => $vDescPlain, limit => 500, isEditable => true, editUrl => "javascript:showEditVideoModal('" . $video->getPrettyId() . "')"}
+                            {include "../components/truncated_text.latte", text => $vDescPlain, limit => 500, isEditable => true, editUrl => "javascript:showEditVideoModal('" . $video->getPrettyId() . "')"}
                         {else}
                             <div class="pv_can_edit pv_desc_cont" data-edit-url="javascript:showEditVideoModal('{$video->getPrettyId()}')" role="button" tabindex="0">
                                 <span class="pv_no_description">{_no_description}</span>
                             </div>
                         {/if}
                     {else}
-                        {include "../components/truncated_text.latte", html => $video->getDescription(), limit => 500}
+                        {include "../components/truncated_text.latte", text => ($video->getDescription() ?? ''), limit => 500}
                     {/if}
                 </div>
             </div>

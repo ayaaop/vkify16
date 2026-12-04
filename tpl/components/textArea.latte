@@ -4,7 +4,6 @@
 {var $textAreaId = ($custom_id ?? NULL) === NULL ? $textAreaId : $custom_id}
 
 {var $attachMenuInTooltip = $attachMenuInTooltip ?? false}
-{var $isPostComposer = $postOpts ?? true}
 {var $docsEnabled = $docs ?? true}
 {var $notesEnabled = ($notes ?? false) === true}
 {var $graffitiEnabled = ($graffiti ?? false) === true}
@@ -18,11 +17,10 @@
 
 {var $hasClub = !is_null($club ?? NULL)}
 {var $canModifyClub = $hasClub && !is_null($thisUser ?? NULL) && $club->canBeModifiedBy($thisUser)}
-{var $clubAttachmentContext = $hasClub && ($canModifyClub || ($isPostComposer && ($owner ?? 0) < 0))}
+{var $clubAttachmentContext = $hasClub && ($canModifyClub || ($owner ?? 0) < 0)}
 {var $clubDataId = $clubAttachmentContext ? $club->getId() : null}
 {var $clubDataRealId = $clubAttachmentContext ? $club->getRealId() : null}
-{var $showGroupPostOpts = $isPostComposer && $canModifyClub && ($owner ?? 0) < 0}
-{var $showCommentAsGroup = !$isPostComposer && $canModifyClub}
+{var $showGroupPostOpts = $canModifyClub && ($owner ?? 0) < 0}
 {var $anonHide = $showGroupPostOpts}
 
 <div id="write" class="composer has_emoji_picker model_content_textarea" n:attr="data-id => isset($thisUser) ? $thisUser->getId() : null">
@@ -51,7 +49,7 @@
                         data => ['group-url' => $club->getURL()]}
                 {/if}
 
-                {if $anonEnabled && $isPostComposer && $anonUser}
+                {if $anonEnabled && $anonUser}
                     {include 'avatar.latte',
                         author => $anonUser,
                         size => 'miniscule',
@@ -73,13 +71,13 @@
                 class => "small-textarea",
                 style => "resize: none;"
             }
-            <div class="emoji_picker_entrypoint emoji_smile" role="button" n:attr="data-stickers => $isPostComposer ? '0' : null">
+            <div class="emoji_picker_entrypoint emoji_smile" role="button" data-stickers="0">
                 <div class="emoji_smile_icon_vector emoji_smile_icon"></div>
             </div>
         </div>
 
         <div id="post-buttons{$textAreaId}" class="post-buttons">
-            <div class="post-horizontal{if !$isPostComposer} post-horizontal--comment{/if}"></div>
+            <div class="post-horizontal"></div>
             <div class="post-vertical"></div>
             <div class="post-has-poll">{_poll}</div>
             <div class="post-has-geo"></div>
@@ -121,7 +119,6 @@
                                 <div class="post-attach-menu__icon"><svg width="12" height="14" viewBox="0 0 12 14"><use href="#menu-my-docs"/></svg></div>
                                 {_document}
                             </a>
-                            {if $isPostComposer}
                                 <a n:if="$notesEnabled" id="__notesAttachment" class="attach_note">
                                     <div class="post-attach-menu__icon"><svg width="12" height="14" viewBox="0 0 12 14"><use href="#menu-my-notes"/></svg></div>
                                     {_note}
@@ -138,10 +135,9 @@
                                     <div class="post-attach-menu__icon"><svg width="13" height="17" viewBox="0 0 13 17"><use href="#attach-geo"/></svg></div>
                                     {_geo_place}
                                 </a>
-                            {/if}
                         </div>
                         </div>
-                    {elseif $isPostComposer}
+                    {else}
                         <a id="__photoAttachment" class="attach_photo"
                            data-title="{_photo}" aria-label="{_photo}" role="button" onmouseover="showTitle(this)"
                            n:attr="data-club => $clubDataId">
@@ -184,47 +180,12 @@
                                 </a>
                             </div>
                         </div>
-                    {else}
-                        <a id="__photoAttachment" class="attach_photo"
-                           data-title="{_photo}" aria-label="{_photo}" role="button" onmouseover="showTitle(this)"
-                           n:attr="data-club => $clubDataId">
-                            <div class="post-attach-menu__icon"><svg width="16" height="13" viewBox="0 0 16 13"><use href="#menu-my-photos"/></svg></div>
-                        </a>
-                        <a id="__videoAttachment" class="attach_video"
-                           data-title="{_video}" aria-label="{_video}" role="button" onmouseover="showTitle(this)"
-                           n:attr="data-club => $clubDataId">
-                            <div class="post-attach-menu__icon"><svg width="14" height="14" viewBox="0 0 14 14"><use href="#menu-my-videos"/></svg></div>
-                        </a>
-                        <a id="__audioAttachment" class="attach_audio"
-                           data-title="{_audio}" aria-label="{_audio}" role="button" onmouseover="showTitle(this)"
-                           n:attr="data-club => $clubDataId">
-                            <div class="post-attach-menu__icon"><svg width="13" height="16" viewBox="0 0 12.94 16.02"><use href="#menu-my-audios"/></svg></div>
-                        </a>
-                        <a n:if="$docsEnabled" id="__documentAttachment" class="attach_document"
-                           data-title="{_document}" aria-label="{_document}" role="button" onmouseover="showTitle(this)"
-                           n:attr="data-club => $clubDataRealId">
-                            <div class="post-attach-menu__icon"><svg width="12" height="14" viewBox="0 0 12 14"><use href="#menu-my-docs"/></svg></div>
-                        </a>
-                    {/if}
-                    {if $showCommentAsGroup}
-                        <div class="post-opts-trigger ui_actions_menu_wrap" onmouseover="{='uiActionsMenu.show(this, null, {align: "left"});'|noescape}" onmouseout="uiActionsMenu.hide(this);">
-                            <div class="post_settings" id="postOptsTrigger{$textAreaId}" role="button">
-                                <div class="common_icon"></div>
-                            </div>
-                            <div class="post-opts ui_actions_menu" id="postOptsTooltip{$textAreaId}">
-                                <label class="checkbox">
-                                    <input type="checkbox" name="as_group" form="write-form-{$textAreaId}" onchange="window.handleWallAsGroupClick(this)" />
-                                    <span>{_comment_as_group}</span>
-                                </label>
-                            </div>
-                        </div>
                     {/if}
                 </div>
 
                 <div class="post-replyto" n:if="!$attachMenuInTooltip"></div>
 
                 <div class="post-bottom-buttons">
-                    {if $isPostComposer}
                         <div class="ui_actions_menu_wrap" onmouseover="{='uiActionsMenu.show(this);'|noescape}" onmouseout="uiActionsMenu.hide(this);">
                             <div class="post_settings" id="postOptsTrigger{$textAreaId}" role="button">
                                 <div class="common_icon"></div>
@@ -257,13 +218,7 @@
                             {/if}
                         </div>
                         </div>
-                    {/if}
-
-                    {if !$isPostComposer}
-                        <input type="button" value="{_cancel}" class="button button_light wall-comment-cancel" />
-                    {/if}
-
-                    <input type="submit" value="{if $isPostComposer}{_publish}{else}{_send}{/if}" class="button" />
+                    <input type="submit" value="{_publish}" class="button" />
                 </div>
             </div>
             <div class="post-replyto" n:if="$attachMenuInTooltip"></div>

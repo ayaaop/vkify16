@@ -5,9 +5,9 @@
 {block title}{_albums} {$owner->getCanonicalName()}{/block}
 
 {block headIncludes}
-    <link rel="stylesheet" href="/themepack/{$theme->getId()}/{$theme->getVersion()}/resource/css/profile.css" data-vkify-route-style="profile" />
+    <link rel="stylesheet" href="/themepack/{$theme->getId()}/{$theme->getVersion()}/resource/css/social/profile.css" data-vkify-route-style="profile" />
     <meta n:if="!($owner instanceof \openvk\Web\Models\Entities\Club)"
-          name="vkify-route-files" content="js/features/photos.js" />
+          name="vkify-route-files" content="js/media/photos.js" />
 {/block}
 
 {block content}
@@ -33,7 +33,7 @@
                             <div class="page_album_title">
                                 <div class="page_album_size">{$x->getPhotosCount()}</div>
                                 <div class="page_album_title_text">{$x->getName()}</div>
-                                <div class="page_album_description">{$x->getDescription()|truncate:100|noescape}</div>
+                                <div class="page_album_description">{$x->getDescription()|truncate:100}</div>
                             </div>
                         </a>
                     </div>

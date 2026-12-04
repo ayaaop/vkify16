@@ -99,20 +99,18 @@
             </div>
             {include "../components/like_faces.latte", item => $photo, type => 'photo'}
             {if (isset($thisUser) && $thisUser->getId() === $photo->getOwner()->getId()) || !empty($photo->getDescription())}
-            {var $descPlain = $photo->getDescription($html = false) ?? ''}
-            {var $descFull = $photo->getDescription() ?? ''}
-            {var $bigText = mb_strlen($descPlain) > 500}
+            {var $descPlain = $photo->getDescription() ?? ''}
             <div class="pv_desc">
                 {if isset($thisUser) && $thisUser->getId() === $photo->getOwner()->getId()}
-                    {if !empty($descFull)}
-                        {include "../components/truncated_text.latte", html => $descFull, plain => $descPlain, limit => 500, isEditable => true, editUrl => "javascript:showEditPhotoModal('" . $photo->getPrettyId() . "')"}
+                    {if $descPlain !== ''}
+                        {include "../components/truncated_text.latte", text => $descPlain, limit => 500, isEditable => true, editUrl => "javascript:showEditPhotoModal('" . $photo->getPrettyId() . "')"}
                     {else}
                         <div class="pv_can_edit pv_desc_cont" data-edit-url="javascript:showEditPhotoModal('{$photo->getPrettyId()}')" role="button" tabindex="0">
                             <span class="pv_no_description">{_no_description}</span>
                         </div>
                     {/if}
                 {else}
-                    {include "../components/truncated_text.latte", html => $descFull, plain => $descPlain, limit => 500}
+                    {include "../components/truncated_text.latte", text => $descPlain, limit => 500}
                 {/if}
             </div>
             {/if}

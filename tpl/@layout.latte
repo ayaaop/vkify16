@@ -256,18 +256,22 @@
             </div>
 
             <div class="page_body">
-                    <script n:ifset="$flashMessage" data-flash-type="{$flashMessage->type}">
+                    {ifset $flashMessage}
+                    {capture $flashTitle}{=$flashMessage->title ?? ''}{/capture}
+                    {var $flashTitleHtml = (string) $flashTitle}
+                    {var $flashBodyHtml = vkifyNoticeHtml($flashMessage->msg ?? '')}
+                    <script data-flash-type="{$flashMessage->type}" data-flash-title="{$flashTitleHtml}" data-flash-message="{$flashBodyHtml}">
                         (function () {
                             function showFlashMessage() {
                                 if (typeof NewNotification === 'function') {
                                     NewNotification(
-                                        {$flashMessage->title},
-                                        {$flashMessage->msg ?? ''}
+                                        {$flashTitleHtml},
+                                        {$flashBodyHtml}
                                     );
                                 } else if (typeof MessageBox === 'function') {
                                     MessageBox(
-                                        {$flashMessage->title},
-                                        {$flashMessage->msg ?? ''},
+                                        {$flashTitleHtml},
+                                        {$flashBodyHtml},
                                         [window.lang?.close ?? 'Close'],
                                         [() => {}]
                                     );
@@ -281,6 +285,7 @@
                             }
                         })();
                     </script>
+                    {/ifset}
                 {ifset wrap}
                     {include wrap}
                 {else}

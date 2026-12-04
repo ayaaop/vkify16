@@ -11,7 +11,7 @@
         <div style="padding-left: 115px; margin-top: -100px;">
             <h4 style="font-size: 14px; margin-bottom: 8px;">{_url_is_banned_title}</h4>
             <span>
-                {$link->getComment()|noescape}
+                {vkifyNoticeHtml($link->getComment())|noescape}
             </span>
             <br><br>
             <a href="{$to}" class="button button_gray" target="_blank">{_url_is_banned_proceed}</a>

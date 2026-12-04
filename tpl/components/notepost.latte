@@ -2,6 +2,7 @@
 {var $comments = $note->getLastComments(3)}
 {var $commentsCount = $note->getCommentsCount()}
 {var $readOnly = $readOnly ?? ($forceNoLike ?? false)}
+{var $canComment = $thisUser && !$readOnly && $note->canBeCommentedBy($thisUser)}
 
 {var $commentTextAreaId = $note === NULL ? rand(1,300) : $note->getId()}
 <div class="scroll_node page_block" data-uniqueid="note-{$note->getPrettyId()}">
@@ -62,14 +63,14 @@
         </div>
         <div n:if="!($forceNoCommentsLink ?? false) && !$readOnly" id="commentTextArea{$commentTextAreaId}" n:class="post-menu-s, ($commentsCount == 0 ? 'hidden')">
             <a n:if="$commentsCount > 3" href="/note{$note->getPrettyId()}" class="button button_wide button_gray expand_button">{_view_other_comments}</a>
-            <div n:ifcontent class="comments">
+            <div n:ifcontent class="comments" data-reply-tree="notes">
                 {foreach $comments as $comment}
-                    {include "comment.latte", comment => $comment, $compact => true, readOnly => $readOnly}
+                    {include "comment.latte", comment => $comment, compact => true, readOnly => $readOnly, no_reply_button => !$canComment}
                 {/foreach}
             </div>
-            <div n:ifset="$thisUser" class="commentsTextFieldWrap">
+            <div n:if="$canComment" class="commentsTextFieldWrap">
                 {var $commentsURL = "/al_comments/create/notes/" . $note->getId()}
-                {include "textArea.latte", route => $commentsURL, postOpts => false, graffiti => (bool) ovkGetQuirk("comments.allow-graffiti"), post => $note}
+                {include "commentComposer.latte", route => $commentsURL, post => $note}
             </div>
         </div>
     </div>

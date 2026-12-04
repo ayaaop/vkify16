@@ -1,6 +1,8 @@
 {php if (!function_exists('vkifyTr')) require_once \OPENVK_ROOT . '/themepacks/vkify16/res/php/vkify_i18n.php';}
+{php if (!function_exists('vkifyExpandReplyPage')) require_once \OPENVK_ROOT . '/themepacks/vkify16/res/php/vkify_helpers.php';}
 {var $readOnly = $readOnly ?? false}
 {var $canComment = $thisUser && !$readOnly && $parent->canBeCommentedBy($thisUser)}
+{var $newestFirst = ($sort ?? '') === 'desc'}
 {var $parentPrefix = match($model ?? '') {
     'photos' => '/photo',
     'videos' => '/video',
@@ -28,15 +30,15 @@
             </div>
         {/if}
         {if sizeof($comments) > 0}
-            <div class='scroll_container' n:attr="data-fetch-url => $commentsFetchUrl">
-                {foreach $comments as $comment}
-                    {include "comment.latte", comment => $comment, model => $model, readOnly => $readOnly}
+            <div class="scroll_container" data-reply-tree="{$model}" data-reply-order="{$newestFirst ? 'desc' : 'asc'}" n:attr="data-fetch-url => $commentsFetchUrl">
+                {foreach vkifyExpandReplyPage($parent, $comments, $count, $newestFirst) as $comment}
+                    {include "comment.latte", comment => $comment, model => $model, readOnly => $readOnly, no_reply_button => !$canComment}
                 {/foreach}
                 {include "paginator.latte", conf => (object) ["page" => $page, "count" => $count, "amount" => sizeof($comments), "perPage" => 10, "fetchUrl" => $commentsFetchUrl]}
             </div>
         {elseif $canComment}
             {include "../components/content_error.latte", id => "none_tip", icon => "first_comment.png", description=> tr("comments_tip")}
-            <div class='scroll_container' n:attr="data-fetch-url => $commentsFetchUrl"></div>
+            <div class="scroll_container" data-reply-tree="{$model}" data-reply-order="{$newestFirst ? 'desc' : 'asc'}" n:attr="data-fetch-url => $commentsFetchUrl"></div>
         {/if}
         <div class="wl_post_reply_form_forbidden" n:if="$thisUser && !$canComment && !$readOnly">{=vkifyTr('comments_restricted')}</div>
     </div>
@@ -45,6 +47,6 @@
     {var $commentsURL = "/al_comments/create/$model/" . $parent->getId()}
     {var $club = $parent instanceof \openvk\Web\Models\Entities\Post && $parent->getTargetWall() < 0 ? (new openvk\Web\Models\Repositories\Clubs)->get(abs($parent->getTargetWall())) : (isset($club) ? $club : null)}
     {if !isset($readOnly) || !$readOnly}
-        {include "textArea.latte", route => $commentsURL, postOpts => false, graffiti => (bool) ovkGetQuirk("comments.allow-graffiti"), club => $club, post => $parent, custom_id => isset($custom_id) ? $custom_id : null, attachMenuInTooltip => ($attachMenuInTooltip ?? false)}
+        {include "commentComposer.latte", route => $commentsURL, club => $club, post => $parent, custom_id => ($custom_id ?? null), attachMenuInTooltip => ($attachMenuInTooltip ?? false)}
     {/if}
 </div>

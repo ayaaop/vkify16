@@ -13,7 +13,8 @@
 {var $canReportComment = isset($thisUser) && $thisUser->getId() != $author->getRealId()}
 {var $hasCommentActions = $canEditComment || $canDeleteComment || $canReportComment}
 {var $canLikeComment = isset($thisUser) && !$readOnly && !($timeOnly ?? false)}
-<div data-id="1_{$comment->getId()}" n:class="post, reply, comment, $isScrollNode ? scroll_node" id="_comment{$comment->getId()}" data-comment-id="{$comment->getId()}" data-owner-id="{$author->getId()}" data-from-group="{$author instanceof $Club ? 'true' : 'false'}" n:attr="data-uniqueid => $isScrollNode ? ('reply_' . $comment->getId()) : null, data-post-id => $postId, data-mention-name => ($author instanceof $Club ? $author->getName() : $author->getFirstName())">
+{var $publicationTime = $comment->getPublicationTime()}
+<div data-id="1_{$comment->getId()}" n:class="post, reply, comment, $isScrollNode ? scroll_node" id="_comment{$comment->getId()}" data-comment-id="{$comment->getId()}" data-owner-id="{$author->getId()}" data-from-group="{$author instanceof $Club ? 'true' : 'false'}" data-reply-created="{$publicationTime->timestamp()}" n:attr="data-uniqueid => $isScrollNode ? ('reply_' . $comment->getId()) : null, data-post-id => $postId, data-reply-parent => $comment->getReplyToId(), data-mention-name => ($author instanceof $Club ? $author->getName() : $author->getFirstName())">
     <div class="reply_wrap">
         <a class="reply_image{if !$author instanceof $Club && $author->isOnline()} online{/if}" href="{$author->getURL()}">
             {include 'avatar.latte', author => $author, size => 'miniscule', width => 30, class => 'reply_img'}
@@ -76,14 +77,14 @@
                 {/if}
                 <div class="reply_date">
                     <a href="{if $correctLink}{$comment->getTargetURL()}{/if}#_comment{$comment->getId()}" class="reply_link">
-                        {$comment->getPublicationTime()}
+                        {$publicationTime}
                         <span n:if="$comment->getEditTime()" class="edited editedMark">({_edited_short})</span>
                     </a>
                 </div>
                 <div n:if="isset($thisUser)" class="reply_link_wrap">
-                    <a n:if="!($no_reply_button ?? false) && !$readOnly" class="reply_link" onclick="commentReply(event)">
+                    <button n:if="!($no_reply_button ?? false) && !$readOnly" type="button" class="reply_link" data-comment-reply>
                         {_reply}
-                    </a>
+                    </button>
                 </div>
             </div>
         </div>

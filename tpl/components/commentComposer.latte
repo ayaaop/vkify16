@@ -1,0 +1,117 @@
+{php if (!function_exists('vkifyTr')) require_once \OPENVK_ROOT . '/themepacks/vkify16/res/php/vkify_i18n.php';}
+{var $textAreaId = $custom_id ?? $post->getId()}
+{var $attachMenuInTooltip = $attachMenuInTooltip ?? false}
+{var $canCommentAsClub = isset($club, $thisUser) && $club->canBeModifiedBy($thisUser)}
+{var $attachmentHover = $attachMenuInTooltip ? null : "if (!window.isMobile?.() && !document.body.classList.contains('mode-2018')) showTitle(this)"}
+{var $clubDataId = $canCommentAsClub ? $club->getId() : null}
+{var $clubDataRealId = $canCommentAsClub ? $club->getRealId() : null}
+
+<div id="write" class="composer comment-composer has_emoji_picker model_content_textarea" n:attr="data-id => $thisUser->getId()">
+    <form id="write-form-{$textAreaId}" action="{$route}" method="post" enctype="multipart/form-data" style="margin:0;">
+        <a class="post_field_user_link" href="{$thisUser->getURL()}">
+            {include 'avatar.latte', author => $thisUser, size => 'miniscule', class => 'post_field_user_image',
+                width => 28, height => 28, alt => $thisUser->getCanonicalName(), dataAttrs => ['user-url' => $thisUser->getURL()]}
+            {if isset($club)}
+                {include 'avatar.latte', author => $club, size => 'miniscule', class => 'post_field_user_image post_field_user_image_group',
+                    width => 28, height => 28, alt => $club->getCanonicalName(), style => 'opacity: 0;', dataAttrs => ['group-url' => $club->getURL()]}
+            {/if}
+        </a>
+
+        <div n:if="$canCommentAsClub" class="comment-author-chooser ui_actions_menu_wrap" data-menu-manual-toggle
+            onhide="this.firstElementChild.setAttribute('aria-expanded', 'false')">
+            <button type="button" class="comment-author-toggle" aria-label="{_comment_as_group}"
+                aria-expanded="false" aria-controls="commentAuthorMenu{$textAreaId}">
+                <span class="comment-author-name mobileonly">{$thisUser->getCanonicalName()}</span>
+                <svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true">
+                    <path fill="currentColor" d="M4.454 3.691A.9.9 0 1 0 3.346 5.11l4.096 3.203a.9.9 0 0 0 1.109 0l4.1-3.203a.9.9 0 1 0-1.108-1.418L7.997 6.46l-3.543-2.77z"/>
+                </svg>
+            </button>
+            <div class="ui_actions_menu" id="commentAuthorMenu{$textAreaId}">
+                <button type="button" class="ui_actions_menu_item comment-author-option" data-comment-author="user" aria-pressed="true">
+                    {include 'avatar.latte', author => $thisUser, size => 'miniscule', width => 28, height => 28, alt => ''}
+                    <span>{$thisUser->getCanonicalName()}</span>
+                </button>
+                <button type="button" class="ui_actions_menu_item comment-author-option" data-comment-author="group" aria-pressed="false">
+                    {include 'avatar.latte', author => $club, size => 'miniscule', width => 28, height => 28, alt => ''}
+                    <span>{$club->getCanonicalName()}</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="textareas">
+            {include 'content-editable.latte', id => 'wall-post-input' . $textAreaId, name => 'text',
+                placeholder => ($placeholder ?? tr('write')), class => 'small-textarea', style => 'resize: none;'}
+            <button type="button" class="emoji_picker_entrypoint emoji_smile" aria-label="{_smiles}">
+                <span class="emoji_smile_icon_vector emoji_smile_icon"></span>
+                <svg class="mobileonly" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><use href="#smile-outline-28"/></svg>
+            </button>
+            <button type="button" class="comment-photo-shortcut" aria-label="{_photo}"></button>
+        </div>
+
+        <div id="post-buttons{$textAreaId}" class="post-buttons">
+            <div class="post-horizontal post-horizontal--comment"></div>
+            <div class="post-vertical"></div>
+            <input type="hidden" name="horizontal_attachments" value="" autocomplete="off" />
+            <input type="hidden" name="vertical_attachments" value="" autocomplete="off" />
+            <input type="hidden" name="reply_to_comment" value="" autocomplete="off" />
+            <input type="hidden" name="type" value="1" autocomplete="off" />
+            <input type="hidden" name="hash" value="{$csrfToken}" />
+            <div class="post-bottom-acts">
+                <div id="wallAttachmentMenu" n:class="page_add_media, post-attach-menu, !$attachMenuInTooltip ? post-attach-menu--inline">
+                    <div n:class="ui_actions_menu_wrap, comment-attachment-wrap, !$attachMenuInTooltip ? comment-attachment-wrap--inline"
+                        onmouseover="if (!window.isMobile?.()) { if (document.body.classList.contains('mode-2018')) uiActionsMenu.show(this, event, { autopos: true }); else if (!this.classList.contains('comment-attachment-wrap--inline')) uiActionsMenu.show(this); }"
+                        onmouseout="if (!window.isMobile?.()) uiActionsMenu.hide(this);">
+                        <button type="button" id="moreAttachTrigger{$textAreaId}" class="post-attach-menu__trigger comment-attach-trigger"
+                            aria-label="{_attach}" aria-controls="moreAttachTooltip{$textAreaId}">
+                            <svg class="mobileonly" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><use href="#attach-outline-28"/></svg>
+                        </button>
+                        <div class="ui_actions_menu comment-attachment-options" id="moreAttachTooltip{$textAreaId}">
+                            <a id="__photoAttachment" href="#" class="attach_photo" data-title="{_photo}" aria-label="{_photo}"
+                                n:attr="data-club => $clubDataId, onmouseover => $attachmentHover">
+                                <span class="post-attach-menu__icon"><svg width="16" height="13" viewBox="0 0 16 13"><use href="#menu-my-photos"/></svg></span>
+                                <span>{_photo}</span>
+                            </a>
+                            <a id="__videoAttachment" href="#" class="attach_video" data-title="{_video}" aria-label="{_video}"
+                                n:attr="data-club => $clubDataId, onmouseover => $attachmentHover">
+                                <span class="post-attach-menu__icon"><svg width="14" height="14" viewBox="0 0 14 14"><use href="#menu-my-videos"/></svg></span>
+                                <span>{_video}</span>
+                            </a>
+                            <a id="__audioAttachment" href="#" class="attach_audio" data-title="{_audio}" aria-label="{_audio}"
+                                n:attr="data-club => $clubDataId, onmouseover => $attachmentHover">
+                                <span class="post-attach-menu__icon"><svg width="13" height="16" viewBox="0 0 12.94 16.02"><use href="#menu-my-audios"/></svg></span>
+                                <span>{_audio}</span>
+                            </a>
+                            <a n:if="$docs ?? true" id="__documentAttachment" href="#" class="attach_document" data-title="{_document}" aria-label="{_document}"
+                                n:attr="data-club => $clubDataRealId, onmouseover => $attachmentHover">
+                                <span class="post-attach-menu__icon"><svg width="12" height="14" viewBox="0 0 12 14"><use href="#menu-my-docs"/></svg></span>
+                                <span>{_document}</span>
+                            </a>
+                        </div>
+                    </div>
+                    <div n:if="$canCommentAsClub" class="post-opts-trigger ui_actions_menu_wrap" data-align="left"
+                        onmouseover="if (!window.isMobile?.()) uiActionsMenu.show(this);"
+                        onmouseout="if (!window.isMobile?.()) uiActionsMenu.hide(this);">
+                        <button type="button" class="post_settings" id="postOptsTrigger{$textAreaId}" aria-label="{_comment_as_group}">
+                            <span class="common_icon"></span>
+                        </button>
+                        <div class="post-opts ui_actions_menu" id="postOptsTooltip{$textAreaId}">
+                            <label class="checkbox">
+                                <input type="checkbox" name="as_group" onchange="window.handleWallAsGroupClick(this)" />
+                                <span>{_comment_as_group}</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="post-replyto" n:if="!$attachMenuInTooltip"></div>
+                <div class="post-bottom-buttons">
+                    <input type="button" value="{_cancel}" class="button button_light wall-comment-cancel" />
+                    <input type="submit" value="{_send}" class="button nomobile" />
+                    <button type="submit" class="comment-writebar-send" aria-label="{_send}">
+                        <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><use href="#send-28"/></svg>
+                    </button>
+                </div>
+            </div>
+            <div class="post-replyto" n:if="$attachMenuInTooltip"></div>
+        </div>
+    </form>
+</div>

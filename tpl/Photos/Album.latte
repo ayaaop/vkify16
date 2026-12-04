@@ -4,7 +4,7 @@
 {block title}{_album} {$album->getName()}{/block}
 
 {block headIncludes}
-    <meta name="vkify-route-files" content="js/features/photos.js" />
+    <meta name="vkify-route-files" content="js/media/photos.js" />
 {/block}
 
 {block content}
@@ -61,7 +61,7 @@
         <div class="photos_album_intro">
             <h1>{$album->getName()}</h1>
             <div class="photos_album_intro_desc" n:if="$album->getDescription()">
-                {include "../components/truncated_text.latte", html => $album->getDescription(), limit => 500}
+                {include "../components/truncated_text.latte", text => $album->getDescription(), limit => 500}
             </div>
             <div class="photos_album_intro_info">
                 <span class="photos_album_info">{tr("is_x_photos", $album->getPhotosCount())}</span>

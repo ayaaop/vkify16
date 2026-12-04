@@ -217,15 +217,15 @@
     </div>
     <div n:if="!($forceNoCommentsLink ?? false) && $commentSection == true && $compact == false" id="commentTextArea{$commentTextAreaId}" n:class="post-menu-s, ($commentsCount == 0 ? 'hidden')">
         <a n:if="$commentsCount > 3" href="/wall{$post->getPrettyId()}#replies" class="button button_wide button_gray expand_button post_link">{_view_other_comments}</a>
-        <div n:ifcontent class="comments">
+        <div n:ifcontent class="comments" data-reply-tree="wall">
             {foreach $comments as $comment}
-                {include "comment.latte", comment => $comment, compact => true, readOnly => $readOnly}
+                {include "comment.latte", comment => $comment, compact => true, readOnly => $readOnly, no_reply_button => !$thisUser || !$post->canBeCommentedBy($thisUser)}
             {/foreach}
         </div>
         <div n:if="$thisUser && !$readOnly && $post->canBeCommentedBy($thisUser)" class="commentsTextFieldWrap">
             {var $commentsURL = "/al_comments/create/posts/" . $post->getId()}
             {var $club = is_null($club) ? ($post->getTargetWall() < 0 ? (new openvk\Web\Models\Repositories\Clubs)->get(abs($post->getTargetWall())) : NULL) : $club}
-            {include "textArea.latte", route => $commentsURL, postOpts => false, graffiti => (bool) ovkGetQuirk("comments.allow-graffiti"), post => $post, club => $club}
+            {include "commentComposer.latte", route => $commentsURL, post => $post, club => $club}
         </div>
     </div>
 </div>

@@ -131,7 +131,7 @@ function renderEditMenuLayout(apiPost, type, postId) {
         <div class='edit_menu module_body'>
             <form id="${editFormId}">
                 <div class="edit-menu-textarea">
-                <textarea placeholder="${tr('edit')}" name="text" style="width: 100%;resize: none;" class="expanded-textarea small-textarea content-editable-fallback">${apiPost.text}</textarea>
+                <textarea placeholder="${tr('edit')}" name="text" style="width: 100%;resize: none;" class="expanded-textarea small-textarea content-editable-fallback">${escapeHtml(unclean(apiPost.text))}</textarea>
                 <div class="emoji_picker_entrypoint emoji_smile" role="button">
                     <div class="emoji_smile_icon_vector emoji_smile_icon"></div>
                 </div>
@@ -558,7 +558,14 @@ function bindEditMenuSourceAttacher() {
             dialog.close();
 
             const sourceOutput = composer.querySelector("input[name='source']");
-            const escaped = escapeHtml(sourceValue);
+            let previewUrl;
+            try {
+                const value = sourceValue.trim();
+                previewUrl = new URL(/^[a-z][a-z0-9+.-]*:/i.test(value) ? value : `https://${value}`);
+            } catch {
+                // The submitted value is still checked by OpenVK; an invalid preview stays plain text.
+            }
+            const previewText = escapeHtml(ovk_proc_strtr(sourceValue, 50));
             const postSource = composer.querySelector('.post-source');
             if (sourceOutput) {
                 sourceOutput.setAttribute('value', sourceValue);
@@ -566,7 +573,9 @@ function bindEditMenuSourceAttacher() {
             }
             if (postSource) {
                 postSource.innerHTML = `
-                    <span>${tr('source')}: <a target='_blank' href='${escaped}'>${ovk_proc_strtr(escaped, 50)}</a></span>
+                    <span>${tr('source')}: ${['http:', 'https:'].includes(previewUrl?.protocol)
+                        ? `<a target="_blank" rel="noopener noreferrer" href="${escapeHtml(previewUrl.href)}">${previewText}</a>`
+                        : previewText}</span>
                     <div id='remove_source_button'></div>
                 `;
                 postSource.querySelector('#remove_source_button').onclick = () => {
@@ -580,7 +589,7 @@ function bindEditMenuSourceAttacher() {
 
 function vkifyDeleteModalComment(link) {
     const msgbox = link.closest('.ovk-msg-all');
-    const comment = link.closest('.post');
+    const comment = link.closest('.post.comment');
     if (!msgbox || !comment) return;
 
     MessageBox(tr('warning'), tr('question_confirm'), [tr('yes'), tr('no')], [async () => {
@@ -588,22 +597,22 @@ function vkifyDeleteModalComment(link) {
         f.append('hash', window.router.csrf);
         f.append('ajax', '1');
 
-        const res = await fetch(link.href, { method: 'POST', body: f });
-        const text = await res.text();
         try {
-            JSON.parse(text);
-            if (res.status !== 200) {
-                fastError(res.status);
+            const res = await fetch(link.href, { method: 'POST', body: f });
+            const result = await res.json();
+            if (!res.ok || result.success !== true) {
+                fastError(res.ok ? tr('error_occured') : res.status);
                 return;
             }
-            comment.outerHTML = `<div class="post post-divider"><div class="post-deleted">${tr('comment_from_page_is_deleted')}</div></div>`;
+            if (msgbox.classList.contains('mobile-photo-comments')) {
+                comment.remove();
+            } else {
+                comment.outerHTML = `<div class="post post-divider"><div class="post-deleted">${tr('comment_from_page_is_deleted')}</div></div>`;
+            }
+            window.reset_msgbox_details?.(msgbox);
         } catch (err) {
             console.error(err);
             fastError(String(err));
-        }
-
-        if (typeof reset_msgbox_details === 'function') {
-            reset_msgbox_details(msgbox);
         }
     }, Function.noop]);
 }
@@ -614,7 +623,7 @@ function bindWallAjaxActions() {
     document.addEventListener('click', (e) => {
         // Inside viewer modals stock ajax_delete resolves the node via
         // msgbox.querySelector('.post'), which hits the parent post.
-        const commentDelete = e.target.closest('.ovk-msg-all .reply_delete_action');
+        const commentDelete = e.target.closest('.ovk-msg-all .comment :is(.reply_delete_action, .reply_mobile_actions .delete)');
         if (commentDelete) {
             e.preventDefault();
             e.stopPropagation();
@@ -642,26 +651,40 @@ function bindWallAjaxActions() {
     }, true);
 }
 
+const postedReplyRows = new WeakSet();
+
 function bindAjaxPostCleanup() {
     if (!vkify.bindOnce('ajaxPostCleanup', bindAjaxPostCleanup)) return;
     if (typeof window.back_textarea_to_default !== 'function') return;
 
     // vkify16 posts/comments already carry scroll_node + data-uniqueid,
     // so the wrapper ajax_posting adds around them is redundant.
-    vkify.hook(window, 'back_textarea_to_default', () => {
+    vkify.hook(window, 'back_textarea_to_default', target => {
+        const form = target?.nodes?.[0];
+        if (form?.matches('.comment-composer form')) {
+            form.querySelector('.post-replyto')?.replaceChildren();
+            const group = form.elements.namedItem('as_group');
+            if (group?.checked) group.checked = false;
+            (group || form).dispatchEvent(new Event('change', { bubbles: true }));
+            const chooser = form.querySelector('.comment-author-chooser');
+            if (chooser?.classList.contains('shown')) window.uiActionsMenu?.toggle(chooser, false);
+        }
         document.querySelectorAll('.scroll_node > .post.scroll_node').forEach(post => {
             const wrapper = post.parentElement;
+            if (post.matches('.comment[data-reply-parent]')) postedReplyRows.add(post);
             if (wrapper.childElementCount === 1) wrapper.replaceWith(post);
         });
 
         // ajax_posting inserts comments before .commentsTextFieldWrap, but
         // vkify16 groups them inside .comments.
         document.querySelectorAll('.post-menu-s > .post.comment').forEach(comment => {
+            if (comment.dataset.replyParent) postedReplyRows.add(comment);
             const menu = comment.parentElement;
             let list = menu.querySelector(':scope > .comments');
             if (!list) {
                 list = document.createElement('div');
                 list.className = 'comments';
+                list.dataset.replyTree = menu.closest('.note_post') ? 'notes' : 'wall';
                 menu.insertBefore(list, menu.querySelector(':scope > .commentsTextFieldWrap'));
             }
             list.appendChild(comment);
@@ -1036,7 +1059,7 @@ function initSuggestionsAdapterOnce() {
                 if (json.success) {
                     window.endSuggestAction(json.new_count, post);
                 } else {
-                    MessageBox(tr('error'), json.flash.message, [tr('ok')], [Function.noop]);
+                    MessageBox(tr('error'), escapeHtml(json.flash.message), [tr('ok')], [Function.noop]);
                 }
                 declineBtn.textContent = tr('decline_suggested');
                 declineBtn.id = 'decline_post';
@@ -1083,7 +1106,7 @@ function initSuggestionsAdapterOnce() {
                         );
                         window.endSuggestAction(json.new_count, post);
                     } else {
-                        MessageBox(tr('error'), json.flash.message, [tr('ok')], [Function.noop]);
+                        MessageBox(tr('error'), escapeHtml(json.flash.message), [tr('ok')], [Function.noop]);
                     }
                 } catch (err) {
                     console.error(err);
@@ -1669,7 +1692,7 @@ function vkifyTplPost(post) {
         owner: {
             name: post.owner?.name || '',
             domain: post.owner?.domain || '',
-            photo_50: post.owner?.photo_50 || '',
+            photo_50: vkify.getAvatarUrl(post.owner?.photo_50, { deactivated: post.owner?.deactivated, group: Number(post.owner_id) < 0 }),
             verified: !!post.owner?.verified
         },
         url: post.url || '',
@@ -1845,162 +1868,492 @@ vkify.bindOnce('ignoreFeedFix', () => {
     }, true);
 });
 
+let replyTooltipReads;
 const replyTooltipCache = new Map();
-const replyTooltipPending = new Map();
+let highlightedReply;
 
-async function buildReplyTooltipContent(replyId, ownerId) {
-    const cached = replyTooltipCache.get(replyId);
-    if (cached) {
-        return cached;
+function clearReplyHighlight() {
+    if (!highlightedReply) return;
+    const { trigger, row, onLeave } = highlightedReply;
+    trigger.removeEventListener('mouseleave', onLeave);
+    trigger.removeEventListener('blur', onLeave);
+    row.classList.remove('reply_preview_highlight');
+    highlightedReply = null;
+}
+
+function findLocalReply(trigger, id, parentTooltip) {
+    const selector = `.comment[data-comment-id="${id}"]`;
+    let list = trigger.closest('[data-reply-tree]');
+    for (let tip = parentTooltip; tip && !list; tip = tip.opts.parentTooltip) {
+        list = tip.el.closest('[data-reply-tree]');
     }
+    return list?.querySelector(`:scope > ${selector}`)
+        || Array.from(document.querySelectorAll(selector)).find(row => row.getClientRects().length || (
+            row.classList.contains('reply_branch_hidden') && row.parentElement.getClientRects().length
+        ));
+}
 
-    const pending = replyTooltipPending.get(replyId);
-    if (pending) {
-        return await pending;
-    }
+function highlightLocalReply(trigger, row) {
+    if (highlightedReply?.trigger === trigger && highlightedReply.row === row) return;
+    clearReplyHighlight();
+    const onLeave = event => {
+        if (!trigger.matches(event.type === 'blur' ? ':hover' : ':focus')) clearReplyHighlight();
+    };
+    highlightedReply = { trigger, row, onLeave };
+    trigger.addEventListener('mouseleave', onLeave);
+    trigger.addEventListener('blur', onLeave);
+    revealReplyRow?.(row);
+    row.classList.add('reply_preview_highlight');
+}
 
-    const promise = (async () => {
-        try {
-            const { items: [comment] = [], profiles = [] } = await window.OVKAPI.call('wall.getComment', {
-                owner_id: parseInt(ownerId, 10) || 1,
-                comment_id: replyId,
-                extended: 1,
-                fields: 'sex,screen_name,photo_50,photo_100,online_info,online,verified'
-            });
+vkify.onPageLifecycle('beforePageLeave', () => {
+    clearReplyHighlight();
+    replyTooltipReads?.clear();
+    replyTooltipCache.clear();
+});
 
-            if (!comment) {
-                throw new Error('No comment');
-            }
+let revealReplyRow;
+vkify.once('commentReplyTree', () => {
+    const selector = '[data-reply-tree]';
+    const rowSelector = '.comment[data-comment-id]';
+    const moreSelector = '.replies_next_deep';
+    const hiddenClass = 'reply_branch_hidden';
+    const batchSize = 5;
+    const orders = new WeakMap();
+    const branches = new WeakMap();
 
-            const profile = profiles.find(p => p.id === comment.from_id) || {};
-            const name = escapeHtml(((profile.first_name || '') + ' ' + (profile.last_name || '')).trim()) || '...';
-            const domain = escapeHtml(profile.screen_name || ('id' + comment.from_id));
-            const photo = escapeHtml(profile.photo_50 || '/assets/packages/static/openvk/img/avatar.png');
-            const verified = profile.verified ? '<a class="page_verified" href="/verify"></a>' : '';
-            const date = new Date((comment.date || 0) * 1000).toLocaleString();
-            const text = comment.text ? `<div class="text reply_text" id="text${comment.id}" style="white-space:pre-wrap;word-break:break-word;">${comment.text}</div>` : '';
-
-            const wrapper = document.createElement('div');
-            wrapper.innerHTML = `
-                <div class="content">
-                    <div class="post reply" data-id="1_${comment.id}" data-uniqueid="reply_${comment.id}" data-comment-id="${comment.id}" data-owner-id="${comment.from_id}">
-                        <div class="reply_wrap">
-                            <a class="reply_image" href="/${domain}">
-                                <img src="${photo}" width="30" class="avatar reply_img" alt="">
-                            </a>
-                            <div class="reply_content">
-                                <div class="reply_author post-author">
-                                    <a class="author" href="/${domain}"><b class="post-author-name">${name}</b></a>
-                                    ${verified}
-                                </div>
-                                <div class="post-content" id="${comment.id}">${text}</div>
-                                <div class="reply_footer clear_fix">
-                                    <div class="reply_date"><a href="#" class="reply_link" onclick="return false;">${escapeHtml(date)}</a></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            `;
-            const content = wrapper.firstElementChild;
-            replyTooltipCache.set(replyId, content);
-            return content;
-        } catch (err) {
-            const errorEl = document.createElement('div');
-            errorEl.style.padding = '8px';
-            errorEl.textContent = window.tr?.('error') || 'Error';
-            return errorEl;
-        } finally {
-            replyTooltipPending.delete(replyId);
+    function updateBranchButton(state, replies) {
+        const { button, shown } = state;
+        const lang = window.vkifylang;
+        const preview = shown ? null : replies[0];
+        const remaining = replies.length - shown;
+        const name = preview?.querySelector('.reply_author .post-author-name')?.textContent.trim();
+        const src = preview?.querySelector('.reply_image .reply_img')?.getAttribute('src');
+        const count = remaining === 1
+            ? lang?.thread_reply_count_one || '1 reply'
+            : (lang?.thread_reply_count || '$1 replies').replace('$1', remaining);
+        const label = preview ? count
+            : (lang?.thread_more_replies || 'More replies ($1)').replace('$1', Math.min(remaining, batchSize));
+        const key = JSON.stringify([Boolean(preview), name, src, label]);
+        if (state.buttonKey === key) return;
+        state.buttonKey = key;
+        button.classList.toggle('replies_short_deep', Boolean(preview));
+        if (!preview) {
+            button.textContent = label;
+            return;
         }
-    })();
+        const text = ce('span', { className: 'replies_short_text_deep' });
+        if (name) {
+            text.append(
+                ce('b', { className: 'replies_short_text_name', textContent: name }),
+                ce('span', { className: 'divide', 'aria-hidden': 'true' })
+            );
+        }
+        text.append(ce('span', { className: 'replies_short_text_count', textContent: label }));
+        button.replaceChildren(text);
+        if (src) button.prepend(ce('img', { className: 'avatar replies_short_avatar', src, alt: '' }));
+    }
 
-    replyTooltipPending.set(replyId, promise);
-    return await promise;
+    function arrange(list, target) {
+        const nodes = Array.from(list.children);
+        const rows = nodes.filter(row => row.matches(rowSelector));
+        const byId = new Map(rows.map(row => [row.dataset.commentId, row]));
+        if (byId.size !== rows.length) return;
+        const sourceOrder = (orders.get(list) || []).filter(id => byId.has(id));
+        const known = new Set(sourceOrder);
+        const prepended = [];
+        let pastExisting = known.size === 0;
+        for (const id of byId.keys()) {
+            if (known.has(id)) pastExisting = true;
+            else (pastExisting ? sourceOrder : prepended).push(id);
+        }
+        sourceOrder.unshift(...prepended);
+        orders.set(list, sourceOrder);
+
+        const threaded = vkify.getSetting?.('replyTree') !== false;
+        const children = new Map();
+        const roots = [];
+        for (const id of sourceOrder) {
+            const parent = byId.get(id).dataset.replyParent;
+            if (!threaded || !byId.has(parent) || parent === id) roots.push(id);
+            else {
+                if (!children.has(parent)) children.set(parent, []);
+                children.get(parent).push(id);
+            }
+        }
+        if (list.dataset.replyOrder) {
+            const direction = list.dataset.replyOrder === 'desc' ? -1 : 1;
+            for (const branch of children.values()) {
+                branch.sort((a, b) => direction * (
+                    Number(byId.get(a).dataset.replyCreated) - Number(byId.get(b).dataset.replyCreated) || Number(a) - Number(b)
+                ));
+            }
+        }
+
+        const seen = new Set();
+        const ordered = [];
+        const usedButtons = new Set();
+        // Keep rows as direct children for pagination and stock comment actions.
+        for (const root of [...roots, ...sourceOrder]) {
+            if (seen.has(root)) continue;
+            const subtree = [];
+            const stack = [[root, 0]];
+            while (stack.length) {
+                const [id, depth] = stack.pop();
+                if (seen.has(id)) continue;
+                seen.add(id);
+                const row = byId.get(id);
+                row.classList.toggle('reply_nested', depth > 0);
+                if (depth) row.style.setProperty('--reply-depth', Math.min(depth, 2));
+                else row.style.removeProperty('--reply-depth');
+                subtree.push(row);
+                const branch = children.get(id) || [];
+                for (let i = branch.length - 1; i >= 0; i--) stack.push([branch[i], depth + 1]);
+            }
+            const [head, ...replies] = subtree;
+            let state = branches.get(head);
+            if (replies.length && !state) {
+                const button = ce('button', { type: 'button', className: 'replies_next_deep' });
+                state = { button, shown: 0 };
+                branches.set(head, state);
+                button.addEventListener('click', () => {
+                    const nextReply = button.nextElementSibling;
+                    state.shown += batchSize;
+                    arrange(list);
+                    if (nextReply?.matches(rowSelector)) {
+                        nextReply.tabIndex = -1;
+                        nextReply.focus({ preventScroll: true });
+                    }
+                });
+            }
+            ordered.push(head);
+            head.classList.remove(hiddenClass);
+            if (state?.lastShown) {
+                state.shown = Math.max(state.shown, replies.indexOf(state.lastShown) + 1);
+            }
+            for (let i = 0; i < replies.length; i++) {
+                if (replies[i] === target || postedReplyRows.has(replies[i])) {
+                    state.shown = Math.max(state.shown, i + 1);
+                    postedReplyRows.delete(replies[i]);
+                }
+            }
+            for (let i = 0; i < replies.length; i++) {
+                replies[i].classList.toggle(hiddenClass, i >= state.shown);
+            }
+            if (state) state.lastShown = replies[Math.min(state.shown, replies.length) - 1];
+            if (state && state.shown < replies.length) {
+                updateBranchButton(state, replies);
+                usedButtons.add(state.button);
+                ordered.push(...replies.slice(0, state.shown), state.button, ...replies.slice(state.shown));
+            } else {
+                ordered.push(...replies);
+            }
+        }
+        const paginator = list.querySelector(':scope > .clear_fix > .vkify-paginator:not(.vkify-paginator-at-top)')?.parentElement;
+        const last = nodes.filter(node => node.matches(rowSelector) || node.matches(moreSelector)).at(-1);
+        const focused = list.contains(document.activeElement) ? document.activeElement : null;
+        let next = paginator || last?.nextSibling || null;
+        for (let i = ordered.length - 1; i >= 0; i--) {
+            const row = ordered[i];
+            if (row.parentNode !== list || row.nextSibling !== next) list.insertBefore(row, next);
+            next = row;
+        }
+        for (const node of nodes) {
+            if (node.matches(moreSelector) && !usedButtons.has(node)) node.remove();
+        }
+        if (focused?.isConnected && document.activeElement !== focused) focused.focus({ preventScroll: true });
+    }
+
+    function hashReply() {
+        const id = /^#(_comment\d+)$/.exec(window.location.hash)?.[1];
+        return id ? document.getElementById(id) : null;
+    }
+
+    revealReplyRow = row => {
+        if (!row?.classList.contains(hiddenClass)) return false;
+        const list = row.parentElement;
+        if (!list?.matches(selector)) return false;
+        arrange(list, row);
+        return true;
+    };
+
+    vkify.onPage(() => {
+        const target = hashReply();
+        document.querySelectorAll(selector).forEach(list => arrange(list, target));
+    });
+    window.addEventListener('hashchange', () => {
+        const target = hashReply();
+        if (revealReplyRow(target)) target.scrollIntoView();
+    });
+    vkify.observeDOM(records => {
+        if (highlightedReply && (!highlightedReply.trigger.isConnected || !highlightedReply.row.isConnected)) {
+            clearReplyHighlight();
+        }
+        const lists = new Set();
+        for (const record of records) {
+            if (record.target.matches?.(selector)) lists.add(record.target);
+            for (const node of record.addedNodes) {
+                if (node.matches?.(selector)) lists.add(node);
+                node.querySelectorAll?.(selector).forEach(list => lists.add(list));
+            }
+        }
+        const target = hashReply();
+        for (const list of lists) if (list.isConnected) arrange(list, target);
+    });
+});
+
+function fetchReplyPreview(replyId, ownerId) {
+    replyTooltipReads ??= ContentFetcher.createReadScope();
+    return replyTooltipReads.read(replyId, async isCurrent => {
+        const { items: [comment] = [], profiles = [] } = await window.OVKAPI.call('wall.getComment', {
+            owner_id: Number(ownerId) || 1, comment_id: replyId, extended: 1,
+            fields: 'screen_name,photo_50,verified'
+        });
+        if (!comment) throw new Error('Missing comment');
+        const profile = profiles.find(item => Number(item.id) === Number(comment.from_id));
+        const entry = { comment, profile };
+        if (isCurrent()) {
+            if (replyTooltipCache.size >= 64) replyTooltipCache.delete(replyTooltipCache.keys().next().value);
+            replyTooltipCache.set(replyId, entry);
+        }
+        return entry;
+    });
+}
+
+function replyPreviewImage(url, alt = '') {
+    if (typeof url !== 'string' || !url.trim()) return null;
+    try {
+        const src = new URL(url, location.href);
+        if (src.protocol !== 'http:' && src.protocol !== 'https:') return null;
+        return ce('img', { src: src.href, alt });
+    } catch {
+        return null;
+    }
+}
+
+function replyPreviewAttachment(attachment) {
+    const type = attachment?.type;
+    if (!['photo', 'video', 'audio', 'doc', 'note', 'sticker'].includes(type)) return null;
+    const item = attachment[type];
+    if (!item) return null;
+    const id = type === 'audio' ? item.global_id : item.id;
+    const prettyId = /^-?\d+$/.test(item.owner_id) && /^\d+$/.test(id) ? `${item.owner_id}_${id}` : '';
+    const label = ({ photo: 'photo', video: 'video', audio: 'audio', doc: 'document', note: 'note', sticker: 'sticker' })[type];
+    const title = type === 'audio' ? [item.artist, item.title].filter(Boolean).join(' — ') : item.title;
+    const name = title || tr(label);
+    const accessKey = ['photo', 'video', 'doc'].includes(type) && /^[a-z0-9]+$/i.test(item.access_key || '') ? `?key=${item.access_key}` : '';
+    const path = type !== 'sticker' && prettyId ? `/${type}${prettyId}${accessKey}` : null;
+    const row = ce(path ? 'a' : 'span', { className: `wall_tt_attachment wall_tt_${type}` });
+    if (path) row.href = path;
+    const thumbnail = type === 'photo' ? item.photo_130 || item.photo_604
+        : type === 'video' ? item.image?.[0]?.url
+        : type === 'sticker' ? item.images?.find(image => image.width === 128)?.url || item.images?.[0]?.url
+        : null;
+    const image = replyPreviewImage(thumbnail, name);
+    if (image) row.append(image);
+    if (!image) row.append(ce('span', { textContent: name }));
+    return row;
+}
+
+async function findPreviewReplyParent(comment, link) {
+    if ('reply_to_comment' in comment || 'reply_to_cid' in comment) {
+        return Number(comment.reply_to_comment ?? comment.reply_to_cid);
+    }
+    const id = Number(comment.id);
+    const row = Number.isSafeInteger(id) && document.getElementById(`_comment${id}`);
+    if (row?.matches('.comment[data-comment-id]')) return Number(row.dataset.replyParent || 0);
+
+    // Older wall.getComment responses omit the relationship. Only look up wall
+    // previews and cap the scan, since OpenVK has no lookup by branch.
+    const match = /^\/(?:wall|post)(-?\d+)_(\d+)$/.exec(link.pathname);
+    if (!match || !Number.isSafeInteger(id)) return 0;
+    replyTooltipReads ??= ContentFetcher.createReadScope();
+    for (let offset = 0; offset < 300; offset += 100) {
+        const { items = [], count } = await replyTooltipReads.read(
+            `parents:${match[1]}_${match[2]}:${offset}`,
+            () => window.OVKAPI.call('wall.getComments', {
+                owner_id: Number(match[1]), post_id: Number(match[2]),
+                count: 100, offset, need_likes: 0, sort: 'desc'
+            })
+        );
+        const found = items.find(item => Number(item.id) === id);
+        if (found) return Number(found.reply_to_comment ?? found.reply_to_cid ?? 0);
+        if (items.length < 100 || offset + items.length >= count) break;
+    }
+    return 0;
+}
+
+function addPreviewReplyParent(preview, parentId, trigger, tip, visited) {
+    if (!Number.isSafeInteger(parentId) || parentId <= 0 || visited.has(parentId)) return;
+    const href = new URL(trigger.href);
+    href.hash = `_comment${parentId}`;
+    const marker = ce('a', { className: 'reply_to wall_tt_reply_to', href: href.href, textContent: tr('in_reply') });
+    marker.dataset.replyToOwnerId = trigger.dataset.replyToOwnerId ?? '';
+    const showParent = event => window.wall.postTooltip(marker, parentId, { reply: 1, visited }, {
+        parentTooltip: tip, dir: 'auto', showdt: event.type === 'focus' ? 0 : undefined,
+    });
+    marker.addEventListener('mouseenter', showParent);
+    marker.addEventListener('focus', showParent);
+    (preview.querySelector('.page_verified') || preview.querySelector('.wall_tt_author')).after(marker);
+    tooltips.rePositionTT(tip);
+}
+
+function buildReplyTooltipContent(comment, profile, href) {
+    const authorId = Number(comment.from_id);
+    const name = [profile?.first_name, profile?.last_name].filter(Boolean).join(' ') || '…';
+    const domain = /^[\w.]+$/.test(profile?.screen_name || '') ? profile.screen_name : `id${authorId}`;
+    const preview = ce('div', { className: 'wall_tt_preview' });
+    const avatar = ce('img', { alt: '', src: vkify.getAvatarUrl(profile?.photo_50, {
+        group: authorId < 0, deactivated: profile?.deactivated
+    }) });
+    const avatarLink = ce('a', { className: 'wall_tt_avatar', href: `/${domain}` });
+    avatarLink.append(avatar);
+    const body = ce('div', { className: 'wall_tt_body' });
+    body.append(ce('a', { className: 'wall_tt_author', href: `/${domain}`, textContent: name }));
+    if (profile?.verified) body.append(ce('a', { className: 'page_verified', href: '/verify', 'aria-label': tr('verified') }));
+    if (comment.text) {
+        const text = ce('div', { className: 'wall_tt_text' });
+        text.append(vkify.renderMentions(unclean(comment.text)));
+        body.append(text);
+    }
+    const attachments = (comment.attachments || []).map(replyPreviewAttachment).filter(Boolean);
+    if (attachments.length) {
+        const list = ce('div', { className: 'wall_tt_attachments' });
+        list.append(...attachments);
+        body.append(list);
+    }
+    if (comment.date) body.append(ce('a', {
+        className: 'wall_tt_date', href, textContent: vkify.getDateText(comment.date)
+    }));
+    preview.append(avatarLink, body);
+    return preview;
 }
 
 window.wall = window.wall || {};
 
 window.wall.postTooltip = function(el, post, opts = {}, tooltipOpts = {}) {
     if (!opts.reply) return;
-
-    const replyId = String(post).split('_')[1] || String(post);
-    const ownerId = el.dataset.replyToOwnerId;
-    if (!replyId) return;
-
-    if (el._tippy) {
-        el._tippy.show();
+    const replyId = Number(/^(?:1_)?(\d+)$/.exec(String(post))?.[1]);
+    if (!Number.isSafeInteger(replyId) || replyId <= 0) return;
+    const localReply = findLocalReply(el, replyId, tooltipOpts.parentTooltip);
+    if (localReply) {
+        if (el.tt?.container) window.tooltips?.destroy(el);
+        highlightLocalReply(el, localReply);
         return;
     }
+    if (!window.OVKAPI || !window.showTooltip) return;
+    const visited = new Set(opts.visited);
+    visited.add(replyId);
+    const cached = replyTooltipCache.get(replyId);
+    const delay = tooltipOpts.showdt ?? (cached ? 0 : 100);
+    if (el.tt?.container && (el.showing || el.tt.shown)) {
+        return window.showTooltip(el, { showdt: delay });
+    }
 
-    if (typeof tippy === 'undefined' || !window.OVKAPI) return;
-
-    const loading = document.createElement('div');
-    loading.style.cssText = 'min-width:180px;min-height:60px;padding:8px;display:flex;align-items:center;justify-content:center;';
-    window.LoaderUtils?.show?.(loading, { size: 'small' });
-
-    const instance = tippy(el, {
-        theme: 'light vk',
-        trigger: 'mouseenter',
-        interactive: true,
-        maxWidth: 380,
-        allowHTML: true,
-        appendTo: document.body,
-        animation: 'up_down',
-        duration: [100, 100],
-        content: loading,
-        onCreate(inst) {
-            inst.popper?.querySelector('.tippy-box')?.classList.add('wall_tt');
+    const content = cached
+        ? buildReplyTooltipContent(cached.comment, cached.profile, el.href)
+        : ce('div', { className: 'wall_tt_status wall_tt_loading', role: 'status', 'aria-label': tr('loading') });
+    if (!cached) {
+        if (window.LoaderUtils) window.LoaderUtils.show(content, { size: 'small' });
+        else content.textContent = tr('loading');
+    }
+    return window.showTooltip(el, {
+        className: 'wall_tt', appendEl: document.body, maxWidth: 380,
+        checkLeft: true, hasover: true, showdt: delay, hidedt: 280, showsp: 100,
+        shift: [27, 6, 6],
+        ...tooltipOpts, content,
+        onHide(tip) {
+            if (highlightedReply && tip.container.contains(highlightedReply.trigger)) clearReplyHighlight();
         },
-        async onShow(inst) {
-            const content = await buildReplyTooltipContent(replyId, ownerId);
-            inst.setContent(content.cloneNode(true));
+        async onShowStart(tip) {
+            let entry, preview;
+            try {
+                entry = cached || replyTooltipCache.get(replyId) ||
+                    await fetchReplyPreview(replyId, el.dataset.replyToOwnerId);
+                if (el.tt !== tip || !el.isConnected || !tip.shown) return;
+                preview = cached ? content : buildReplyTooltipContent(entry.comment, entry.profile, el.href);
+                if (!cached) tip.setContent(preview);
+            } catch {
+                if (el.tt === tip && el.isConnected) {
+                    tip.setContent(ce('div', { className: 'wall_tt_status', textContent: tr('error') }));
+                }
+                return;
+            }
+            try {
+                entry.parentId ??= await findPreviewReplyParent(entry.comment, new URL(el.href));
+                if (el.tt === tip && tip.shown && tip.container.contains(preview)) {
+                    addPreviewReplyParent(preview, entry.parentId, el, tip, visited);
+                }
+            } catch {
+                // A missing relationship must not prevent reading the preview.
+            }
         }
     });
-
-    instance.show();
 };
 
-window.wall.showReply = () => true;
+u(document).on('focusin', '.comment .reply_to', function () {
+    const id = /#_comment(\d+)$/.exec(this.hash)?.[1];
+    if (id) window.wall.postTooltip(this, id, { reply: 1 }, { showdt: 0 });
+});
+
+window.wall.showReply = function(el, post, _current, event) {
+    if (event && checkEvent(event)) return true;
+    const list = el.closest('[data-reply-tree]');
+    if (!list) return true;
+    const id = String(post).replace(/^1_/, '');
+    const row = Array.from(list.children).find(row => row.dataset.commentId === id);
+    if (!row) return true;
+    revealReplyRow?.(row);
+    if (!list.closest('.ovk-msg-all, .ovk-photo-view-dimmer, .post_popup_modal')) return true;
+    row.scrollIntoView({ block: 'nearest' });
+    return false;
+};
 
 u(document).on('click', '.post.reply', function(e) {
-    const target = u(e.target);
-    if (target.closest('a[href], .ui_actions_menu_wrap, .reply_action, .post_like, .attachment a, input, textarea, button').length) {
-        return;
+    if (!e.target.closest('[data-comment-reply]')) {
+        const selection = window.getSelection();
+        if (this.contains(selection?.anchorNode) && vkify.getSelectionText()) return;
+        if (e.target.closest('a[href], .ui_actions_menu_wrap, .reply_action, .post_like, .post_edit, .edit_menu, [contenteditable], input, textarea, button')) return;
     }
 
-    let comment   = u(this);
-    let authorId  = comment.data('owner-id');
-    let commentId = comment.data('comment-id');
-    let authorNm  = (comment.data('mention-name') || '').replace(/[^\p{Lu}\p{Ll}\p{Lt}\p{Lo}\p{Mn} 0-9.\-`'@]/gu, '').trim() || 'id' + authorId;
-    let fromGroup = comment.attr('data-from-group') === 'true';
-    let postId    = comment.data('post-id');
-    let inputbox  = postId == null ? u('#standaloneCommentBox textarea') : u('#wall-post-input' + postId);
-    if (!inputbox.nodes.length) return;
+    const { ownerId, commentId, mentionName, fromGroup } = this.dataset;
+    const commentSection = this.closest('#replies');
+    const composerHost = commentSection
+        ? commentSection.parentElement.querySelector(':scope > #standaloneCommentBox')
+        : this.closest('.post-menu-s')?.querySelector(':scope > .commentsTextFieldWrap');
+    const composer = composerHost?.querySelector('.model_content_textarea');
+    const field = composer?.querySelector('textarea[name="text"]');
+    const replyTo = composer?.querySelector('[name="reply_to_comment"]');
+    if (!ownerId || !commentId || !field || !replyTo) return;
 
-    let mention   = ('[' + (fromGroup ? 'club' : 'id') + authorId + '|' + authorNm + '], ');
-    let attachments = inputbox.closest('.model_content_textarea').find('.post-buttons');
+    const authorName = (mentionName || '').replace(/[^\p{Lu}\p{Ll}\p{Lt}\p{Lo}\p{Mn} 0-9.\-`'@]/gu, '').trim() || 'id' + ownerId;
+    const mention = `[${fromGroup === 'true' ? 'club' : 'id'}${ownerId}|${authorName}], `;
+    const leadingMention = /^\[[A-Za-z0-9]+\|[^\]\r\n]+\], /u;
+    field.value = mention + field.value.replace(leadingMention, '');
+    replyTo.value = commentId;
+    composer.classList.add('shown');
 
-    inputbox.nodes.forEach(node => {
-        node.value = node.value.replace(/(^\[([A-Za-z0-9]+)\|([^\]\r\n]+)\], |^)/u, mention);
-    });
-    inputbox.trigger('focusin');
-    inputbox.closest('.model_content_textarea').addClass('shown');
+    if (field._contentEditable?.focus) field._contentEditable.focus();
+    else field.focus();
 
-    let attachReply = attachments.find('[name="reply_to_comment"]');
-    if (attachReply.nodes.length) attachReply.nodes[0].value = commentId;
+    const marker = composer.querySelector('.post-replyto');
+    if (!marker) return;
+    const label = document.createElement('span');
+    label.textContent = window.tr('in_reply');
+    const name = document.createElement('span');
+    name.className = 'comment-reply-name mobileonly';
+    name.textContent = authorName;
+    label.append(' ', name);
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.id = 'remove_reply_button';
+    remove.setAttribute('aria-label', window.tr('cancel'));
+    marker.replaceChildren(label, remove);
 
-    attachments.find('.post-replyto').html(`
-        <span>${window.tr?.('in_reply')}</span>
-        <div id='remove_reply_button'></div>
-    `);
-
-    attachments.find('.post-replyto #remove_reply_button').on('click', (e) => {
-        attachments.find('.post-replyto').html('');
-        attachments.find('input[name="reply_to_comment"]').attr('value', '');
-        inputbox.nodes.forEach(node => {
-            node.value = node.value.replace(/^\[[A-Za-z0-9]+\|[^\]\r\n]+\], /u, '');
-        });
+    remove.addEventListener('click', () => {
+        marker.replaceChildren();
+        replyTo.value = '';
+        field.value = field.value.replace(leadingMention, '');
     });
 });
 
@@ -2190,6 +2543,7 @@ function bindMobilePostComposerOnce() {
 bindMobilePostComposerOnce();
 
 })();
+
 (function () {
     'use strict';
 

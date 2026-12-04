@@ -83,6 +83,8 @@ const scrollNodeExists = (containerEl, uid) => {
                 return true;
             }
         } catch (e) { }
+        // A viewer and the page behind it can contain the same comments.
+        if (containerEl.hasAttribute('data-reply-tree')) return false;
     }
     return u(`.scroll_node[data-uniqueid='${uid}']`).length > 0
         || u(`.scroll_node[data-id='${uid}']`).length > 0;
@@ -138,10 +140,7 @@ const isPaginatorNearViewport = (el) => {
 const getPaginatorElement = () => {
     const modal = document.querySelector('.ovk-msg-all:not(.msgbox-hidden), .ovk-photo-view-dimmer:not(.msgbox-hidden)');
     if (modal) {
-        // Post popup comments are driven by their own CF.infiniteScroll instance
-        const modalPaginators = [...modal.querySelectorAll('.vkify-paginator:not(.vkify-paginator-at-top)')]
-            .filter(el => !el.closest('.post_popup_modal'));
-        return modalPaginators[0] || null;
+        return modal.querySelector('.vkify-paginator:not(.vkify-paginator-at-top)');
     }
     return document.querySelector('.vkify-paginator:not(.vkify-paginator-at-top)');
 };
@@ -247,8 +246,6 @@ const canLoadNextPage = (paginatorEl) => {
 const shouldAllowAutoScroll = () => {
     if (document.body.classList.contains('no-scroll')) return false;
     if (Number(localStorage.getItem('ux.auto_scroll') ?? 1) === 0) return false;
-    if (Number(localStorage.getItem('ux.disable_ajax_routing') ?? 0) === 1) return false;
-    if (window.openvk?.disable_ajax === 1) return false;
     if (window.isPaginatorDisabled) return false;
     return true;
 };
@@ -338,6 +335,7 @@ window.__processPaginatorNextPage = async function (page, targetPaginator = null
                 throw new Error(res.redirected ? 'Page redirected' : `HTTP ${res.status}`);
             }
             const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+            if (!containerEl.isConnected) return;
 
             let targetDocContainer = null;
             if (containerEl.id) {
@@ -509,9 +507,6 @@ if (!paginatorAutoScrollInit) {
             const inModal = !!paginatorEl.closest(MODAL_SCOPE_SELECTOR);
             if (hasModal && !inModal) return;
 
-            // Post popup comments are driven by their own CF.infiniteScroll instance
-            if (paginatorEl.closest('.post_popup_modal')) return;
-
             if (!getScrollContainer(paginatorEl)) return;
             if (!isPaginatorTriggerZone(paginatorEl)) return;
             if (!canLoadNextPage(paginatorEl)) return;
@@ -574,9 +569,6 @@ if (!paginatorAutoScrollInit) {
         if (e.defaultPrevented || checkEvent(e)) return;
         const btn = e.target.closest('.vkify-paginator-loader');
         const paginatorEl = btn.closest('.vkify-paginator');
-
-        // Post popup comments are driven by their own CF.infiniteScroll instance
-        if (paginatorEl && paginatorEl.closest('.post_popup_modal')) return;
 
         if (!getScrollContainer(paginatorEl)) return;
 
