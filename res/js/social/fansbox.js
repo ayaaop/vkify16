@@ -22,14 +22,6 @@
         });
     }
 
-    function normalizeAvatarUrl(url) {
-        if (!url) return window.vkify?.resourceUrl?.('camera_200.png') || '';
-        if (url.includes('camera_200.png') && window.vkify?.resourceUrl) {
-            return window.vkify.resourceUrl('camera_200.png');
-        }
-        return url;
-    }
-
     class VkifyLikersWindow {
         constructor() {
             this.modal = null;
@@ -59,7 +51,7 @@
             const rawName = `${item.first_name || ''} ${item.last_name || ''}`.trim();
             const displayName = escapeHtml(typeof ovk_proc_strtr === 'function' ? ovk_proc_strtr(rawName, 50) : rawName);
             const fullName = escapeHtml(rawName);
-            const ava = escapeHtml(normalizeAvatarUrl(item.photo_100 || item.photo_50));
+            const ava = escapeHtml(vkify.getAvatarUrl(item.photo_100 || item.photo_50, item));
             const onlineCls = item.online ? ' online' : '';
             return `<div class="fans_fan_row inl_bl" id="fans_fan_row${item.id}">`
                 + `<div class="fans_fanph_wrap">`

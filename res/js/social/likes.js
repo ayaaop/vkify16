@@ -91,6 +91,7 @@ vkify.bindOnce('repostCounterMarkup', () => {
 });
 
 const _likesCache = new Map();
+let likesReads;
 const _likesCacheLimit = 100;
 const _likesCacheTTL = 3000;
 const _likesCacheSet = (key, value) => {
@@ -105,18 +106,10 @@ const _likesCacheSet = (key, value) => {
     } : value);
 };
 
-function normalizeAvatarUrl(url) {
-    if (!url) return window.vkify?.resourceUrl?.('camera_200.png') || '';
-    if (url.includes('camera_200.png') && window.vkify?.resourceUrl) {
-        return window.vkify.resourceUrl('camera_200.png');
-    }
-    return url;
-}
-
 function renderOwnerNodesHtml(items) {
     return items.map(item => {
         const name = escapeHtml(`${item.first_name || ''} ${item.last_name || ''}`.trim());
-        const src = escapeHtml(normalizeAvatarUrl(item.photo_50));
+        const src = escapeHtml(vkify.getAvatarUrl(item.photo_50, item));
         return `<a class="like_tt_owner" title="${name}" href="/id${item.id}"><img class="like_tt_image" src="${src}" alt="${name}"></a>`;
     }).join('');
 }
@@ -130,10 +123,10 @@ function buildTooltipItems(likesList) {
         : rawItems
     ).slice(0, 6).map(item => ({
         ...item,
-        photo_50: normalizeAvatarUrl(item.photo_50),
+        photo_50: vkify.getAvatarUrl(item.photo_50, item),
     }));
     return viewerItem
-        ? [{ ...viewerItem, photo_50: normalizeAvatarUrl(viewerItem.photo_50) }, ...otherItems]
+        ? [{ ...viewerItem, photo_50: vkify.getAvatarUrl(viewerItem.photo_50, viewerItem) }, ...otherItems]
         : otherItems;
 }
 
@@ -219,7 +212,7 @@ async function refreshLikeFaces(btn, liked, likesCount, preloadedItems = null) {
         }
 
         const viewerId = window.openvk?.current_id || 0;
-        const viewerAvatar = normalizeAvatarUrl(
+        const viewerAvatar = vkify.getAvatarUrl(
             document.querySelector('#userMenuAvatar')?.src
             || document.querySelector('#mobileProfileAvatar')?.src
             || ''
@@ -229,7 +222,7 @@ async function refreshLikeFaces(btn, liked, likesCount, preloadedItems = null) {
         for (const liker of likers) {
             if (faceSrcs.length >= 2) break;
             if (liked && liker.id == viewerId) continue;
-            if (liker.photo_50) faceSrcs.push(normalizeAvatarUrl(liker.photo_50));
+            faceSrcs.push(vkify.getAvatarUrl(liker.photo_50, liker));
         }
 
         let facesToShow = faceSrcs;
@@ -518,13 +511,17 @@ vkify.bindOnce('likesTooltip', () => {
         if (tt._vkifyFetchingKey === cacheKey) return;
         tt._vkifyFetchingKey = cacheKey;
         try {
-            const likesList = await window.OVKAPI.call('likes.getList', {
+            likesReads ??= ContentFetcher.createReadScope();
+            const privateLikes = Boolean(window.openvk?.private_likes);
+            const readKey = `${cacheKey}:${privateLikes}`;
+            const likesList = await likesReads.read(readKey, () => window.OVKAPI.call('likes.getList', {
                 extended: 1,
                 count: 7,
                 type,
                 owner_id: id.split('_')[0],
                 item_id: id.split('_')[1]
-            });
+            }));
+            if (Boolean(window.openvk?.private_likes) !== privateLikes) return;
             _likesCacheSet(cacheKey, likesList);
             if (el.getAttribute('data-vkify-like-pending') !== '1'
                 && Number.isFinite(Number(likesList?.count))) {
@@ -582,14 +579,13 @@ vkify.bindOnce('likesTooltip', () => {
     };
 
     document.addEventListener('click', (e) => {
-        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        if (e.defaultPrevented || checkEvent(e)) return;
         const link = e.target.closest?.('a[href]');
         if (!link) return;
         const m = (link.getAttribute('href') || '')
             .match(/^\/(wall|post|comment|photo|video|note|audio_playlist)\/(-?\d+_\d+)\/likes$/);
         if (!m) return;
-        e.preventDefault();
-        e.stopPropagation();
+        cancelEvent(e);
         LikersWindow.byTypeAndId(e, m[1], m[2]);
     }, true);
 });

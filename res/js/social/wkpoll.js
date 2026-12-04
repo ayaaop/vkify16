@@ -180,8 +180,8 @@
         editor.addEventListener('keydown', event => {
             if (event.key !== 'Enter' || !event.target.matches('.medadd_c_pollq, .medadd_c_polla')) return;
             event.preventDefault();
-            const next = event.target === question ? answers.querySelector('input') :
-                event.target.closest('.medadd_c_polla_wr').nextElementSibling?.querySelector('input');
+            const next = event.target === question ? geByTag1('input', answers) :
+                domNS(gpeByClass('medadd_c_polla_wr', event.target))?.querySelector('input');
             (next || addAnswer())?.focus();
         });
         const lifecycle = new AbortController();
