@@ -416,6 +416,7 @@ h2.page_block_h2 {
 
 .page_block_header_extra {
     flex-shrink: 0;
+    font-size: 12.5px;
 }
 .page_block_header .button {
     margin: 0;

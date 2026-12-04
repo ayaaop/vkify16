@@ -170,6 +170,7 @@ if (!function_exists('vkifyGetStrings')) {
                     'avatar_crop_free' => 'Free',
                     'avatar_rotate_left' => 'Rotate left',
                     'avatar_rotate_right' => 'Rotate right',
+                    'in_messenger' => '(in the Messages section)',
                 ],
                 'ru' => [
                     'add_tracks' => 'Добавить аудиозаписи',
@@ -333,6 +334,7 @@ if (!function_exists('vkifyGetStrings')) {
                     'avatar_crop_free' => 'Свободное',
                     'avatar_rotate_left' => 'Повернуть влево',
                     'avatar_rotate_right' => 'Повернуть вправо',
+                    'in_messenger' => '(в разделе «Сообщений»)',
                 ],
                 'uk' => [
                     'add_tracks' => 'Додати аудіозаписи',
@@ -403,6 +405,8 @@ if (!function_exists('vkifyGetStrings')) {
                     'loginPromoWp' => 'Для WP',
                     'mode_2018' => 'Імітувати дизайн 2018 року (бета)',
                     'mode_2018_tip' => 'Насиченіші кольори, округліші кнопки тощо.',
+                    'audio_artwork' => 'Шукати відсутні обкладинки аудіозаписів',
+                    'audio_artwork_description' => 'Назви треків і виконавці надсилаються до пошуку Apple iTunes для підбору обкладинок.',
                     'more' => 'Ще',
                     'newUserQuestionMark' => 'Вперше в OpenVK?',
                     'newUserSubhead' => 'Миттєва реєстрація',
@@ -494,6 +498,7 @@ if (!function_exists('vkifyGetStrings')) {
                     'avatar_crop_free' => 'Вільне',
                     'avatar_rotate_left' => 'Повернути ліворуч',
                     'avatar_rotate_right' => 'Повернути праворуч',
+                    'in_messenger' => '(у розділі «Повідомлення»)',
                 ],
                 'kk' => [
                     'add_tracks' => 'Әндерді қосу',
@@ -564,6 +569,8 @@ if (!function_exists('vkifyGetStrings')) {
                     'loginPromoWp' => 'WP үшін',
                     'mode_2018' => '2018 жылғы дизайнды қолдану (бета)',
                     'mode_2018_tip' => 'Қанық түстер, жұмыр түймелер және т.б.',
+                    'audio_artwork' => 'Жетіспейтін ән мұқабаларын іздеу',
+                    'audio_artwork_description' => 'Ән атаулары мен орындаушылар сәйкес мұқабаларды іздеу үшін Apple iTunes іздеу қызметіне жіберіледі.',
                     'more' => 'Тағы',
                     'newUserQuestionMark' => 'OpenVK-ға алғаш рет келдіңіз бе?',
                     'newUserSubhead' => 'Жылдам тіркелу',
@@ -655,6 +662,7 @@ if (!function_exists('vkifyGetStrings')) {
                     'avatar_crop_free' => 'Еркін',
                     'avatar_rotate_left' => 'Солға бұру',
                     'avatar_rotate_right' => 'Оңға бұру',
+                    'in_messenger' => '(«Хаттар» бөлімінде)',
                 ],
             ];
         }
