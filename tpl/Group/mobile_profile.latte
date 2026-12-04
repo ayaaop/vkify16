@@ -226,7 +226,7 @@
     </div>
 
     {if $pinnedPost}
-    <div class="mobileonly page_block">
+    <div class="mobileonly page_block scroll_container">
 		{include "../components/post.latte", post => $pinnedPost, commentSection => true, onWallOf => true}
     </div>
     {/if}

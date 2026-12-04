@@ -11,10 +11,9 @@
 {block title}{$user->getCanonicalName()}{/block} 
 
 {block headIncludes}
-    <meta n:if="isset($thisUser) && $user->getId() == $thisUser->getId()" name="vkify-route-files" content="js/features/status_editor.js" />
-    <meta name="vkify-route-files" content="js/features/profile.js" />
-    <link rel="stylesheet" href="/themepack/{$theme->getId()}/{$theme->getVersion()}/resource/css/profile.css" data-vkify-route-style="profile" />
-    <link rel="stylesheet" href="/themepack/{$theme->getId()}/{$theme->getVersion()}/resource/css/settings.css" data-vkify-route-style="settings" />
+    <meta name="vkify-route-files" content="js/social/profile.js" />
+    <link rel="stylesheet" href="/themepack/{$theme->getId()}/{$theme->getVersion()}/resource/css/social/profile.css" data-vkify-route-style="profile" />
+    <link rel="stylesheet" href="/themepack/{$theme->getId()}/{$theme->getVersion()}/resource/css/settings/settings.css" data-vkify-route-style="settings" />
     {if $user->getPrivacyPermission('page.read', $thisUser ?? NULL)}
     <!-- openGraph -->
     <meta property="og:title" content="{$user->getCanonicalName()}" />
@@ -112,7 +111,7 @@
 	</script>
 	{/if}
 
-    <div class="wide_column_right">
+    <div class="wide_column_right profile_page profile_page_user">
         <div class="narrow_column_wrap nomobile">
             <div class="narrow_column">
 				<div class="page_block photo_block">
@@ -396,7 +395,7 @@
 											{/if}
 											{var $platform = $user->getOnlinePlatform()}
 											{var $platformDetails = $user->getOnlinePlatformDetails()}
-											<a n:if="!empty($platform)" class="client_app client_app_titlebar" data-app-tag="{$platform}" data-app-name="{$platformDetails['name']}" data-app-url="{$platformDetails['url']}" data-app-img="{$platformDetails['img']}">
+											<a n:if="!empty($platform)" class="client_app client_app_titlebar" tabindex="0" aria-label="{_app}: {$platformDetails['name'] ?: $platform}" data-tippy-trigger="manual" data-app-tag="{$platform}" data-app-name="{$platformDetails['name']}" data-app-url="{$platformDetails['url']}" data-app-img="{$platformDetails['img']}">
 												<img src="/assets/packages/static/openvk/img/app_icons_mini/{$user->getOnlinePlatform(true)}.svg">
 											</a>
 										{/if}
@@ -461,8 +460,11 @@
 								</table>
 							</div>
 							<div class="profile_more_info">
-								<a class="profile_info profile_more_info_link" onclick="switchProfileInfo();" id="showFullInfoButton">{_additional_information}</a>
-								<div class="profileinfoblock profile_info_full" style="display:none;">
+								<button type="button" class="profile_info profile_more_info_link" onclick="switchProfileInfo();" id="showFullInfoButton" aria-expanded="false" aria-controls="profile_full">
+									<span class="profile_label_more">{_additional_information}</span>
+									<span class="profile_label_less" hidden>{_close_comments}</span>
+								</button>
+								<div class="profileinfoblock profile_info_full" id="profile_full" style="display:none;">
 									{capture $contactInfo_Tmp}
 										<table class="ugc-table" border="0" cellspacing="0" cellpadding="0" n:ifcontent>
 										<tbody n:ifcontent>

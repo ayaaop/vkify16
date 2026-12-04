@@ -77,7 +77,7 @@
                     {$post->getPublicationTime()}
                     <span n:if="$post->getEditTime()" class="edited editedMark">({_edited_short})</span>
                 </a>
-                <a n:if="!empty($platform)" class="client_app" data-app-tag="{$platform}" data-app-name="{$platformDetails['name']}" data-app-url="{$platformDetails['url']}" data-app-img="{$platformDetails['img']}">
+                <a n:if="!empty($platform)" class="client_app" tabindex="0" aria-label="{_app}: {$platformDetails['name'] ?: $platform}" data-tippy-trigger="manual" data-app-tag="{$platform}" data-app-name="{$platformDetails['name']}" data-app-url="{$platformDetails['url']}" data-app-img="{$platformDetails['img']}">
                 <img src="/assets/packages/static/openvk/img/app_icons_mini/{$post->getPlatform(true)}.svg">
                 </a>
                 <div n:if="$post->isAd()" class="promoted_post">

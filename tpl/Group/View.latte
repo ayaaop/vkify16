@@ -53,7 +53,7 @@
     </script>
     {/if}
 
-    <div class="wide_column_left">
+    <div class="wide_column_left profile_page profile_page_group">
         <div class="narrow_column_wrap nomobile">
             <div class="narrow_column">
 			    {var $avatarPhoto = $club->getAvatarPhoto()}
@@ -141,7 +141,7 @@
 											{if $canEdit}
 												<a href="/club{$club->getId()}/edit">{_edit_group}</a>
 												<a n:if="$club->isClosed()" href="/club{$club->getId()}/followers/req"><span class="ui_actions_menu_item_extra_label" n:if="$club->getPotentialFollowersCount() && $club->getPotentialFollowersCount() > 0">{$club->getPotentialFollowersCount()}</span>{_req}</a>
-												<a href="/club{$club->getId()}/stats" rel="nofollow">{_statistics}</a>
+												<a href="/club{$club->getId()}/stats">{_statistics}</a>
 												{if $club->isMessagesEnabled()}
 													<a href="/im?as={$club->getRealId()}">{_view_group_messages}</a>
 												{/if}
@@ -434,7 +434,8 @@
 				{if $canView}
 					{presenter "openvk!Wall->wallEmbedded", -$club->getId()}
 				{else}
-					<div class="page_block page_padding">
+					<div class="page_block page_padding profile_wall_restricted">
+						<svg class="profile_wall_restricted_icon" width="56" height="56" aria-hidden="true"><use href="#profile-closed"/></svg>
 						<div class="msg msg_yellow" style="margin: 0">
 							{_forbidden_comment_group}
 						</div>

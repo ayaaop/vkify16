@@ -63,7 +63,7 @@ window.allLangsPopup = window.allLangsPopup || async function () {
     try {
         const [content] = await Promise.all([
             CF.fetchPageContent('/language', '#all_languages_list', { showLoader: true }),
-            stManager.add('css/translation.css'),
+            stManager.add('css/navigation/translation.css'),
         ]);
         const returnTo = encodeURI(window.location.pathname + window.location.search);
         content.querySelectorAll('a[href^="/language?lg="]').forEach(link => {
@@ -90,7 +90,7 @@ window.allLangsPopup = window.allLangsPopup || async function () {
 };
 
 window.changeLangPopup = window.changeLangPopup || async function () {
-    await stManager.add('css/translation.css').catch(vkify.warn);
+    await stManager.add('css/navigation/translation.css').catch(vkify.warn);
     const currentLang = window.openvk.current_language;
     const langs = [
         { code: 'ru', name: 'Русский', flag: 'ru.png' },
@@ -149,13 +149,11 @@ window.switchProfileInfo = window.switchProfileInfo || function () {
     const infobtn = document.querySelector('#showFullInfoButton');
     if (!infoblock || !infobtn) return;
 
-    if (infoblock.style.display === 'none') {
-        infoblock.style.display = 'block';
-        infobtn.text = tr('close_comments');
-    } else {
-        infoblock.style.display = 'none';
-        infobtn.text = tr('additional_information');
-    }
+    const expanded = infoblock.style.display === 'none';
+    infoblock.style.display = expanded ? 'block' : 'none';
+    infobtn.setAttribute('aria-expanded', String(expanded));
+    infobtn.querySelector('.profile_label_more').hidden = expanded;
+    infobtn.querySelector('.profile_label_less').hidden = !expanded;
 };
 
 function initLocalStorageCheckboxes() {
@@ -311,6 +309,7 @@ vkify.bindHeaderLayer = function ({ host, selector, pressSelector, id, label, cl
 };
 
 })();
+
 // ovk-equiv: Web/static/js/al_wall.js (setStatusEditorShown, changeStatus)
 (function () {
 'use strict';
@@ -320,6 +319,7 @@ vkify.bindOnce('statusEditorOverrides', () => {
     let changeStatusHooked = false;
 
     const hookStatusEditor = () => {
+        if (!document.getElementById('status_editor')) return;
         const LoaderUtils = window.LoaderUtils;
 
         if (typeof window.setStatusEditorShown === 'function' && !setStatusEditorShownHooked) {
@@ -377,8 +377,7 @@ vkify.bindOnce('statusEditorOverrides', () => {
         }
     };
 
-    hookStatusEditor();
-    vkify.onPageLifecycle('afterPageReady', hookStatusEditor, 'after');
+    vkify.onPage(hookStatusEditor);
 
     function openMobileStatusEditor(opts) {
         const { value, placeholder, onSave } = opts;
