@@ -68,11 +68,11 @@
 					<div class="avatar_block" data-club="{$club->getId()}">
 						<div class="avatar_block_inner">
 							{if $canEdit}
-								<a {if $avatarPhoto}style="display:none"{/if} class="add_image_text" id="vkify_add_image">{_add_image}</a>
+								<a {if $avatarPhoto}style="display:none"{/if} class="add_image_text" id="vkify_add_image" data-owner-photo role="button" tabindex="0" onclick="return Page.ownerPhotoFast({$club->getRealId()});" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); this.click(); }">{_add_image}</a>
 								<div {if !$avatarPhoto}style="display:none"{/if} class="avatar_controls">
 									<div class="avatarDelete hoverable"></div>
 									<div class="avatar_variants">
-										<a class="_add_image hoverable"><span>{_upload_new_picture}</span></a>
+										<a class="_add_image hoverable" data-owner-photo role="button" tabindex="0" onclick="return Page.ownerPhoto({$club->getRealId()});" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); this.click(); }"><span>{_upload_new_picture}</span></a>
 										<a class="_pe_avatar_edit hoverable" data-pe-action="pe" data-photo-id="{$avatarPrettyId}" data-src="{$avatarFullUrl}" data-large-src="{$avatarLargeUrl}"><span>{=vkifyTr('pe_act_photoeditor')}</span></a>
 									</div>
 								</div>

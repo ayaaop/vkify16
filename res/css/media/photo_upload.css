@@ -171,7 +171,7 @@
     height: 16px;
     width: 16px;
     background-repeat: no-repeat;
-    background-image: url("../icons/photo_edit_actions.png");
+    background-image: url("../../icons/photo_edit_actions.png");
 }
 .photos_edit_actions #pe .icon {
     background-position: 0 0;

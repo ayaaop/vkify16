@@ -2,7 +2,8 @@
 {block title}{_upload_photo}{/block}
 
 {block headIncludes}
-    <meta name="vkify-route-files" content="js/features/photos_add.js" />
+    <link rel="stylesheet" href="/themepack/{$theme->getId()}/{$theme->getVersion()}/resource/css/media/photos.css" data-vkify-route-style="photos" />
+    <meta name="vkify-route-files" content="js/media/photos_add.js" />
 {/block}
 
 {block content}
@@ -46,6 +47,29 @@
 
             <div id="photos_go_to_album" class="photos_go_to_album" style="display: none;">
                 <button type="button" class="button" id="endUploading">{_end_uploading}</button>
+            </div>
+        </div>
+        <div class="photos_skeleton">
+            <div class="photos_album_intro">
+                <h1><span class="skeleton" style="display: inline-block; width: 220px; height: 24px;"></span></h1>
+                <div class="photos_album_intro_desc">
+                    <span class="skeleton" style="display: inline-block; width: 55%; height: 14px;"></span>
+                </div>
+                <div class="photos_album_intro_info">
+                    <span class="photos_album_info"><span class="skeleton" style="display: inline-block; width: 90px; height: 12px;"></span></span>
+                    <span class="divider"></span>
+                    <span class="photos_album_info"><span class="skeleton" style="display: inline-block; width: 60px; height: 12px;"></span></span>
+                </div>
+            </div>
+            <div class="page_padding photos_album_page">
+                <div class="scroll_container photos_container_album_grid">
+                    {for $i = 0; $i < 12; $i++}
+                        <div class="album-photo photos_row scroll_node">
+                            <span class="skeleton album-photo--delete" style="display: block; width: 20px; height: 20px;"></span>
+                            <a><span class="skeleton" style="display: block; width: 100%; height: 100%;"></span></a>
+                        </div>
+                    {/for}
+                </div>
             </div>
         </div>
     </div>
