@@ -8,8 +8,14 @@
     {/if}
 {/block}
 
+{block headIncludes}
+    <link n:if="$current_tab == 3 || $current_tab == 4" rel="stylesheet" href="/themepack/{$theme->getId()}/{$theme->getVersion()}/resource/css/media/photos.css" data-vkify-route-style="photos" />
+    <meta n:if="$current_tab == 3 || $current_tab == 4" name="vkify-route-files" content="{$current_tab == 3 ? 'js/media/photos.js js/media/docs.js' : 'js/media/photos.js'}" />
+{/block}
+
 {block content}
-    {var $is_gallery = $current_tab == 3 || $current_tab == 4}
+    {var $is_gif_gallery = $current_tab == 3}
+    {var $is_gallery = $is_gif_gallery || $current_tab == 4}
     <div class="wide_column_left">
     <div class="narrow_column_wrap">
         <div class="narrow_column">
@@ -18,7 +24,6 @@
                     'url' => '?tab=0',
                     'title' => 'document_type_0',
                     'active' => $current_tab == 0,
-                    'count' => null
                 ]
             ]}
             {foreach $tabs as $tab}
@@ -27,7 +32,6 @@
                     'title' => $tab['name'],
                     'translate' => false,
                     'active' => $tab['type'] == $current_tab,
-                    'count' => $tab['count'] > 1 ? $tab['count'] : null
                 ]}
             {/foreach}
             {if !$is_gallery && sizeof($tags) > 0}
@@ -73,11 +77,11 @@
                 <div class="list_view">
                 <div n:class="docs_page_content, $is_gallery ? docs_page_gallery">
                     <div>
-                        <div n:class="container_white, scroll_container">
+                        <div n:class="container_white, scroll_container, $is_gallery && $count > 0 ? 'page_padding album-flex'">
                             {if $count > 0}
                                 {foreach $docs as $doc}
                                     {if $is_gallery}
-                                        {include "components/image.latte", doc => $doc, scroll_context => true, club => isset($group) ? $group : NULL}
+                                        {include "components/image.latte", doc => $doc, scroll_context => true, club => isset($group) ? $group : NULL, gallery_tile => true, gif_tile => $is_gif_gallery}
                                     {else}
                                         {include "components/doc.latte", doc => $doc, scroll_context => true, club => isset($group) ? $group : NULL}
                                     {/if}

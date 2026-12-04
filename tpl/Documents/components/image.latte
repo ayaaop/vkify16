@@ -3,9 +3,16 @@
 {var $modifiable = $doc->canBeModifiedBy($thisUser)}
 {var $scroll_context = $scroll_context ?? false}
 {var $embed = $embed ?? false}
+{var $gallery_tile = $gallery_tile ?? false}
+{var $gif_tile = $gif_tile ?? false}
 
-<a href="/doc{$doc->getPrettyId()}?key={$doc->getAccessKey()}" n:class="docMainItem, viewerOpener, docGalleryItem, $scroll_context ? scroll_node, $embed ? embeddable" data-id="{$doc->getPrettiestId()}" n:attr="data-uniqueid => $scroll_context ? ('doc-' . $doc->getPrettiestId()) : null">
-    <img class="docGalleryItem_main_preview" loading="lazy" src="{$preview->getURLBySizeId('medium')}" alt="gallery photo">
+<a href="/doc{$doc->getPrettyId()}?key={$doc->getAccessKey()}" n:class="docMainItem, viewerOpener, docGalleryItem, $scroll_context ? scroll_node, $embed ? embeddable, $gallery_tile ? 'album-photo masonry-item'" data-id="{$doc->getPrettiestId()}" n:attr="data-uniqueid => $scroll_context ? ('doc-' . $doc->getPrettiestId()) : null, data-gif-src => $gif_tile ? $doc->getURL() : null, aria-label => $gallery_tile ? $doc->getName() : null">
+    {if $preview}
+        <img class="docGalleryItem_main_preview" loading="lazy" src="{$preview->getURLBySizeId($gif_tile ? 'normal' : 'medium')}" alt="">
+    {elseif $gallery_tile && !$gif_tile}
+        <img class="docGalleryItem_main_preview" loading="lazy" src="{$doc->getURL()}" alt="">
+    {/if}
+    <span n:if="$gif_tile" class="docs_gif_badge" aria-hidden="true">GIF</span>
     {if $embed}
         <div class="play-button">
             <div class="play-button-ico"></div>
@@ -20,7 +27,7 @@
         <div class="doc_volume_action" n:if="$copied" id="remove_icon"></div>
     </div>
 
-    <div n:class="doc_bottom_panel, doc_shown_by_hover, doc_content, $showInfo ? info_shown">
+    <div n:if="!$gallery_tile" n:class="doc_bottom_panel, doc_shown_by_hover, doc_content, $showInfo ? info_shown">
         <span class="doc_bottom_panel_name noOverflow doc_name">{$doc->getName()}</span>
         <span class="doc_bottom_panel_size">{readable_filesize($doc->getFilesize())}</span>
     </div>

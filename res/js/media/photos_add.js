@@ -212,7 +212,7 @@ window.PhotosAdd = {
                     <div id="delete" onmouseover="window.showTitle?.(this)" data-title="${clean(tr('delete'))}"><div class="icon"></div></div>
                 </div>
                 <div class="photos_edit_actions photos_actions_bottom clear_fix">
-                    <div id="rotate" onmouseover="window.showTitle?.(this)" data-title="${clean(tr('rotate_photo') || 'Rotate')}"><div class="icon"></div></div>
+                    <div id="rotate" onmouseover="window.showTitle?.(this)" data-title="${clean(window.vkifylang.player_rotate || 'Rotate')}"><div class="icon"></div></div>
                 </div>
                 <div class="photos_photo_edit_row_desc_cont">
                     <div class="photos_photo_edit_row_desc_placeholder">${clean(tr('description'))}</div>
@@ -283,6 +283,7 @@ window.PhotosAdd = {
     stageFiles(files) {
         if (!this.validateFiles(files)) return;
         this.hideError();
+        for (const el of geByClass('photos_skeleton')) hide(el);
 
         const grid = ge('photos');
         for (const file of files) {
@@ -344,6 +345,7 @@ window.PhotosAdd = {
         const grid = ge('photos');
         if (!grid || grid.children.length === 0) {
             hide('photos_go_to_album');
+            for (const el of geByClass('photos_skeleton')) show(el);
             if (ge('photos_album_block')) {
                 hide('photos_add_block');
                 show('photos_album_block');

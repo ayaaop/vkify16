@@ -16,7 +16,7 @@
 }
 #photos_choose_wrap .photos_choose_upload_area_label {
   padding: 5px 5px 5px 30px;
-  background: url("../icons/upload_icon.png") no-repeat left 6px;
+  background: url("../../icons/upload_icon.png") no-repeat left 6px;
 }
 #photos_choose_wrap .photos_choose_rows {
   display: flex;
@@ -109,7 +109,7 @@
   width: 100%;
   padding: 35px 12px 9px;
   color: var(--white);
-  background: url("../album_top_shadow.png");
+  background: url("../../album_top_shadow.png");
 }
 #photos_choose_album_rows .photos_album_title,#photos_choose_album_rows .photos_album_title .page_album_title_text {
   font-size: 12.5px;
@@ -151,11 +151,11 @@
 }
 @media (min-resolution: 192dpi) {
   #photos_choose_wrap .photos_choose_upload_area_label {
-    background-image: url("../icons/upload_icon_2x.png");
+    background-image: url("../../icons/upload_icon_2x.png");
     background-size: 16px 16px;
   }
   #photos_choose_album_rows .photos_album_title_wrap {
-    background-image: url("../album_top_shadow_2x.png");
+    background-image: url("../../album_top_shadow_2x.png");
     background-size: 1px 200px;
   }
 }

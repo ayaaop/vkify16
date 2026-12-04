@@ -103,7 +103,7 @@
 .pv_left .pv_bottom_actions .pv_actions_more::after {
   content: " ";
   display: inline-block;
-  background-image: url(../icons/white_arrow.png);
+  background-image: url(../../icons/white_arrow.png);
   width: 8px;
   height: 6px;
   margin-left: 5px;
@@ -131,14 +131,14 @@
   display: inline-block;
   margin-right: 8px;
   vertical-align: middle;
-  background-image: url(../icons/pv_actions.png?3);
+  background-image: url(../../icons/pv_actions.png?3);
   background-repeat: no-repeat;
   background-position: 0 -157px;
 }
 @media (-webkit-min-device-pixel-ratio: 2), (-o-min-device-pixel-ratio: 2/1), (min-resolution: 192dpi) {
   #pv_actions_more_menu .pv_more_act_item::before,
   #pv_actions_more_menu_mobile .pv_more_act_item::before {
-    background-image: url(../icons/pv_actions_2x.png?3), url(../icons/pv_actions.png?3);
+    background-image: url(../../icons/pv_actions_2x.png?3), url(../../icons/pv_actions.png?3);
     background-size: 18px 220px;
   }
 }
@@ -186,13 +186,13 @@
 }
 #pv_actions_more_menu #pv_more_act_edit::before,
 #pv_actions_more_menu_mobile #pv_more_act_edit::before {
-  background-image: url(../icons/photo_edit_actions.png);
+  background-image: url(../../icons/photo_edit_actions.png);
   background-position: 1px -65px;
 }
 @media (-webkit-min-device-pixel-ratio: 2), (-o-min-device-pixel-ratio: 2/1), (min-resolution: 192dpi) {
   #pv_actions_more_menu #pv_more_act_edit::before,
   #pv_actions_more_menu_mobile #pv_more_act_edit::before {
-    background-image: url(../icons/photo_edit_actions_2x.png), url(../icons/photo_edit_actions.png);
+    background-image: url(../../icons/photo_edit_actions_2x.png), url(../../icons/photo_edit_actions.png);
     background-size: 16px 148px;
   }
 }
@@ -246,9 +246,11 @@
   font-weight: 500;
   -webkit-font-smoothing: subpixel-antialiased;
   -moz-osx-font-smoothing: auto;
+  display: inline-block;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .pv_author_date {
-  margin-top: 4px;
   color: var(--text-color--secondary);
 }
 .pv_right .post_full_like_wrap {
@@ -381,7 +383,7 @@ input.vkify_inline_edit_field {
   --nav-button-icon-margin: calc(var(--nav-button-icon-height) * -1/2);
   height: var(--nav-button-icon-height);
   width: 20px;
-  background-image: url(../icons/pv_layer_controls.png);
+  background-image: url(../../icons/pv_layer_controls.png);
   background-position: 0-25px;
   position: absolute;
   top: 50%;
@@ -402,12 +404,12 @@ input.vkify_inline_edit_field {
   opacity: 1;
 }
 
-.pv_right:empty {
+.pv_right:empty:not(.pv_right_reserved) {
   width: 0;
   border-left: none;
   transition: 0.2s;
 }
-.pv_left:has(+ .pv_right:empty) {
+.pv_left:has(+ .pv_right:empty:not(.pv_right_reserved)) {
   width: 100%;
   transition: 0.2s;
 }

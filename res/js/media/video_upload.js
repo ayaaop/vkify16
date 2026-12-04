@@ -1,13 +1,9 @@
 // ovk-equiv: Web/static/js/al_wall.js (showFastVideoUpload); Web/static/js/al_videos.js (onUploadVideoClick)
-import { getAttachedCount, MAX_ATTACHMENTS } from './composer_attachments.js';
+import { getAttachedCount, MAX_ATTACHMENTS } from '../composer/composer_attachments.js';
+import { bindFileDrop, filenameWithoutExtension, uploadForm } from '../utils/upload.js';
 
 (function () {
     'use strict';
-
-    function extractVideoTitle(filename) {
-        const dot = filename.lastIndexOf('.');
-        return dot > 0 ? filename.slice(0, dot) : filename;
-    }
 
     function setupVideoTitleAutofill(container) {
         container.addEventListener('change', event => {
@@ -16,7 +12,7 @@ import { getAttachedCount, MAX_ATTACHMENTS } from './composer_attachments.js';
                 || container.querySelector('input[name="name"]');
             const file = event.target.files?.[0];
             if (file && name && !name.value.trim()) {
-                name.value = extractVideoTitle(file.name);
+                name.value = filenameWithoutExtension(file.name);
                 name.dispatchEvent(new Event('input', { bubbles: true }));
             }
         });
@@ -51,26 +47,6 @@ import { getAttachedCount, MAX_ATTACHMENTS } from './composer_attachments.js';
                     }
                 } catch { /* Title lookup is optional. */ }
             }, 500);
-        });
-    }
-
-    function sendVideo(url, data, progress) {
-        return new Promise((resolve, reject) => {
-            const xhr = new XMLHttpRequest();
-            xhr.open('POST', url);
-            xhr.upload.addEventListener('progress', event => {
-                if (event.lengthComputable) progress(event.loaded / event.total);
-            });
-            xhr.addEventListener('load', () => {
-                try {
-                    resolve(JSON.parse(xhr.responseText));
-                } catch {
-                    reject(new Error(tr('error')));
-                }
-            });
-            xhr.addEventListener('error', () => reject(new Error(tr('error'))));
-            xhr.addEventListener('abort', () => reject(new Error(tr('error'))));
-            xhr.send(data);
         });
     }
 
@@ -189,7 +165,6 @@ import { getAttachedCount, MAX_ATTACHMENTS } from './composer_attachments.js';
         node.classList.add('ovk-msg-sheet');
         node.classList.remove('ovk-msg-dialog');
         const body = node.querySelector('.video_upload_box');
-        const head = node.querySelector('.ovk-diag-head');
         const filePanel = body.querySelector('#video_upload_box_tab');
         const externalPanel = body.querySelector('#video_add_from_youtube_tab');
         const action = node.querySelector('.ovk-diag-action');
@@ -265,21 +240,8 @@ import { getAttachedCount, MAX_ATTACHMENTS } from './composer_attachments.js';
             const hasLink = !!externalPanel.querySelector('input[name="link"]').value.trim();
             externalPanel.querySelector('.video_extra_settings').hidden = !hasLink;
             syncUploadButton();
-            const close = head.querySelector('.ovk-diag-head-close');
-            const apply = head.querySelector('.ovk-diag-head-apply');
-            head.replaceChildren();
             if (mode === 'youtube' || editingFile) {
-                const link = document.createElement('a');
-                link.className = 'back picker-header-back video_upload_back';
-                link.href = '#';
-                link.setAttribute('aria-label', tr('paginator_back'));
-                link.innerHTML = '<svg class="mobileonly" viewBox="0 0 28 28" width="28" height="28" fill="currentColor"><use href="#arrow-left-outline-28"></use></svg>';
-                const label = document.createElement('span');
-                label.className = 'picker-header-back-label';
-                label.textContent = tr('paginator_back');
-                link.append(label);
-                link.addEventListener('click', e => {
-                    e.preventDefault();
+                msg.setBackTitle(() => {
                     if (mode === 'file') {
                         selectedFile = null;
                         updateFilePreview(null);
@@ -292,52 +254,26 @@ import { getAttachedCount, MAX_ATTACHMENTS } from './composer_attachments.js';
                     } else {
                         showMode('file');
                     }
-                });
-                head.append(link);
-                const title = document.createElement('span');
-                title.className = 'ovk-diag-head-title mobileonly';
-                title.textContent = mode === 'youtube' ? tr('video_youtube_upload') : tr('upload_video');
-                head.append(title);
+                }, mode === 'youtube' ? tr('video_youtube_upload') : tr('upload_video'))?.classList.add('video_upload_back');
             } else {
-                const title = document.createElement('span');
-                title.className = 'ovk-diag-head-title';
-                title.textContent = tr('upload_new_video');
-                head.append(title);
+                msg.setBackTitle();
             }
-            if (close) head.append(close);
-            if (apply) head.append(apply);
         }
 
-        fileInput.addEventListener('change', () => {
-            const file = fileInput.files?.[0];
+        function selectFile(file) {
             if (!file) return;
             selectedFile = file;
             updateFilePreview(file);
-            body.querySelector('.video_upload_item_name').textContent = file.name;
+            geByClass1('video_upload_item_name', body).textContent = file.name;
             const name = filePanel.querySelector('input[name="name"]');
             if (!name.value.trim()) name.value = extractVideoTitle(file.name);
             showMode('file');
-        });
-        node.addEventListener('dragover', e => {
-            if (mode !== 'file' || pending || !Array.from(e.dataTransfer?.types || []).includes('Files')) return;
-            e.preventDefault();
-            dropbox.hidden = false;
-        });
-        node.addEventListener('dragleave', e => {
-            if (!node.contains(e.relatedTarget)) dropbox.hidden = true;
-        });
-        node.addEventListener('drop', e => {
-            if (dropbox.hidden || mode !== 'file' || pending) return;
-            e.preventDefault();
-            dropbox.hidden = true;
-            const file = e.dataTransfer?.files?.[0];
-            if (!file) return;
-            selectedFile = file;
-            updateFilePreview(file);
-            body.querySelector('.video_upload_item_name').textContent = file.name;
-            const name = filePanel.querySelector('input[name="name"]');
-            if (!name.value.trim()) name.value = extractVideoTitle(file.name);
-            showMode('file');
+        }
+        addEvent(fileInput, 'change', () => selectFile(fileInput.files?.[0]));
+        bindFileDrop(node, {
+            canDrop: () => mode === 'file' && !pending,
+            onHover: active => { dropbox.hidden = !active; },
+            onFiles: files => selectFile(files[0])
         });
         body.querySelector('.video_upload_external').addEventListener('click', () => {
             showMode('youtube');
@@ -406,7 +342,7 @@ import { getAttachedCount, MAX_ATTACHMENTS } from './composer_attachments.js';
             if (mode === 'file') progress.setAttribute('aria-valuenow', '0');
             else progress.removeAttribute('aria-valuenow');
             try {
-                const response = await sendVideo(endpoint, data, fraction => {
+                const response = await uploadForm(endpoint, data, fraction => {
                     if (mode !== 'file') return;
                     const percent = Math.round(fraction * 100);
                     progressBar.style.width = `${percent}%`;

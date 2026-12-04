@@ -71,3 +71,27 @@ window.vkifyDocEdit = async function (e) {
 
     CMessageBox.toggleLoader()
 }
+
+vkify.once('docsGifHover', () => {
+    const selector = '.docs_page_gallery .docGalleryItem[data-gif-src]';
+    const animation = '.docs_gif_animation';
+
+    document.addEventListener('pointerover', event => {
+        const tile = event.target.closest?.(selector);
+        if (!tile || event.pointerType !== 'mouse' || tile.contains(event.relatedTarget) || tile.querySelector(animation)) return;
+        const img = ce('img', { className: 'docs_gif_animation', alt: '', hidden: true });
+        img.onload = () => { img.hidden = false; };
+        img.onerror = () => img.remove();
+        const still = tile.querySelector('.docGalleryItem_main_preview');
+        if (still) still.after(img);
+        else tile.prepend(img);
+        img.src = tile.dataset.gifSrc;
+    });
+    document.addEventListener('pointerout', event => {
+        const tile = event.target.closest?.(selector);
+        if (tile && !tile.contains(event.relatedTarget)) tile.querySelector(animation)?.remove();
+    });
+    window.addEventListener('blur', () => {
+        document.querySelectorAll(animation).forEach(img => img.remove());
+    });
+});

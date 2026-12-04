@@ -534,7 +534,7 @@ vkify.bindOnce('albumUploadPicker', () => {
             if (!files.length) return;
             if (ge('photos_add_block')) {
                 try {
-                    await stManager.add(['css/photo_upload.css', 'js/features/photos_add.js']);
+                    await stManager.add(['css/media/photo_upload.css', 'js/media/photos_add.js']);
                     hide('photos_album_block');
                     show('photos_add_block');
                     window.PhotosAdd?.init?.();

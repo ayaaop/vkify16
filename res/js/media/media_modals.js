@@ -77,10 +77,10 @@ vkify.once('mediaModals', function () {
     });
 
     document.addEventListener('click', (e) => {
-        const link = e.target.closest?.('.ovk-photo-view-dimmer .sort_link');
+        const link = e.target.closest?.(':is(.ovk-photo-view-dimmer, .mobile-photo-comments) .sort_link');
         if (!link) return;
         const top = window.messagebox_stack?.at(-1);
-        const viewer = top?._viewer;
+        const viewer = top?._photoCommentsViewer || top?._viewer;
         if (!top?.getNode().nodes[0]?.contains(link)
             || !(viewer instanceof PhotoViewer || viewer instanceof VideoViewer || viewer instanceof PostViewer)
             || !viewer.currentItem) return;
@@ -130,11 +130,8 @@ vkify.once('mediaModals', function () {
             ids = event;
             event = t;
         }
-        if (event != null && typeof event.preventDefault === 'function') {
-            event.preventDefault();
-            event.stopPropagation();
-        }
-
+        event?.preventDefault?.();
+        event?.stopPropagation?.();
         const openId = String(ids || '').replace(/^["']+|["']+$/g, '');
 
         CMessageBox.toggleLoader(true);
@@ -147,7 +144,6 @@ vkify.once('mediaModals', function () {
             await viewer.initalizeContext(null, openId);
             if (isCustomContext && typeof context.loadNextPage === 'function') paginatePhotoContext(viewer, context);
             viewer.open();
-            CMessageBox.toggleLoader(false);
 
             const baseId = openId;
             const actualId = viewer.itemsOrder.find(pid => {
@@ -156,10 +152,11 @@ vkify.once('mediaModals', function () {
             }) || openId;
 
             viewer.afterOpen(actualId, null);
-        } catch (e) {
-            console.error(e);
+        } catch (error) {
+            console.error(error);
+        } finally {
+            CMessageBox.toggleLoader(false);
         }
-        CMessageBox.toggleLoader(false);
     };
 
     PhotoViewer.openCommentById = function (id, commentId, event = null) {
@@ -207,7 +204,6 @@ vkify.once('mediaModals', function () {
                         <div class="pv_desc" style="display:none;"></div>
                         <div class="mobile-photo-actions pv_bottom_actions"></div>
                     </div>
-                    <div class="pv_right ovk-photo-details" style="display:none;"></div>
                 </div>
             </div>
         </div>
@@ -515,6 +511,10 @@ vkify.once('mediaModals', function () {
             custom_template: createPhotoFrame(false),
         });
 
+        if (this.context?.type != null && this.context.type !== 'chat' && !this.context.not_load_comments) {
+            this.modal.getNode().find('.pv_wrapper:not(.mobile-photo-modal) > .pv_right').addClass('pv_right_reserved');
+        }
+
         this.modal.getNode().find('#ovk-photo-close, #__modal_photo_close, .ovk-photo-view-overlay').on('click', () => {
             if (this.mode == 'pptx') {
                 this.setMode('vk');
@@ -536,7 +536,7 @@ vkify.once('mediaModals', function () {
         const fullscreenButtonWrap = modal.getNode().find('.pv_fs_wrap').first();
         if (fullscreenButtonWrap && fullscreenButtonWrap.closest('.ovk-photo-view-window')?.requestFullscreen) {
             // Enable the button only after its dependencies load so the click can request fullscreen directly.
-            stManager.add(['js/ui/fullscreen_pv.js', 'css/fullscreen_pv.css']).then(() => {
+            stManager.add(['js/media/fullscreen_pv.js', 'css/media/fullscreen_pv.css']).then(() => {
                 if (this.modal !== modal || !fullscreenButtonWrap.isConnected) return;
                 this._fsControls = vkify.attachFullscreenPhotoControls(this);
                 fullscreenButtonWrap.hidden = !this._fsControls;
@@ -544,6 +544,7 @@ vkify.once('mediaModals', function () {
         }
         const originalExit = this.modal.__exitDialog.bind(this.modal);
         this.modal.__exitDialog = (...args) => {
+            this._photoCommentsBox?.close();
             this._fsControls?.destroy();
             this._fsControls = null;
             return originalExit(...args);
@@ -558,12 +559,69 @@ vkify.once('mediaModals', function () {
         }
         if (this.modal.getNode().find('.mobile-photo-modal').nodes.length > 0) {
             this._mobileGestures = attachMobilePhotoGestures(this);
+            const frame = this.modal.getNode().find('.mobile-photo-modal').first();
+            const replyLinkSelector = '.mobile-photo-actions :is(.reply_link_wrap, .post_reply)';
+            frame.addEventListener('click', (event) => {
+                const link = event.target.closest(replyLinkSelector);
+                if (!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey
+                    || !this._mobilePhotoComments) return;
+                event.preventDefault();
+                openMobilePhotoComments(this, link);
+            });
         }
 
         showLoader(this.modal.getNode().find('.pv_photo').nodes[0]);
-        showLoader(this.modal.getNode().find('.pv_right').nodes[0]);
         guardPhotoImgSrc(this.modal.getNode().find('#ovk-photo-img').nodes[0]);
     };
+
+    function openMobilePhotoComments(viewer, trigger) {
+        if (viewer._photoCommentsBox) return;
+        const msg = new CMessageBox({ title: tr('comments'), body: '' });
+        viewer._photoCommentsBox = msg;
+        msg._photoCommentsViewer = viewer;
+        const node = msg.getNode().first();
+        node.classList.add('ovk-msg-fullscreen', 'mobile-photo-comments');
+        node.querySelector('.ovk-diag-body').replaceChildren(viewer._mobilePhotoComments);
+        msg.setBackTitle?.(() => msg.close())?.focus({ preventScroll: true });
+        const exit = msg.__exitDialog.bind(msg);
+        msg.__exitDialog = (...args) => {
+            viewer._photoCommentsBox = null;
+            exit(...args);
+            queueMicrotask(() => {
+                const currentTrigger = trigger.isConnected ? trigger
+                    : viewer.modal.getNode().find('.mobile-photo-actions :is(.reply_link_wrap, .post_reply)').first();
+                currentTrigger?.focus({ preventScroll: true });
+            });
+        };
+    }
+
+    const photoPreloads = new Map();
+    function preloadPhotoNeighbors(viewer, img) {
+        const currentUrl = viewer.items?.[viewer.currentId]?.url;
+        if (!currentUrl || !img.isConnected || !img.naturalWidth || navigator.connection?.saveData ||
+            (img.src !== currentUrl && img.getAttribute('src') !== currentUrl)) return;
+        const index = viewer.itemsOrder?.indexOf(viewer.currentId) ?? -1;
+        if (index < 0) return;
+        for (const id of [viewer.itemsOrder[index + 1], viewer.itemsOrder[index - 1]]) {
+            const item = viewer.items[id];
+            if (!item?.url || item.deleted || photoPreloads.has(item.url)) continue;
+            if ([...photoPreloads.values()].filter(Boolean).length >= 2) break;
+            const preload = new Image();
+            const url = item.url;
+            photoPreloads.set(url, preload);
+            preload.onload = () => {
+                photoPreloads.delete(url);
+                photoPreloads.set(url, null);
+                if (photoPreloads.size > 24) {
+                    const oldest = [...photoPreloads].find(([, image]) => !image)?.[0];
+                    photoPreloads.delete(oldest);
+                }
+            };
+            preload.onerror = () => photoPreloads.delete(url);
+            preload.fetchPriority = 'low';
+            preload.src = url;
+        }
+    }
 
     const _photoUpdFrame = PhotoViewer.prototype._updFrame;
     PhotoViewer.prototype._updFrame = function (item) {
@@ -591,6 +649,7 @@ vkify.once('mediaModals', function () {
                 if (!img.src || img.src.endsWith(_loader_link)) return;
                 img.style.display = '';
                 hideLoader(photo);
+                preloadPhotoNeighbors(this, img);
             });
         }
         if (!img.src || img.src.endsWith(_loader_link)) {
@@ -599,6 +658,7 @@ vkify.once('mediaModals', function () {
         } else if (img.complete && img.naturalWidth > 0) {
             img.style.display = '';
             hideLoader(photo);
+            preloadPhotoNeighbors(this, img);
         } else {
             img.style.display = 'none';
             showLoader(photo);
@@ -653,6 +713,20 @@ vkify.once('mediaModals', function () {
                     footerActions.nodes[0].appendChild(replyLink);
                 }
             }
+            const comments = tmp.querySelector('.pv_comments');
+            if (comments) {
+                const empty = comments.querySelector('#none_tip') || document.createElement('div');
+                if (!empty.parentNode) {
+                    empty.className = 'content_page_error';
+                    empty.textContent = tr('no_comments');
+                    (comments.querySelector('#replies') || comments).prepend(empty);
+                }
+                empty.removeAttribute('id');
+                empty.classList.add('photo-comments-empty');
+            }
+            viewer._mobilePhotoComments = comments;
+            const commentsBody = viewer._photoCommentsBox?.getNode().find('.ovk-diag-body').first();
+            if (commentsBody && comments) commentsBody.replaceChildren(comments);
             const wrap = node.find('.pv_actions_more_wrap');
             let moreHtml = '';
             try {
@@ -692,6 +766,8 @@ vkify.once('mediaModals', function () {
             node.find('.mobile-photo-footer .pv_desc').attr('style', 'display:none;');
             node.find('.mobile-photo-actions').html('');
             node.find('.pv_actions_more_wrap').html('').attr('style', 'display:none;');
+            viewer._photoCommentsBox?.close();
+            viewer._mobilePhotoComments = null;
         } catch (e) {
         }
     }
@@ -701,6 +777,8 @@ vkify.once('mediaModals', function () {
         if (!entry) return;
 
         const isMobileModal = this.modal && this.modal.getNode().find('.mobile-photo-modal').nodes.length > 0;
+        // The fullscreen comments box uses the theme paginator, which targets its own list.
+        if (isMobileModal && context === 'pagination') return;
 
         if (entry.cached != null && context == null) {
             if (!isMobileModal) {
@@ -716,7 +794,7 @@ vkify.once('mediaModals', function () {
 
         if (this.context.type == "chat" || this.mode == "tg" || this.context.type == null || (this.context.not_load_comments || false) == true) {
             const cacheNode = this._getCurrentEntryCacheNode().last();
-            cacheNode.innerHTML = (window.im && window.im.state.is_debug) ? itemId : '';
+            if (cacheNode) cacheNode.innerHTML = (window.im && window.im.state.is_debug) ? itemId : '';
             if (isMobileModal) {
                 clearMobilePhotoFooter(this);
             }
@@ -732,8 +810,10 @@ vkify.once('mediaModals', function () {
             postfix_.set('p', p[0]);
         } else {
             const cacheNode = this._getCurrentEntryCacheNode().last();
-            cacheNode.innerHTML = '';
-            showLoader(cacheNode);
+            if (cacheNode) {
+                cacheNode.innerHTML = '';
+                showLoader(cacheNode);
+            }
             this.modal.getNode().find('.pv_bottom_actions').html('');
         }
 
@@ -771,13 +851,13 @@ vkify.once('mediaModals', function () {
             } else {
                 this.modal.getNode().find('.pv_bottom_actions').html(context == 'pagination' ? '' : bottomActions);
             }
-            this._getCurrentEntryCacheNode().find(".bsdn").nodes.forEach(bsdnInitElement);
+            const detailsRoot = isMobileModal ? u(this._mobilePhotoComments) : this._getCurrentEntryCacheNode();
+            detailsRoot.find(".bsdn").nodes.forEach(bsdnInitElement);
         }
 
         if (!isMobileModal) {
             setClickableHeightForEls(this.modal.getNode(), this.modal.getNode().find(".ovk-photo-view-overlay").nodes, ".ovk-photo-view");
         }
-        this._updFrame();
     };
 
     DocsViewer.prototype.createMsgbox = function () {
@@ -847,10 +927,11 @@ vkify.once('mediaModals', function () {
                         <div id="__modal_player_minimize" class="video_top_button video_top_minimize nomobile" title="Minimize">
                             <div class="video_minimize_icon"></div>
                         </div>
+                        ${hasQueue ? `
                         <div id="toggleBar" class="video_top_button video_top_toggle_sideblock" title="Toggle sideblock">
                             <div class="video_toggle_sideblock_icon"></div>
                             <svg class="video_top_svg mobileonly" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><use href="#list-bullet-outline-24"></use></svg>
-                        </div>
+                        </div>` : ''}
                     </div>
                 </div>
                 <div class="page_block ovk-video-player-body">
@@ -873,10 +954,11 @@ vkify.once('mediaModals', function () {
                         </div>
                         <div id="ovk-player-info" class="ovk-modal-details ovk-vid-details shown"></div>
                     </div>
+                    ${hasQueue ? `
                     <div id="player-video-queue">
                         <div id="player-video-name-of">${tr('playlist')}</div>
                         <div id="player-video-items"></div>
-                    </div>
+                    </div>` : ''}
                 </div>
             </div>
         </div>
@@ -911,6 +993,9 @@ vkify.once('mediaModals', function () {
             this.selectItemByApiId(id);
         });
 
+        if (!hasQueue) {
+            this._appendItemToQueue = function () {};
+        }
         this.itemsByOrder.forEach(el => this._appendItemToQueue(el));
     };
 
@@ -1021,9 +1106,8 @@ vkify.once('mediaModals', function () {
         if (!msgId) return;
 
         const msg = typeof find_msgbox_by_id === 'function' ? find_msgbox_by_id(msgId) : null;
-        if (msg && msg._viewer && typeof msg._viewer._removeCacheForCurrentEntry === 'function') {
-            msg._viewer._removeCacheForCurrentEntry();
-        }
+        const viewer = msg?._photoCommentsViewer || msg?._viewer;
+        viewer?._removeCacheForCurrentEntry?.();
     };
 
     if (_origResetMsgboxDetails) {

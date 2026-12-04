@@ -22,7 +22,7 @@
   display: block;
   width: 18px;
   height: 18px;
-  background-image: url("../icons/fullscreen_photo.png");
+  background-image: url("../../icons/fullscreen_photo.png");
 }
 .pv_fs_wrap:hover .pv_fs_btn {
   opacity: .7;
@@ -33,7 +33,7 @@
 }
 @media (min-resolution: 192dpi) {
   .pv_fs_wrap .pv_fs_btn span {
-    background-image: url("../icons/fullscreen_photo_2x.png");
+    background-image: url("../../icons/fullscreen_photo_2x.png");
     background-size: 18px 18px;
   }
 }
@@ -136,7 +136,7 @@
   width: 17px;
   height: 17px;
   opacity: .75;
-  background-image: url("../icons/pv_fs_controls.png");
+  background-image: url("../../icons/pv_fs_controls.png");
   transition: opacity 150ms linear;
 }
 #pv_fs_close:hover #pv_fs_close_btn {
@@ -167,7 +167,7 @@
   width: 18px;
   height: 18px;
   margin-right: 7px;
-  background: url("../icons/pv_fs_controls.png") 0 -18px;
+  background: url("../../icons/pv_fs_controls.png") 0 -18px;
 }
 .pv_fs_slide_on .pv_fs_slide_check_icon {
   background-position: 0 -54px;
@@ -248,7 +248,7 @@
   width: 23px;
   height: 32px;
   opacity: .5;
-  background: url(../icons/pv_layer_controls.png) 0 -24px;
+  background: url(../../icons/pv_layer_controls.png) 0 -24px;
   transition: opacity 150ms linear;
 }
 #pv_fs_right {
@@ -261,12 +261,12 @@
 @media (min-resolution: 192dpi) {
   #pv_fs_close_btn,
   .pv_fs_slide_check_icon {
-    background-image: url("../icons/pv_fs_controls_2x.png");
+    background-image: url("../../icons/pv_fs_controls_2x.png");
     background-size: 18px 90px;
   }
   #pv_fs_left,
   #pv_fs_right {
-    background-image: url("../icons/pv_layer_controls_2x.png");
+    background-image: url("../../icons/pv_layer_controls_2x.png");
     background-size: 22px 96px;
   }
 }

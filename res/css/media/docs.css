@@ -118,15 +118,6 @@
     border-top: 1px solid var(--border-color);
 }
 
-.page_block.comments {
-    margin: 0;
-}
-.page_block + .page_block.comments {
-    margin-top: -15px;
-    border-top-left-radius: 0;
-    border-top-right-radius: 0;
-}
-
 .wl_post_reply_form_forbidden {
     background: var(--im-input-background-color);
     color: var(--text-color--secondary);
@@ -213,7 +204,7 @@
 .document_actions .post_add .action_icon,
 .document_actions .post_remove .action_icon,
 .document_actions .post_edit .action_icon {
-	background-image: url(../icons/video_actions.png);
+	background-image: url(../../icons/video_actions.png);
 	background-repeat: no-repeat;
 }
 .document_actions .post_add .action_icon {
@@ -226,7 +217,7 @@
 	background-position: 0 -60px;
 }
 .document_actions .post_download .action_icon {
-	background-image: url(../icons/download_icon.png);
+	background-image: url(../../icons/download_icon.png);
 	background-repeat: no-repeat;
 }
 
@@ -243,7 +234,7 @@
 .docListViewItem .doc_volume .doc_action {
     height: 13px;
     width: 13px;
-    background: url("../icons/common.png");
+    background: url("../../icons/common.png");
 }
 .docListViewItem .doc_volume .doc_action,
 .docGalleryItem .doc_top_panel > div {
@@ -292,6 +283,38 @@
 .docGalleryItem .doc_top_panel,
 .docGalleryItem .doc_bottom_panel {
     background: var(--overlay-background-color);
+}
+.docs_page_gallery .page_padding.album-flex {
+    padding: 15px 0 0!important;
+}
+.docs_page_gallery .masonry-item:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: -2px;
+}
+.docs_page_gallery .docs_gif_animation {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+.docs_page_gallery .album-flex .docs_gif_animation[hidden] {
+    display: none;
+}
+.docs_page_gallery .docGalleryItem:has(.docs_gif_animation:not([hidden])) .docGalleryItem_main_preview {
+    visibility: hidden;
+}
+.docs_page_gallery .masonry-item:focus-within .doc_shown_by_hover {
+    opacity: 1;
+}
+.docs_gif_badge {
+    position: absolute;
+    inset: 7px auto auto 7px;
+    padding: 2px 5px;
+    border-radius: 3px;
+    background: rgba(0, 0, 0, .62);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 14px;
 }
 .docListViewItem .doc_icon {
     background: var(--page-background-color--secondary);

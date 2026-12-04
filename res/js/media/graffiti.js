@@ -1,7 +1,7 @@
 // ovk-equiv: Web/static/js/al_wall.js (initGraffiti)
 vkify.once("graffiti", function () {
   async function ensureLCLoaded() {
-    await stManager.add('css/graffiti.css');
+    await stManager.add('css/media/graffiti.css');
     if (window.LC) return;
     const stock = '/assets/packages/static/openvk/js/';
     await stManager.add([
@@ -189,9 +189,9 @@ vkify.once("graffiti", function () {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="${getThemeAsset("/stylesheet/styles.css")}">
-    <link rel="stylesheet" href="${getResourceAsset("/css/ui.css")}">
+    <link rel="stylesheet" href="${getResourceAsset("/css/ui/ui.css")}">
     <link rel="stylesheet" href="${getResourceAsset("/vkgraffiti/graffiti.css")}">
-    ${window.vkify.getSetting("darkMode") ? `<link rel="stylesheet" href="${window.vkify.resourceUrl("css")}/dark_mode.css" id="dark-mode-css">` : ""}
+    ${window.vkify.getSetting("darkMode") ? `<link rel="stylesheet" href="${window.vkify.resourceUrl("css")}/core/dark_mode.css" id="dark-mode-css">` : ""}
     <style>
         html, body {
             overflow: hidden !important;

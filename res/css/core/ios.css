@@ -3,6 +3,12 @@
     html.platform-ios {
         background-color: #ebedf0;
     }
+    html.platform-ios:has(body.dimmed) {
+        overscroll-behavior-y: none;
+    }
+    .platform-ios .ovk-msg-all:not(.ovk-msg-minimized) {
+        overscroll-behavior-y: none;
+    }
     html.platform-ios:has(body.dark-mode) {
         background-color: #0a0a0a;
     }
@@ -114,18 +120,6 @@
     .platform-ios .page_body {
         margin-top: calc(var(--header-height) + env(safe-area-inset-top) + var(--top-popups-height, 0px));
     }
-    .platform-ios .sidebar {
-        padding-top: env(safe-area-inset-top);
-        padding-bottom: env(safe-area-inset-bottom);
-    }
-    .platform-ios .ovk-modal-video-window #video_top_controls {
-        height: calc(var(--header-height) + env(safe-area-inset-top));
-        padding-top: env(safe-area-inset-top);
-        box-sizing: border-box;
-    }
-    .platform-ios .ovk-modal-player-window #player-video-queue {
-        padding-bottom: env(safe-area-inset-bottom);
-    }
     .platform-ios .messenger-app-status .write-bar {
         padding-bottom: env(safe-area-inset-bottom);
     }
@@ -142,7 +136,7 @@
         max-width: calc(100% - 132px);
         box-sizing: border-box;
     }
-    .platform-ios .ui_actions_menu_wrap.shown .ui_actions_menu.appbar-tabs-menu {
+    .platform-ios .ui_actions_menu_wrap.shown:not(.ui_actions_menu_top_layer) .ui_actions_menu.appbar-tabs-menu {
         left: 50% !important;
         transform: translateX(-50%) !important;
     }
@@ -185,25 +179,12 @@
         position: relative;
         justify-content: center;
     }
-    .platform-ios .ovk-msg-sheet .ovk-diag {
-        padding-bottom: env(safe-area-inset-bottom);
-    }
-    .platform-ios .ovk-msg-fullscreen .ovk-diag-head {
-        height: calc(var(--header-height) + env(safe-area-inset-top));
-        padding-top: env(safe-area-inset-top);
-        box-sizing: border-box;
-    }
     /* iOS modal sheets span edge-to-edge with rounded top corners and a
        grabber; the detached floating card look is only for ActionSheets
        (compact action menus), not content sheets */
-    .platform-ios .ovk-diag-cont.ovk-msg-sheet:not(.ovk-msg-sheet--expanded) .ovk-diag {
+    .platform-ios .ovk-diag-cont.ovk-msg-sheet .ovk-diag {
         width: 100% !important;
         margin: 0;
-        border-radius: 12px 12px 0 0;
-    }
-    .platform-ios .ovk-diag-cont.ovk-msg-sheet:not(.ovk-msg-sheet--expanded) .ovk-diag-head {
-        border-radius: 12px 12px 0 0;
-        background: none;
     }
     .platform-ios .ovk-msg-sheet .ovk-diag::before {
         content: '';
@@ -297,27 +278,46 @@
         font-size: 16px;
         line-height: 20px;
     }
-    .platform-ios .ui_actions_menu > * + *:not(.separator):not(.ui_actions_menu_sep),
-    .platform-ios .msg-dropdown-menu > * + * {
+    .platform-ios :is(.ui_actions_menu, .msg-dropdown-menu) >
+        :not(.separator, .ui_actions_menu_sep, [hidden]) + :not(.separator, .ui_actions_menu_sep, [hidden]) {
         border-top: 0.5px solid var(--ios-separator-color);
     }
-    .platform-ios .ui_actions_menu .separator,
-    .platform-ios .ui_actions_menu .ui_actions_menu_sep {
-        border-top-width: 0.5px;
-        border-top-color: var(--ios-separator-color);
+    .platform-ios :is(.ui_actions_menu, .msg-dropdown-menu) :is(.separator, .ui_actions_menu_sep) {
+        height: 6px;
+        margin: 0;
+        border: 0;
+        background: color-mix(in srgb, var(--text-color) 8%, transparent);
     }
     /* iOS menus scale open from the trigger's anchor edge — `scale`, not
        `transform`, since the positioner writes `transform: none` inline */
     .platform-ios .ui_actions_menu {
-        scale: 0.75;
+        scale: 0.94;
         transform-origin: calc(100% - 30px) top;
         transition:
-        opacity 160ms linear,
-        visibility 160ms linear,
-        scale 180ms cubic-bezier(.32,.72,0,1);
+        opacity 120ms ease-out,
+        visibility 120ms linear,
+        scale 160ms cubic-bezier(.32,.72,0,1);
     }
     .platform-ios .ui_actions_menu_wrap.shown .ui_actions_menu {
         scale: 1;
+    }
+    .platform-ios .ui_actions_menu_wrap.shown:not(.ui_actions_menu_no_animate) > .ui_actions_menu:not(.ui_actions_menu_hiding) {
+        animation: ios-menu-open 160ms cubic-bezier(.32,.72,0,1);
+    }
+    @keyframes ios-menu-open {
+        from {
+            opacity: 0;
+            scale: 0.94;
+        }
+        to {
+            opacity: 1;
+            scale: 1;
+        }
+        from, to {
+            background: color-mix(in srgb, var(--page-background-color) 96%, transparent);
+            -webkit-backdrop-filter: none;
+            backdrop-filter: none;
+        }
     }
     .platform-ios .ui_actions_menu_left_align .ui_actions_menu,
     .platform-ios .ui_actions_menu_left .ui_actions_menu {
@@ -370,6 +370,9 @@
         .platform-ios .ui_actions_menu {
             scale: 1;
             transition: none;
+        }
+        .platform-ios .ui_actions_menu_wrap.shown:not(.ui_actions_menu_no_animate) > .ui_actions_menu:not(.ui_actions_menu_hiding) {
+            animation: none;
         }
     }
     /* iOS buttons */

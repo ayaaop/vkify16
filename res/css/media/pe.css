@@ -3,7 +3,7 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url(../fonts/lobster.ttf) format("truetype");
+  src: url(../../fonts/lobster.ttf) format("truetype");
 }
 
 .vkify-pe-dialog .ovk-diag-body {
@@ -626,17 +626,17 @@
 }
 
 .pe_editor .pe_tabs #pe_tab_stickers .pe_tab_icon {
-  background-image: url(../icons/pe_icons.png?2), url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236083a7' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Ccircle cx='9' cy='10' r='1.2' fill='%236083a7'/%3E%3Ccircle cx='15' cy='10' r='1.2' fill='%236083a7'/%3E%3Cpath d='M8.5 14.5c1 1.5 2.2 2 3.5 2s2.5-.5 3.5-2' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-image: url(../../icons/pe_icons.png?2), url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236083a7' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Ccircle cx='9' cy='10' r='1.2' fill='%236083a7'/%3E%3Ccircle cx='15' cy='10' r='1.2' fill='%236083a7'/%3E%3Cpath d='M8.5 14.5c1 1.5 2.2 2 3.5 2s2.5-.5 3.5-2' stroke-linecap='round'/%3E%3C/svg%3E");
   background-position: 0 0, center;
 }
 
 .pe_editor .pe_tabs #pe_tab_text .pe_tab_icon {
-  background-image: url(../icons/pe_icons.png?2), url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%236083a7'%3E%3Cpath d='M5 5h14v3h-5.5v11h-3V8H5V5z'/%3E%3C/svg%3E");
+  background-image: url(../../icons/pe_icons.png?2), url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%236083a7'%3E%3Cpath d='M5 5h14v3h-5.5v11h-3V8H5V5z'/%3E%3C/svg%3E");
   background-position: 0 -23px, center;
 }
 
 .pe_editor .pe_tabs #pe_tab_draw .pe_tab_icon {
-  background-image: url(../icons/pe_icons.png?2), url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236083a7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19l7-7 3 3-7 7-3-3z'/%3E%3Cpath d='M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z'/%3E%3C/svg%3E");
+  background-image: url(../../icons/pe_icons.png?2), url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236083a7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19l7-7 3 3-7 7-3-3z'/%3E%3Cpath d='M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z'/%3E%3C/svg%3E");
   background-position: 0 -48px, center;
 }
 
@@ -809,7 +809,7 @@
 }
 
 .pe_editor .pe_new_text_icon {
-  background-image: url(../icons/pe_icons.png?2), url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%2355677d' stroke-width='2' stroke-linecap='round'%3E%3Cline x1='6' y1='1.5' x2='6' y2='10.5'/%3E%3Cline x1='1.5' y1='6' x2='10.5' y2='6'/%3E%3C/svg%3E");
+  background-image: url(../../icons/pe_icons.png?2), url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%2355677d' stroke-width='2' stroke-linecap='round'%3E%3Cline x1='6' y1='1.5' x2='6' y2='10.5'/%3E%3Cline x1='1.5' y1='6' x2='10.5' y2='6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: -72px -94px, center;
   width: 12px;
@@ -832,7 +832,7 @@
   display: inline-block;
   width: 20px;
   height: 20px;
-  background-image: url(../icons/pe_icons.png?2), url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%232a5885' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h8a4 4 0 1 1 0 8H8'/%3E%3Cpolyline points='7 5 4 8 7 11'/%3E%3C/svg%3E");
+  background-image: url(../../icons/pe_icons.png?2), url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%232a5885' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h8a4 4 0 1 1 0 8H8'/%3E%3Cpolyline points='7 5 4 8 7 11'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: -49px -92px, center;
   vertical-align: top;
@@ -856,7 +856,7 @@
   display: block;
   content: "";
   float: left;
-  background: url(../icons/dev_radio.png) 0 0 no-repeat;
+  background: url(../../icons/dev_radio.png) 0 0 no-repeat;
   width: 14px;
   height: 14px;
   margin: 1px 7px 1px 0;

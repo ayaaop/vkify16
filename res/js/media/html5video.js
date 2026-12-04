@@ -100,7 +100,7 @@ function exitFullscreen() {
     return fn ? fn.call(document) : undefined;
 }
 
-function isFullscreenEnabled() {
+function isElementFullscreenEnabled() {
     return Boolean(
         document.fullscreenEnabled
         || document.webkitFullscreenEnabled
@@ -562,7 +562,8 @@ class VKVideoPlayer {
         this.uiEl.appendChild(this.thumbEl);
 
         this.controlsEl = document.createElement('div');
-        this.controlsEl.className = 'videoplayer_controls' + (isFullscreenEnabled() ? ' _has_fullscreen' : '');
+        const canFullscreen = isElementFullscreenEnabled() || typeof this.video.webkitEnterFullscreen === 'function';
+        this.controlsEl.className = 'videoplayer_controls' + (canFullscreen ? ' _has_fullscreen' : '');
         if (this.isInline) {
             this.controlsEl.classList.add('hidden');
             this._controlsHidden = true;
@@ -592,7 +593,7 @@ class VKVideoPlayer {
             <div class="videoplayer_controls_item videoplayer_btn videoplayer_btn_settings" role="button" tabindex="0" aria-haspopup="true">
                 <div class="videoplayer_btn_icon videoplayer_settings_icon"></div>
             </div>
-            <div class="videoplayer_controls_item videoplayer_btn videoplayer_btn_fullscreen" style="${isFullscreenEnabled() ? '' : 'display:none;'}" role="button" tabindex="0">
+            <div class="videoplayer_controls_item videoplayer_btn videoplayer_btn_fullscreen" style="${canFullscreen ? '' : 'display:none;'}" role="button" tabindex="0">
                 ${fullscreenIconSvg('videoplayer_btn_icon videoplayer_fullscreen_icon')}
             </div>
         `;
@@ -610,6 +611,7 @@ class VKVideoPlayer {
         this.btnExpand = this.controlsEl.querySelector('.videoplayer_btn_expand');
         this.btnSettings = this.controlsEl.querySelector('.videoplayer_btn_settings');
         this.btnFullscreen = this.controlsEl.querySelector('.videoplayer_btn_fullscreen');
+        this.btnFullscreen.setAttribute('aria-label', vkifyText('player_fullscreen_tip', 'Fullscreen'));
 
         this.tooltip = new PlayerTooltip(this);
 
@@ -1425,17 +1427,24 @@ class VKVideoPlayer {
     }
 
     toggleFullscreen() {
-        if (!isFullscreenEnabled()) return;
         if (this.isFullscreen()) {
             exitFullscreen();
-        } else {
+        } else if (this.video.webkitDisplayingFullscreen) {
+            this.video.webkitExitFullscreen?.();
+        } else if (isElementFullscreenEnabled()) {
             requestFullscreen(this.el);
+        } else if (typeof this.video.webkitEnterFullscreen === 'function') {
+            this._ensureVideoSrc();
+            if (this.video.webkitSupportsFullscreen !== false) this.video.webkitEnterFullscreen();
         }
     }
 
     onFullscreenChange() {
         const fs = this.isFullscreen();
         this.uiEl.classList.toggle('_fullscreen', fs);
+        this.btnFullscreen.setAttribute('aria-label', fs
+            ? vkifyText('player_exit_fullscreen_tip', 'Exit fullscreen')
+            : vkifyText('player_fullscreen_tip', 'Fullscreen'));
         if (!fs) this.el.style.cursor = '';
         this.updateTitleVisibility();
         this.resize();
@@ -1698,6 +1707,7 @@ if (typeof MutationObserver === 'function') {
 }
 
 })();
+
 (function () {
 'use strict';
 

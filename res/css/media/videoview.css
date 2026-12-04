@@ -2,6 +2,7 @@
 .ovk-modal-player-window #ovk-player-info {
   background: var(--page-background-color);
   padding: 0;
+  overflow-y: unset;
 }
 .ovk-modal-video-window {
   --ovk-modal-video-width: clamp(400px, 60vw, 900px);
@@ -171,7 +172,7 @@
 .video_close_icon,
 .video_minimize_icon,
 .video_toggle_sideblock_icon {
-  background: url(../icons/video_icon.png)
+  background: url(../../icons/video_icon.png)
     no-repeat;
 }
 .video_close_icon {
@@ -394,7 +395,7 @@ body:not(.mode-2018) .video_info_actions .video_share_button .action_icon {
   height: 13px !important;
 }
 .video_edit_button .action_icon {
-  background: url(../icons/video_actions.png?8)
+  background: url(../../icons/video_actions.png?8)
     no-repeat 0 -61px;
   height: 12px;
   width: 12px;
@@ -404,13 +405,13 @@ body:not(.mode-2018) .video_info_actions .video_share_button .action_icon {
 }
 @media (min-resolution: 192dpi) {
   .video_edit_button .action_icon {
-    background-image: url(../icons/video_actions_2x.png?8);
+    background-image: url(../../icons/video_actions_2x.png?8);
     background-size: 19px 199px;
   }
 }
 .video_delete_button .action_icon,
 .video_add_button .action_icon {
-  background: url(../icons/video_actions_2x.png)
+  background: url(../../icons/video_actions_2x.png)
     no-repeat 2px -30px;
   display: inline-block;
   position: relative;
@@ -442,11 +443,11 @@ body:not(.mode-2018) .video_info_actions .video_share_button .action_icon {
   opacity: 1;
 }
 .miniplayer .miniplayer-head .miniplayer-head-buttons #__miniplayer_return {
-  background: url(../icons/video_icon.png)
+  background: url(../../icons/video_icon.png)
     no-repeat 3px -116px;
 }
 .miniplayer .miniplayer-head .miniplayer-head-buttons #__miniplayer_close {
-  background: url(../icons/video_icon.png)
+  background: url(../../icons/video_icon.png)
     no-repeat 3px -136px;
 }
 .miniplayer-body {
