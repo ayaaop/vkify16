@@ -16,20 +16,20 @@
     }
 
     const editor = async () => {
-        await stManager.add('css/pe.css');
-        return stManager.add('js/features/pe.js');
+        await stManager.add('css/media/pe.css');
+        return stManager.add('js/media/pe.js');
     };
     lazy('openVkPhotoEditor', editor);
     lazy('openVkStickersEditor', editor);
 
-    lazy('initGraffiti', () => stManager.add('js/ui/graffiti.js'), window.initGraffiti);
-    lazy('initVKGraffiti', () => stManager.add('js/ui/graffiti.js'));
-    lazy('vkifyGraffiti', () => stManager.add('js/ui/graffiti.js'));
+    lazy('initGraffiti', () => stManager.add('js/media/graffiti.js'), window.initGraffiti);
+    lazy('initVKGraffiti', () => stManager.add('js/media/graffiti.js'));
+    lazy('vkifyGraffiti', () => stManager.add('js/media/graffiti.js'));
     window.initVKGraffiti.__vkifyIsGraffitiStub = true;
     window.vkifyGraffiti.__vkifyIsGraffitiStub = true;
 
-    lazy('showAudioUploadPopup', () => stManager.add('js/features/audio_upload.js'));
-    lazy('vkifyDocEdit', () => stManager.add('js/features/docs.js'), null, true);
+    lazy('showAudioUploadPopup', () => stManager.add('js/media/audio_upload.js'));
+    lazy('vkifyDocEdit', () => stManager.add('js/media/docs.js'), null, true);
 
     function lazyViewer(ViewerClass, method, files, canOpen) {
         const stockOpen = ViewerClass[method];
@@ -52,13 +52,13 @@
     }
 
     if (typeof PostViewer !== 'undefined') {
-        lazyViewer(PostViewer, 'openById', ['css/wkview.css', 'js/ui/wkview.js']);
+        lazyViewer(PostViewer, 'openById', ['css/social/wkview.css', 'js/social/wkview.js']);
     }
     if (typeof LikersWindow !== 'undefined') {
-        lazyViewer(LikersWindow, 'byTypeAndId', ['css/fansbox.css', 'js/features/fansbox.js'], vkify.requireAuth);
+        lazyViewer(LikersWindow, 'byTypeAndId', ['css/social/fansbox.css', 'js/social/fansbox.js'], vkify.requireAuth);
     }
 
-    const picker = { url: 'js/features/ui_media_selector.js', module: true };
+    const picker = { url: 'js/composer/ui_media_selector.js', module: true };
     lazy('openAttachmentPicker', () => stManager.add(picker));
 
     const buttons = [
@@ -79,10 +79,10 @@
             event.stopImmediatePropagation();
             try {
                 if (videoDelete) {
-                    await stManager.add('js/features/video_delete.js');
+                    await stManager.add('js/media/video.js');
                     if (videoDelete.isConnected) await vkify.deleteVideoFromList(videoDelete);
                 } else {
-                    await stManager.add(['css/wkpoll.css', 'js/features/wkpoll.js']);
+                    await stManager.add(['css/social/wkpoll.css', 'js/social/wkpoll.js']);
                     if (pollForm.isConnected) vkify.openPollEditor(pollForm);
                 }
             } catch (error) {

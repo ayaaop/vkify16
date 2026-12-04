@@ -7,7 +7,7 @@
 {var $uploadUrl = $uploadClubId ? '/videos/upload?gid=' . $uploadClubId : '/videos/upload'}
 
 {block bodyScripts}
-    <script n:if="$canUpload" type="module" src="/themepack/{$theme->getId()}/{$theme->getVersion()}/resource/js/features/video_upload.js"></script>
+    <script n:if="$canUpload" type="module" src="/themepack/{$theme->getId()}/{$theme->getVersion()}/resource/js/media/video_upload.js"></script>
 {/block}
 
 {block title}{_videos} {$user->getCanonicalName()}{/block}

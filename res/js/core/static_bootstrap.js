@@ -1,7 +1,7 @@
 (function () {
     window.vkifyRouteFiles = root => Array.from(root.querySelectorAll('meta[name="vkify-route-files"]'))
         .flatMap(node => node.content.trim().split(/\s+/))
-        .filter(file => /^js\/(?:ui|features)\/[\w-]+\.js$/.test(file));
+        .filter(file => /^js\/(?:composer|media|navigation|settings|social|ui)\/[\w-]+\.js$/.test(file));
 
     const files = vkifyRouteFiles(document);
     const preloads = Promise.all(files.map(file => stManager.preload(file).catch(() => {})));

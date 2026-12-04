@@ -1,3 +1,11 @@
+{if $deferMobile ?? false}
+    {css "js/node_modules/tippy.js/dist/backdrop.css"}
+    {css "js/node_modules/tippy.js/dist/border.css"}
+    {css "js/node_modules/tippy.js/dist/svg-arrow.css"}
+    {css "js/node_modules/tippy.js/themes/light.css"}
+    {css "js/node_modules/jquery-ui/themes/base/resizable.css"}
+    {css "js/node_modules/tippy.js/animations/shift-toward-subtle.css"}
+{/if}
 {css "css/main.css"}
 {css "css/dialog.css"}
 {css "css/nsfw-posts.css"}
@@ -6,9 +14,11 @@
 {if $isXmas}
     {css "css/xmas.css"}
 {/if}
-{css "css/messages.css"}
-{css "css/fastchats.css"}
-{css "css/calendar.css"}
+{ifset $thisUser}
+    {css "css/messages.css"}
+    {css "css/fastchats.css"}
+    {css "css/calendar.css"}
+{/ifset}
 {css "css/emoji/emoji.css"}
 
 <link rel="stylesheet" href="/themepack/{$theme->getId()}/{$theme->getVersion()}/stylesheet/styles.css" />
@@ -25,6 +35,29 @@
     'translation' => '~^/language/?$~',
 ]}
 {var $interactionStyles = ['fullscreen_pv', 'wkview', 'video_choose', 'photos_add', 'fansbox', 'graffiti', 'media_selector', 'docs_choose']}
+{var $memberStyles = ['thumbs_edit', 'calendar', 'im', 'mail', 'pads_im']}
+{var $cssDirs = [
+    'common' => 'core/', 'page' => 'core/', 'login' => 'core/',
+    'dark_mode' => 'core/', '2018' => 'core/', 'ios' => 'core/', 'mobile' => 'core/',
+    'ui' => 'ui/', 'ui_common' => 'ui/', 'boxes' => 'ui/', 'tooltips' => 'ui/',
+    'wide_dd' => 'ui/', 'listview' => 'ui/', 'graph' => 'ui/', 'emoji' => 'ui/',
+    'menu_editor' => 'navigation/', 'notifier' => 'navigation/',
+    'pagination' => 'navigation/', 'search' => 'navigation/', 'translation' => 'navigation/',
+    'wall' => 'social/', 'profile' => 'social/', 'feed' => 'social/', 'board' => 'social/',
+    'polls' => 'social/', 'wkpoll' => 'social/', 'fansbox' => 'social/', 'wkview' => 'social/',
+    'gifts' => 'social/', 'notes' => 'social/', 'tickets' => 'social/', 'groups_edit' => 'social/',
+    'audio' => 'media/', 'audio_choose' => 'media/', 'html5video' => 'media/',
+    'playlist' => 'media/', 'playlist_edit' => 'media/', 'photos' => 'media/',
+    'photo_upload' => 'media/', 'photos_add' => 'media/', 'photoview' => 'media/',
+    'photoview_shell' => 'media/', 'single_pv' => 'media/', 'fullscreen_pv' => 'media/',
+    'video' => 'media/', 'videoview' => 'media/', 'docs' => 'media/',
+    'graffiti' => 'media/', 'owner_photo' => 'media/', 'pe' => 'media/', 'stickers' => 'media/',
+    'im' => 'messenger/', 'pads_im' => 'messenger/', 'mail' => 'messenger/', 'calendar' => 'messenger/',
+    'settings' => 'settings/', 'stickers_office' => 'settings/', 'square_avatars' => 'settings/',
+    'media_selector' => 'composer/', 'ui_media_selector' => 'composer/',
+    'video_choose' => 'composer/', 'docs_choose' => 'composer/',
+    'writebox' => 'composer/', 'thumbs_edit' => 'composer/',
+]}
 {* Slots also preserve the cascade when a route style is acquired by a dialog. *}
 {foreach [
     'audio', 'common', 'login', 'page', 'listview', 'feed',
@@ -40,9 +73,10 @@
 ] as $cssModule}
     {var $isRouteStyle = isset($routeStyles[$cssModule])}
     {var $isInteractionStyle = in_array($cssModule, $interactionStyles, true)}
-    <link n:if="!$isInteractionStyle && (!$isRouteStyle || preg_match($routeStyles[$cssModule], $stylePath))"
+    {var $canUseStyle = isset($thisUser) || !in_array($cssModule, $memberStyles, true)}
+    <link n:if="$canUseStyle && !($cssModule === 'mobile' && ($deferMobile ?? false)) && !$isInteractionStyle && (!$isRouteStyle || preg_match($routeStyles[$cssModule], $stylePath))"
           n:attr="data-vkify-route-style => $isRouteStyle ? $cssModule : null, id => $cssModule === 'mobile' ? 'vkify-mobile-css' : null"
-          rel="stylesheet" href="/themepack/{$theme->getId()}/{$theme->getVersion()}/resource/css/{$cssModule}.css" />
+          rel="stylesheet" href="/themepack/{$theme->getId()}/{$theme->getVersion()}/resource/css/{$cssDirs[$cssModule] ?? ''}{$cssModule}.css" />
     <meta n:if="$isRouteStyle || $isInteractionStyle" id="vkify-css-slot-{$cssModule}" />
 {/foreach}
 
@@ -51,7 +85,7 @@
 {/if}
 {ifset $thisUser}
     {if $thisUser->getStyleAvatar() == 1}
-        <link id="vkify-style-square_avatars" rel="stylesheet" href="/themepack/{$theme->getId()}/{$theme->getVersion()}/resource/css/square_avatars.css" />
+        <link id="vkify-style-square_avatars" rel="stylesheet" href="/themepack/{$theme->getId()}/{$theme->getVersion()}/resource/css/settings/square_avatars.css" />
     {/if}
     {else}
     <style>

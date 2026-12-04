@@ -20,47 +20,24 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content, viewport-fit=cover" />
         <meta n:ifset="$csrfToken" name="csrf" value="{$csrfToken}" />
 
-        <script data-vkify-common src="/themepack/vkify16/{$theme->getVersion()}/resource/js/core/vkify.js"></script>
-        <script src="/language/{php echo getLanguage()}.js" crossorigin="anonymous"></script>
-        {script "js/node_modules/jquery/dist/jquery.min.js"}
-        {script "js/node_modules/jquery-ui/dist/jquery-ui.min.js"}
-        {script "js/node_modules/umbrellajs/umbrella.min.js"}
-        {script "js/l10n.js"}
-        {script "js/utils.js"}
-        {script "js/node_modules/dashjs/dist/dash.all.min.js"}
-        <script src="/assets/packages/static/openvk/js/node_modules/cropperjs/dist/cropper.js" type="module"></script>
-
-        {css "js/node_modules/tippy.js/dist/backdrop.css"}
-        {css "js/node_modules/cropperjs/dist/cropper.css"}
-        {css "js/node_modules/tippy.js/dist/border.css"}
-        {css "js/node_modules/tippy.js/dist/svg-arrow.css"}
-        {css "js/node_modules/tippy.js/themes/light.css"}
-        {css "js/node_modules/jquery-ui/themes/base/resizable.css"}
-        {script "js/node_modules/@popperjs/core/dist/umd/popper.min.js"}
-        {script "js/node_modules/tippy.js/dist/tippy-bundle.umd.min.js"}
-        {css "js/node_modules/tippy.js/animations/shift-toward-subtle.css"}
-        {css "js/node_modules/leaflet/dist/leaflet.css"}
-        {css "js/node_modules/leaflet-control-geocoder/dist/Control.Geocoder.css"}
-        {script "js/node_modules/handlebars/dist/handlebars.min.js"}
-        {script "js/node_modules/lottie-web/build/player/lottie.min.js"}
-        {ifset $thisUser}
-            {script_module "js/messages/im.js"}
-        {/ifset}
-        {if $isTimezoned == NULL}
-            {script "js/timezone.js"}
-        {/if}
-        {include "_includeCSS.latte"}
+        {include "_includeJS.latte", section => 'head'}
+        {include "_includeCSS.latte", deferMobile => true}
         {ifset headIncludes}
             {include headIncludes}
         {/ifset}
+        <meta id="vkify-css-slot-components">
+        <link id="vkify-mobile-css" rel="stylesheet" href="/themepack/{$theme->getId()}/{$theme->getVersion()}/resource/css/core/mobile.css">
+        <meta id="vkify-css-slot-ios">
         {if $darkModeEnabled}
-            <link id="dark-mode-css" rel="stylesheet" href="/themepack/vkify16/{$theme->getVersion()|noescape}/resource/css/dark_mode.css">
+            <link id="dark-mode-css" rel="stylesheet" href="/themepack/vkify16/{$theme->getVersion()|noescape}/resource/css/core/dark_mode.css">
         {/if}
+        <meta id="vkify-css-slot-dark_mode">
         {if $mode2018Enabled}
-            <link id="2018-mode-css" rel="stylesheet" href="/themepack/vkify16/{$theme->getVersion()|noescape}/resource/css/2018.css">
+            <link id="2018-mode-css" rel="stylesheet" href="/themepack/vkify16/{$theme->getVersion()|noescape}/resource/css/core/2018.css">
         {/if}
+        <meta id="vkify-css-slot-2018">
     </head>
-    <body data-themepack="{$theme->getId()}" n:class="$hideSidebar ? no-sidebar, !isset($thisUser) ? logged-out, isset($thisUser) && $thisUser->isBanned() ? banned, $darkModeEnabled ? dark-mode, $ovkHatEnabled ? ovkhat, $isMessenger ? body_im">
+    <body data-themepack="{$theme->getId()}" data-vkify-asset-scope="{=isset($thisUser) ? 'member' : 'guest'}" n:class="$hideSidebar ? no-sidebar, !isset($thisUser) ? logged-out, isset($thisUser) && $thisUser->isBanned() ? banned, $darkModeEnabled ? dark-mode, $ovkHatEnabled ? ovkhat, $isMessenger ? body_im">
         {include "_icons.latte"}
         <div n:if="\OPENVK_ROOT_CONF['openvk']['preferences']['bellsAndWhistles']['testLabel']" id="test-label">FOR TESTING PURPOSES ONLY</div>
 
@@ -370,27 +347,7 @@
                 </div>
             </div>
             {include "components/cookies.latte"}
-        {script "js/node_modules/msgpack-lite/dist/msgpack.min.js"}
-        {script "js/node_modules/soundjs/lib/soundjs.min.js"}
-        {script "js/node_modules/ky/umd.js"}
-        <script src="/themepack/vkify16/{$theme->getVersion()}/resource/js/utils/openvk_cls.js"></script>
-        {script "js/messagebox.js"}
-        {script "js/notifications.js"}
-        {script "js/player.js"}
-        {script "js/al_docs.js"}    
-        {script "js/al_api.js"}
-        {script "js/al_polls.js"}
-        {script "js/al_comments.js"}
-        {script "js/al_music.js"}
-
-        {ifset $thisUser}
-            {script "js/al_notifs.js"}
-            {script "js/al_feed.js"}
-            {script "js/al_suggestions.js"}
-        {/ifset}
-
-        {script "js/node_modules/leaflet/dist/leaflet.js"}
-        {script "js/node_modules/leaflet-control-geocoder/dist/Control.Geocoder.js"}
+        {include "_includeJS.latte", section => 'stock'}
         
         <script>
             (function () {
@@ -465,50 +422,7 @@
             }
         </script>
 
-        <script>window.vkifylang = {=json_encode(vkifyGetLang(), 15)|noescape}</script>
-        <script src="/themepack/vkify16/{$theme->getVersion()}/resource/js/compat/api_auth.js"></script>
-        <script src="/themepack/vkify16/{$theme->getVersion()}/resource/js/core/favicon.js"></script>
-        <script src="/themepack/vkify16/{$theme->getVersion()}/resource/js/core/settings_config.js"></script>
-        {script "js/al_wall.js"}
-        <script src="/themepack/vkify16/{$theme->getVersion()}/resource/js/core/interaction_entry.js"></script>
-        {script "js/moderation.js"}
-        {script "js/options.js"}
-        {script "js/content-editable.js"}
-        {script "js/stickers.js"}
-        {script "js/gifts.js"}
-        {script "js/messages/related.js"}
-
-        <script src="/themepack/vkify16/{$theme->getVersion()}/resource/js/ui/page.js"></script>
-        <script src="/themepack/vkify16/{$theme->getVersion()}/resource/js/ui/tooltips.js"></script>
-
-        <script src="/themepack/vkify16/{$theme->getVersion()}/resource/js/core/static_bootstrap.js"></script>
-
-        {var $vkifyCommonScripts = [
-            'core/router.js', 'features/mobile.js',
-            'utils/content_fetcher.js', 'utils/loader_utils.js', 'ui/textarea_autosize.js',
-            'ui/box.js', 'ui/choice_labels.js', 'ui/sidebar_affix.js',
-            'ui/wide_dd.js', 'ui/ui_common.js', 'ui/tooltips_simple.js',
-            'ui/form_modal.js', 'ui/notifier.js', 'ui/qsearch.js',
-            'compat/player_stub.js', 'compat/viewer_author_guard.js',
-            'ui/audioplayer.js', 'ui/media_modals.js',
-            'features/post_count.js', 'features/wall.js',
-            'features/makima_attachments.js', 'features/html5video.js',
-            'features/likes.js', 'features/pagination.js',
-            'features/video_audio_coord.js', 'core/startup_diagnostics.js',
-        ]}
-        {foreach $vkifyCommonScripts as $staticFile}
-            <script defer n:attr="type => $staticFile === 'features/makima_attachments.js' ? 'module' : null"
-                    src="/themepack/vkify16/{$theme->getVersion()}/resource/js/{$staticFile}"></script>
-        {/foreach}
-        {ifset $thisUser}
-            <script defer src="/themepack/vkify16/{$theme->getVersion()}/resource/js/features/menu_editor.js"></script>
-            <script defer src="/themepack/vkify16/{$theme->getVersion()}/resource/js/features/owner_photo.js"></script>
-            <script type="module" src="/themepack/vkify16/{$theme->getVersion()}/resource/js/features/im.js"></script>
-        {/ifset}
-
-        {if date('n-j') === '4-1'}
-        <script defer src="/themepack/vkify16/{$theme->getVersion()}/resource/js/features/doge.js"></script>
-        {/if}
+        {include "_includeJS.latte", section => 'theme'}
         {ifset bodyScripts}
             {include bodyScripts}
         {/ifset}

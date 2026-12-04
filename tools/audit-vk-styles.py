@@ -293,7 +293,7 @@ def main():
     if args.css_path:
         css_files = [Path(args.css_path).resolve()]
     else:
-        css_files = sorted(CSS_DIR.glob("*.css"))
+        css_files = sorted(CSS_DIR.rglob("*.css"))
 
     if not css_files:
         print("No CSS files found", file=sys.stderr)

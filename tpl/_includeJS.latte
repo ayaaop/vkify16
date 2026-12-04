@@ -1,0 +1,80 @@
+{if $section === 'head'}
+    <script data-vkify-common src="/themepack/vkify16/{$theme->getVersion()}/resource/js/core/common.js"></script>
+    <script src="/language/{php echo getLanguage()}.js" crossorigin="anonymous"></script>
+    {script "js/node_modules/jquery/dist/jquery.min.js"}
+    {script "js/node_modules/jquery-ui/dist/jquery-ui.min.js"}
+    {script "js/node_modules/umbrellajs/umbrella.min.js"}
+    {script "js/l10n.js"}
+    {script "js/utils.js"}
+    {script "js/node_modules/@popperjs/core/dist/umd/popper.min.js"}
+    {script "js/node_modules/tippy.js/dist/tippy-bundle.umd.min.js"}
+    {script "js/node_modules/handlebars/dist/handlebars.min.js"}
+    {script "js/node_modules/lottie-web/build/player/lottie.min.js"}
+    {ifset $thisUser}
+        {script "js/node_modules/dashjs/dist/dash.all.min.js"}
+        {script_module "js/messages/im.js"}
+    {/ifset}
+    {if $isTimezoned == NULL}
+        {script "js/timezone.js"}
+    {/if}
+{elseif $section === 'stock'}
+    {script "js/node_modules/msgpack-lite/dist/msgpack.min.js"}
+    {ifset $thisUser}
+        {script "js/node_modules/soundjs/lib/soundjs.min.js"}
+    {/ifset}
+    {script "js/node_modules/ky/umd.js"}
+    <script src="/themepack/vkify16/{$theme->getVersion()}/resource/js/compat/openvk_cls.js"></script>
+    {script "js/messagebox.js"}
+    {script "js/notifications.js"}
+    {script "js/player.js"}
+    {script "js/al_docs.js"}
+    {script "js/al_api.js"}
+    {script "js/al_polls.js"}
+    {script "js/al_comments.js"}
+    {script "js/al_music.js"}
+    {ifset $thisUser}
+        {script "js/al_notifs.js"}
+        {script "js/al_feed.js"}
+        {script "js/al_suggestions.js"}
+    {/ifset}
+{else}
+    <script>window.vkifylang = {=json_encode(vkifyGetLang(), 15)|noescape}</script>
+    <script src="/themepack/vkify16/{$theme->getVersion()}/resource/js/compat/api_auth.js"></script>
+    <script src="/themepack/vkify16/{$theme->getVersion()}/resource/js/core/favicon.js"></script>
+    <script src="/themepack/vkify16/{$theme->getVersion()}/resource/js/settings/settings_config.js"></script>
+    {script "js/al_wall.js"}
+    <script src="/themepack/vkify16/{$theme->getVersion()}/resource/js/core/interaction_entry.js"></script>
+    {script "js/moderation.js"}
+    {script "js/options.js"}
+    {script "js/content-editable.js"}
+    {script "js/stickers.js"}
+    {script "js/gifts.js"}
+    {ifset $thisUser}
+        {script "js/messages/related.js"}
+    {/ifset}
+    <script src="/themepack/vkify16/{$theme->getVersion()}/resource/js/navigation/page.js"></script>
+    <script src="/themepack/vkify16/{$theme->getVersion()}/resource/js/core/static_bootstrap.js"></script>
+
+    {var $scripts = [
+        'core/router.js', 'navigation/mobile.js',
+        'utils/content_fetcher.js', 'utils/loader_utils.js', 'composer/textarea_autosize.js',
+        'ui/box.js', 'ui/choice_labels.js', 'navigation/sidebar_affix.js',
+        'ui/wide_dd.js', 'ui/ui_common.js', 'ui/tooltips.js',
+        'ui/form_modal.js', 'navigation/qsearch.js',
+        'compat/player_stub.js', 'compat/viewer_author_guard.js',
+        'media/audioplayer.js', 'media/media_modals.js',
+        'social/wall.js',
+        'media/html5video.js', 'social/likes.js', 'navigation/pagination.js',
+        'core/startup_diagnostics.js',
+    ]}
+    {ifset $thisUser}
+        {var $scripts = array_merge($scripts, ['navigation/notifier.js', 'composer/makima_attachments.js', 'navigation/menu_editor.js', 'media/owner_photo.js', 'messenger/im.js'])}
+    {/ifset}
+    {foreach $scripts as $file}
+        <script defer n:attr="type => in_array($file, ['composer/makima_attachments.js', 'messenger/im.js'], true) ? 'module' : null"
+                src="/themepack/vkify16/{$theme->getVersion()}/resource/js/{$file}"></script>
+    {/foreach}
+    {if date('n-j') === '4-1'}
+        <script defer src="/themepack/vkify16/{$theme->getVersion()}/resource/js/ui/doge.js"></script>
+    {/if}
+{/if}

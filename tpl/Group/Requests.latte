@@ -8,8 +8,8 @@
 {block title}{_req} {$club->getCanonicalName()}{/block}
 
 {block headIncludes}
-    <meta n:if="isset($thisUser)" name="vkify-route-files" content="js/features/friends.js" />
-    <link rel="stylesheet" href="/themepack/{$theme->getId()}/{$theme->getVersion()}/resource/css/groups_edit.css" data-vkify-route-style="groups_edit" />
+    <meta n:if="isset($thisUser)" name="vkify-route-files" content="js/social/friends.js" />
+    <link rel="stylesheet" href="/themepack/{$theme->getId()}/{$theme->getVersion()}/resource/css/social/groups_edit.css" data-vkify-route-style="groups_edit" />
 {/block}
 
 {block tabs}
