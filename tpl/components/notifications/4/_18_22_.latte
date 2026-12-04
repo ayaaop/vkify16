@@ -1,0 +1,5 @@
+{var $user = $notification->getModel(0)}
+{var $playlist = $notification->getModel(1)}
+<div class="feedback_header">
+    {_nt_you_were_mentioned_u} <a href="{$user->getURL()}"><b>{$user->getCanonicalName()}</b></a> {$notification->getDateTime()} <a href="{$playlist->getPageURL()}"><b>{_nt_mention_in_topic}</b></a>: "{$notification->getData()}"
+</div>

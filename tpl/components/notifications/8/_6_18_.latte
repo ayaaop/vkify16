@@ -3,5 +3,5 @@
 {var $comment = $notification->getModel(0)}
 
 {block under}
-    <a href="/wall{$postable->getPrettyId()}#_comment{$comment->getId()}">{_nt_post_instrumental}</a>
+    <a href="{$postable->getPageURL()}#_comment{$comment->getId()}">{if $postable instanceof \openvk\Web\Models\Entities\Note}{_nt_note_instrumental}{elseif $postable instanceof \openvk\Web\Models\Entities\Photo}{_nt_photo_instrumental}{elseif $postable instanceof \openvk\Web\Models\Entities\Video}{_video}{elseif $postable instanceof \openvk\Web\Models\Entities\Topic}{_nt_topic_instrumental}{elseif $postable instanceof \openvk\Web\Models\Entities\Playlist}{_nt_playlist_instrumental}{else}{_nt_post_instrumental}{/if}</a>
 {/block}
