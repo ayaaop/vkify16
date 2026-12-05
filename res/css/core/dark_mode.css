@@ -148,7 +148,7 @@ body.dark-mode input[type="radio"] {
 	filter: invert(1) hue-rotate(180deg) brightness(140%);
 }
 
-body.dark-mode .button .profile_gift_icon, .bigPlayer .playButtons .playButton .playIcon, [src*="/icons/no_music.svg"] {
+body.dark-mode .button .profile_gift_icon, [src*="/icons/no_music.svg"] {
 	filter: invert(1)!important
 }
 body.dark-mode .sidebar_inner .link .link_icon,

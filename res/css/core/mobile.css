@@ -2819,7 +2819,10 @@
 
     /* audio page */
     .audiosDiv {
-        padding: 16px 7px 16px 16px!important;
+        padding: 16px 0 16px 16px!important;
+    }
+    .mode-2018 .audiosDiv {
+        padding: 0 0 16px 16px!important;
     }
     .audioEntry .audioEntryWrapper,
     .messenger-app--messages---message .audioEmbed.msg-attach-audio-player .audioEntryWrapper,
@@ -2953,6 +2956,100 @@
         height: 34px;
     }
 
+    body .audio_page_player2.bigPlayer[data-audio-player="page"] .bigPlayerWrapper {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+            "track track"
+            "transport actions";
+        height: auto;
+        padding: 10px 12px 6px;
+    }
+    .mode-2018 .audio_page_player2.bigPlayer[data-audio-player="page"] .bigPlayerWrapper {
+        --audio-player-cover-size: 48px;
+        grid-template-columns: var(--audio-player-cover-size) minmax(0, 1fr) auto;
+        grid-template-areas:
+            "cover track track"
+            "transport transport actions";
+        column-gap: 12px;
+    }
+    .mode-2018 .audio_page_player2.bigPlayer[data-audio-player="page"] .audio_page_player__cover {
+        grid-area: cover;
+        align-self: start;
+        border-radius: var(--button-border-radius);
+    }
+    .audio_page_player2.bigPlayer[data-audio-player="page"] .trackPanel {
+        grid-area: track;
+        margin: 0;
+    }
+    .audio_page_player2.bigPlayer[data-audio-player="page"] .trackInfo {
+        align-items: flex-start;
+        padding: 0;
+    }
+    .audio_page_player2.bigPlayer[data-audio-player="page"] .trackName {
+        display: flex;
+        flex-direction: column;
+        line-height: 18px;
+    }
+    .audio_page_player2.bigPlayer[data-audio-player="page"] .trackName > span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .audio_page_player2.bigPlayer[data-audio-player="page"] .audio_page_player_title_song {
+        order: -1;
+        font-weight: 500;
+    }
+    .audio_page_player2.bigPlayer[data-audio-player="page"] .audio_page_player_title_separator {
+        display: none;
+    }
+    .audio_page_player2.bigPlayer[data-audio-player="page"] .trackPerformers a {
+        color: var(--text-color--secondary);
+        font-weight: 400;
+    }
+    .audio_page_player2.bigPlayer[data-audio-player="page"] .audio_page_player_track_slider {
+        padding: 0;
+    }
+    .audio_page_player2.bigPlayer[data-audio-player="page"] .selectableTrack {
+        --slider-hit-height: 24px;
+        --slider-rail-height: 4px;
+    }
+    .audio_page_player2.bigPlayer[data-audio-player="page"] .selectableTrack .slider {
+        opacity: 1;
+        transform: translate3d(0, -50%, 0);
+    }
+    .audio_page_player2.bigPlayer[data-audio-player="page"] .playButtons {
+        grid-area: transport;
+    }
+    .audio_page_player2.bigPlayer[data-audio-player="page"] .additionalButtons {
+        grid-area: actions;
+    }
+    .audio_page_player2.bigPlayer[data-audio-player="page"] :is(.playButtons, .arrowsButtons, .additionalButtons) {
+        gap: 0;
+    }
+    .audio_page_player2.bigPlayer[data-audio-player="page"] .musicIcon {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+    }
+    .audio_page_player2.bigPlayer[data-audio-player="page"] .playButtons .playButton {
+        margin: 0;
+        background: none;
+    }
+    .audio_page_player2.bigPlayer[data-audio-player="page"] .playButton .playIcon {
+        border-radius: 50%;
+        background: var(--accent-color--secondary);
+    }
+    .audio_page_player2.bigPlayer[data-audio-player="page"] .arrowsButtons .audio_glyph {
+        width: 13px;
+        height: 14px;
+        margin: 0;
+    }
+    .audio_page_player2.bigPlayer[data-audio-player="page"] .additionalButtons .audio_glyph {
+        max-width: 24px;
+        height: 24px;
+    }
+
     .audiosSideContainer .scroll_node:not(:last-child) .audioEmbed,
     .attachments .audios_attachment:not(:last-child),
     .AudioPlaylistSnippet__audioRow:not(:last-child),.AudioPlaylistSnippet .ActionButton--shuffle,
@@ -3005,6 +3102,10 @@
     .AudioPlaylistSnippet__actions .post_full_like {
         flex-wrap: wrap;
         gap: 4px;
+    }
+
+    .audio_row__more_playlist_added::before {
+        margin: 0 5px 0 0;
     }
 
     /* notifications */

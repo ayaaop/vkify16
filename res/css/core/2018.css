@@ -317,12 +317,12 @@ body.dark-mode .button:not(.post_like, .button_light) i {
     display: none;
 }
 @media (max-width: 768px) {
-    .mode-2018 .audio_page_player2.bigPlayer .bigPlayerWrapper {
+    .mode-2018 .top_audio_layer .audio_page_player2.bigPlayer .bigPlayerWrapper {
         grid-template-columns: var(--audio-player-cover-size) auto minmax(0, 1fr) auto;
         column-gap: 6px;
         padding-inline-end: 10px;
     }
-    .mode-2018 .audio_page_player2.bigPlayer .trackPanel {
+    .mode-2018 .top_audio_layer .audio_page_player2.bigPlayer .trackPanel {
         margin-left: 0;
     }
 }
