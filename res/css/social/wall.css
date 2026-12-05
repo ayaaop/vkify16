@@ -176,7 +176,6 @@
 
 .page_block.comments {
     margin: 0;
-    box-shadow: none;
 }
 .page_block + .page_block.comments {
     margin-top: -15px;

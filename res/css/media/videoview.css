@@ -315,7 +315,6 @@
 .video_info {
   padding: 15px 0;
   margin: 0 20px;
-  border-bottom: 1px solid var(--border-color);
 }
 .ovk-modal-video-window .video_info {
   margin: 0;

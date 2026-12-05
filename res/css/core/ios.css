@@ -214,7 +214,7 @@
         padding: 16px 16px 12px !important;
         text-align: center;
     }
-    .platform-ios .ovk-msg-dialog .ovk-diag-body {
+    .platform-ios .ovk-msg-dialog:not(.ovk-diag-no-title) .ovk-diag-body {
         padding: 0 16px 16px !important;
     }
     .platform-ios .ovk-msg-dialog .ovk-diag-action {

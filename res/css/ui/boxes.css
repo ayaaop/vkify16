@@ -272,10 +272,6 @@ body.dimmed > .dimmer #clickable {
   margin: 0;
 }
 
-.post_viewer_page #itemContentComments {
-  border-top: 1px solid var(--border-color);
-}
-
 .post_popup_modal .pr {
   display: flex;
   justify-content: center;
