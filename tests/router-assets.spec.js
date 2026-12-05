@@ -3,8 +3,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const routerScript = fs.readFileSync(path.join(__dirname, '../res/js/core/router.js'), 'utf8');
-const vkifyScript = fs.readFileSync(path.join(__dirname, '../res/js/core/vkify.js'), 'utf8');
+const vkifyScript = fs.readFileSync(path.join(__dirname, '../res/js/core/common.js'), 'utf8');
 const bootstrapScript = fs.readFileSync(path.join(__dirname, '../res/js/core/static_bootstrap.js'), 'utf8');
+const interactionEntry = fs.readFileSync(path.join(__dirname, '../res/js/core/interaction_entry.js'), 'utf8');
 const origin = 'http://router.test';
 const assets = '/themepack/vkify16/test/resource';
 
@@ -37,9 +38,9 @@ function pageWithHeader(body, userId, name = '', count = 0) {
 
 test.beforeEach(async ({ page }) => {
     await page.route(`${origin}/start`, route => route.fulfill({ contentType: 'text/html', body: pageHtml('old page') }));
-    await page.route(`${origin}${assets}/js/core/vkify.js`, route => route.fulfill({ contentType: 'application/javascript', body: vkifyScript }));
+    await page.route(`${origin}${assets}/js/core/common.js`, route => route.fulfill({ contentType: 'application/javascript', body: vkifyScript }));
     await page.goto(`${origin}/start`);
-    await page.addScriptTag({ url: `${origin}${assets}/js/core/vkify.js` });
+    await page.addScriptTag({ url: `${origin}${assets}/js/core/common.js` });
     await page.evaluate(() => {
         Object.assign(window.vkify, { ready: () => {}, onPageLifecycle: () => {}, runPageLifecycle: async () => {} });
         window.setBaseTitle = title => { document.title = title; };
@@ -86,6 +87,25 @@ test('router Back targets only a known page entry and restores it through popsta
     await expect(page).toHaveURL(`${origin}/start`);
     await expect(page.locator('.page_body')).toContainText('old page');
     expect(await page.evaluate(() => router.canNavigateBack())).toBe(false);
+});
+
+test('the group action menu opens Statistics through the AJAX router', async ({ page }) => {
+    const template = fs.readFileSync(path.join(__dirname, '../tpl/Group/View.latte'), 'utf8');
+    const markup = template.match(/<a href="\/club\{\$club->getId\(\)\}\/stats"[^>]*>\{_statistics\}<\/a>/)[0]
+        .replace('{$club->getId()}', '1').replace('{_statistics}', 'Statistics');
+    await page.route(`${origin}/club1/stats`, route => route.fulfill({
+        contentType: 'text/html', body: pageHtml('Group statistics')
+    }));
+    await page.addScriptTag({ path: path.resolve(__dirname, '../../../Web/static/js/node_modules/umbrellajs/umbrella.min.js') });
+    await page.addScriptTag({ content: routerScript });
+    await page.evaluate(link => {
+        window.statsNavigationMarker = true;
+        document.querySelector('.page_body').innerHTML = `<div id="profile_actions_tooltip">${link}</div>`;
+    }, markup);
+    await page.getByRole('link', { name: 'Statistics' }).dispatchEvent('click');
+    await expect(page).toHaveURL(`${origin}/club1/stats`);
+    await expect(page.locator('.page_body')).toContainText('Group statistics');
+    expect(await page.evaluate(() => window.statsNavigationMarker)).toBe(true);
 });
 
 test('router Back skips UI history entries instead of reopening a modal URL', async ({ page }) => {
@@ -254,7 +274,7 @@ test('replaces a managed stylesheet when its URL changes', async ({ page }) => {
 
 test('loads declared source files on the destination page and preserves the declaration on Back', async ({ page }) => {
     await page.addScriptTag({ content: bootstrapScript });
-    const file = `${assets}/js/features/route-test.js`;
+    const file = `${assets}/js/social/route-test.js`;
     await page.route(`${origin}${file}`, route => route.fulfill({
         contentType: 'application/javascript',
         body: `window.routeInitializations = (window.routeInitializations || 0) + 1;
@@ -262,17 +282,17 @@ test('loads declared source files on the destination page and preserves the decl
     }));
     await page.route(`${origin}/feature`, route => route.fulfill({
         contentType: 'text/html',
-        body: pageHtml('feature page', '<meta name="vkify-route-files" content="js/features/route-test.js">'),
+        body: pageHtml('feature page', '<meta name="vkify-route-files" content="js/social/route-test.js">'),
     }));
     await page.route(`${origin}/other`, route => route.fulfill({ contentType: 'text/html', body: pageHtml('other page') }));
-    expect(await page.evaluate(() => stManager.has('js/features/route-test.js'))).toBe(false);
+    expect(await page.evaluate(() => stManager.has('js/social/route-test.js'))).toBe(false);
     await page.evaluate(() => router.route('/feature'));
     expect(await page.evaluate(() => window.routeBootText)).toBe('feature page');
     await page.evaluate(() => router.route('/other'));
     await page.goBack();
     await expect(page.locator('.page_body')).toHaveText('feature page');
     expect(await page.evaluate(() => window.routeInitializations)).toBe(1);
-    expect(await page.evaluate(() => router._routeFiles)).toEqual(['js/features/route-test.js']);
+    expect(await page.evaluate(() => router._routeFiles)).toEqual(['js/social/route-test.js']);
 });
 
 test('shares one stylesheet between route and dialog owners', async ({ page }) => {
@@ -319,6 +339,36 @@ test('does not report a failed preload if the stylesheet mounts successfully', a
     expect(sameLink).toBe(true);
     expect(requests).toBe(1);
     await expect(page.locator('.upLeftErrors')).toBeEmpty();
+});
+
+test('requests a full load when navigation changes the asset scope', async ({ page }) => {
+    await page.evaluate(() => { document.body.dataset.vkifyAssetScope = 'guest'; });
+    await page.route(`${origin}/member`, route => route.fulfill({
+        contentType: 'text/html',
+        body: pageHtml('Member').replace('<body>', '<body data-vkify-asset-scope="member">'),
+    }));
+    expect(await page.evaluate(() => router.route('/member'))).toMatchObject({ fullLoad: true });
+    await expect(page.locator('.page_body')).toHaveText('old page');
+});
+
+test('marks a cold picker busy immediately and does not open it twice', async ({ page }) => {
+    await page.evaluate(() => {
+        document.querySelector('.page_body').innerHTML = '<form><button type="button" id="__photoAttachment">Attach</button></form>';
+        window.openCount = 0;
+        window.PhotoPicker = class { open() { window.openCount++; } };
+        window.u = node => ({ closest: selector => node.closest(selector) });
+        stManager.add = () => new Promise(resolve => { window.finishPickerLoad = resolve; });
+    });
+    await page.addScriptTag({ content: interactionEntry });
+    const trigger = page.getByRole('button', { name: 'Attach' });
+    await trigger.dispatchEvent('click');
+    await expect(trigger).toHaveAttribute('aria-busy', 'true');
+    await expect(page.locator('body')).toHaveClass(/vkify-interaction-loading/);
+    await trigger.dispatchEvent('click');
+    await page.evaluate(() => window.finishPickerLoad());
+    await expect(trigger).not.toHaveAttribute('aria-busy', 'true');
+    await expect(page.locator('body')).not.toHaveClass(/vkify-interaction-loading/);
+    expect(await page.evaluate(() => window.openCount)).toBe(1);
 });
 
 test('runs grouped scripts in order and reuses their readiness for callbacks', async ({ page }) => {
@@ -393,6 +443,40 @@ test('keeps deferred styles in cascade order across navigation', async ({ page }
     await expect(page.locator('link[data-vkify-route-style="feed"]')).toHaveCount(0);
     await expect(page.locator('#vkify-style-likes')).toHaveCount(1);
     expect(requests).toBe(2);
+});
+
+test('keeps component CSS below mobile, iOS, and theme overrides regardless of load order', async ({ page }) => {
+    const colors = { 'dialog-example': 'red', 'route-example': 'orange', ios: 'blue', dark_mode: 'purple', 2018: 'green' };
+    await page.route(`${origin}${assets}/css/**`, route => {
+        const name = new URL(route.request().url()).pathname.split('/').pop().slice(0, -4);
+        return route.fulfill({ contentType: 'text/css', body: `.page_body { color: ${colors[name]}; }` });
+    });
+    await page.evaluate(() => {
+        document.head.insertAdjacentHTML('beforeend', `
+            <meta id="vkify-css-slot-components">
+            <style id="vkify-mobile-css">.page_body { color: black; }</style>
+            <meta id="vkify-css-slot-ios">
+            <meta id="vkify-css-slot-dark_mode">
+            <meta id="vkify-css-slot-2018">`);
+    });
+    await page.evaluate(async () => {
+        await stManager.add({ url: 'css/core/2018.css', id: '2018-mode-css', owner: '2018-mode-css' });
+        await stManager.add({ url: 'css/core/dark_mode.css', id: 'dark-mode-css', owner: 'dark-mode-css' });
+        await stManager.add({ url: 'css/core/ios.css', id: 'ios-css' });
+        await stManager.add({ url: 'css/dialog-example.css', id: 'dialog-example' });
+    });
+    await page.route(`${origin}/styled`, route => route.fulfill({
+        contentType: 'text/html',
+        body: pageHtml('styled', `<link rel="stylesheet" data-vkify-route-style="route-example" href="${assets}/css/route-example.css">`),
+    }));
+    expect(await page.evaluate(() => router.route('/styled'))).toMatchObject({ committed: true });
+    await expect(page.locator('head > #dialog-example + [data-vkify-route-style="route-example"] + #vkify-css-slot-components')).toHaveCount(1);
+    await expect(page.locator('.page_body')).toHaveCSS('color', 'rgb(0, 128, 0)');
+
+    await page.evaluate(() => stManager.release('2018-mode-css'));
+    await expect(page.locator('.page_body')).toHaveCSS('color', 'rgb(128, 0, 128)');
+    await page.evaluate(() => stManager.release('dark-mode-css'));
+    await expect(page.locator('.page_body')).toHaveCSS('color', 'rgb(0, 0, 255)');
 });
 
 test('keeps the music control attached while refreshing the rest of the header', async ({ page }) => {
@@ -489,4 +573,24 @@ test('a superseded navigation cannot swap the page after its assets load', async
     await expect(page.locator('.page_body')).toHaveText('fast page');
     expect(page.url()).toBe(`${origin}/fast`);
     expect(await page.evaluate(() => window.slowScript)).toBeUndefined();
+});
+
+test('apps stylesheet is reused between list and play routes and released elsewhere', async ({ page }) => {
+    const href = '/themepack/vkify16/test/resource/css/social/apps.css';
+    const link = `<link rel="stylesheet" href="${href}" data-vkify-route-style="apps">`;
+    await page.route(`${origin}${href}`, route => route.fulfill({ contentType: 'text/css', body: '.apps_page { color: red; }' }));
+    await page.route(`${origin}/apps**`, route => route.fulfill({
+        contentType: 'text/html', body: pageHtml('apps list', link),
+    }));
+    await page.route(`${origin}/app1`, route => route.fulfill({
+        contentType: 'text/html', body: pageHtml('app play', link),
+    }));
+
+    expect(await page.evaluate(() => router.route({ url: '/apps?act=list' }))).toMatchObject({ committed: true });
+    await expect(page.locator('link[data-vkify-route-style="apps"]')).toHaveCount(1);
+    expect(await page.evaluate(() => router.route({ url: '/app1' }))).toMatchObject({ committed: true });
+    await expect(page.locator('link[data-vkify-route-style="apps"]')).toHaveCount(1);
+    await expect(page.locator('.page_body')).toContainText('app play');
+    expect(await page.evaluate(() => router.route({ url: '/start' }))).toMatchObject({ committed: true });
+    await expect(page.locator('link[data-vkify-route-style="apps"]')).toHaveCount(0);
 });

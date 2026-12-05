@@ -35,8 +35,8 @@ const contracts = [
 ];
 
 const imRoot = path.join(jsRoot, 'messenger');
-const sources = [path.join(jsRoot, 'features', 'im.js'), ...fs.readdirSync(imRoot, { recursive: true })
-    .filter(name => name.endsWith('.js')).map(name => path.join(imRoot, name))];
+const sources = fs.readdirSync(imRoot, { recursive: true })
+    .filter(name => name.endsWith('.js')).map(name => path.join(imRoot, name));
 const src = sources.map(file => fs.readFileSync(file, 'utf8')).join('\n');
 
 const missing = contracts.filter((s) => !src.includes(s));

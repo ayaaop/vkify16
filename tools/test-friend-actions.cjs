@@ -59,7 +59,7 @@ test('friend actions post to OpenVK and render only server-confirmed controls', 
         console: { error() {} },
         showSystemMsg: () => { notified++; },
     };
-    vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../res/js/features/friends.js'), 'utf8'), context);
+    vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../res/js/social/friends.js'), 'utf8'), context);
     const event = { target: form, preventDefault() {}, stopImmediatePropagation() {} };
     await submit(event);
     assert.equal(posts, 1);

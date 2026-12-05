@@ -8,7 +8,7 @@ const router = fs.readFileSync(path.join(__dirname, '../res/js/core/router.js'),
 const setup = router.slice(router.indexOf('vkify.ready(() => {'), router.indexOf('window.router = new class Router'));
 
 test('sidebar header offset follows responsive header and notice height', () => {
-    const source = fs.readFileSync(path.join(__dirname, '../res/js/ui/sidebar_affix.js'), 'utf8');
+    const source = fs.readFileSync(path.join(__dirname, '../res/js/navigation/sidebar_affix.js'), 'utf8');
     const helper = source.slice(source.indexOf('function getHeaderOffset()'), source.indexOf('vkify.once("updateNarrow"'));
     const body = {};
     const root = {};

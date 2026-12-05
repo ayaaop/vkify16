@@ -15,11 +15,11 @@ test('themed tooltip call sites use VK-style inline showTitle/showTooltip', () =
         '../tpl/Support/View.latte',
         '../tpl/components/comment.latte',
         '../tpl/components/textArea.latte',
-        '../res/js/ui/audioplayer.js',
-        '../res/js/features/wall.js',
-        '../res/js/features/html5video.js',
-        '../res/js/features/pe.js',
-        '../res/js/features/ui_media_selector.js',
+        '../res/js/media/audioplayer.js',
+        '../res/js/social/wall.js',
+        '../res/js/media/html5video.js',
+        '../res/js/media/pe.js',
+        '../res/js/composer/ui_media_selector.js',
         '../res/js/messenger/components/fastchats.js',
         '../res/js/messenger/components/attachment_menu.js',
     ];
@@ -32,7 +32,7 @@ test('themed tooltip call sites use VK-style inline showTitle/showTooltip', () =
 });
 
 test('likes use VK like_tt markup and showTooltip instead of Tippy', () => {
-    const source = fs.readFileSync(path.join(__dirname, '../res/js/features/likes.js'), 'utf8');
+    const source = fs.readFileSync(path.join(__dirname, '../res/js/social/likes.js'), 'utf8');
     assert.match(source, /class="like_tt_wrap"/);
     assert.match(source, /class="like_tt_owners"/);
     assert.match(source, /window\.vkifyLikesShow/);
@@ -87,7 +87,7 @@ test('VK title tooltips use live text, direction, and hover-aware hiding', async
         setTimeout,
         clearTimeout,
     };
-    vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../res/js/ui/tooltips_simple.js'), 'utf8'), context);
+    vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../res/js/ui/tooltips.js'), 'utf8'), context);
 
     context.window.showTitle(el, null, null, { dir: 'down' });
     await new Promise((resolve) => setTimeout(resolve, 5));
