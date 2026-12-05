@@ -23,6 +23,22 @@ function findByClass(vnode, name) {
     return childList(vnode).find((c) => hasClass(c, name)) || null;
 }
 
+function findDeepByClass(vnode, name) {
+    for (const c of childList(vnode)) {
+        if (typeof c !== "object") {
+            continue;
+        }
+        if (hasClass(c, name)) {
+            return c;
+        }
+        const deep = findDeepByClass(c, name);
+        if (deep) {
+            return deep;
+        }
+    }
+    return null;
+}
+
 function takeByClass(vnode, name) {
     const found = findByClass(vnode, name);
     if (found) {
@@ -50,7 +66,7 @@ export function installPeerWindow({ h, preactMod, commonMod }) {
 
     const block = (cls, ...kids) => {
         const content = kids.flat().filter(Boolean);
-        return content.length ? h('div', { class: 'peer-block ' + cls }, ...content) : null;
+        return content.length ? h('div', { class: 'page_block ' + cls }, ...content) : null;
     };
 
     const rows = (items) => (items.length ? h('ul', { class: 'peer-rows' }, ...items) : null);
@@ -170,8 +186,22 @@ export function installPeerWindow({ h, preactMod, commonMod }) {
             : st.link ? `· ${st.link}` : (st.isLoading ? `· ${tr('loading')}` : '');
         return h('li', { id: 'invite_link' },
             h('a', { onClick },
+                svgIcon('#external-link-16', 'peer-row-icon', '0 0 16 16'),
                 h('span', { class: 'peer-invite-row-label' }, tr('convo_invite_link')),
                 value ? h('span', { class: 'peer-invite-row-link' }, value) : null));
+    };
+
+    const svgIcon = (symbol, cls, viewBox) =>
+        h('svg', { class: cls, viewBox: viewBox, 'aria-hidden': 'true' },
+            h('use', { href: symbol }));
+
+    const ROW_ICON_SYMBOLS = {
+        ava: ['#edit-16', '0 0 16 16'],
+        dm_files: ['#reply-attach', '0 0 24 24'],
+        pinned: ['#pin-13', '0 0 13 13'],
+        rights: ['#settings-24', '0 0 24 24'],
+        notify_toggle: ['#volume-16', '0 0 16 16'],
+        clean: ['#cancel-24', '0 0 24 24'],
     };
 
     const restructure = (root, props) => {
@@ -197,6 +227,9 @@ export function installPeerWindow({ h, preactMod, commonMod }) {
             const links = childList(headerActions).filter((c) => c.type === 'a');
             addMembers = links.find((a) => textOf(a) === tr('chat_add_members_ext')) || null;
             leaveChat = links.find((a) => textOf(a) === tr('leave_chat')) || null;
+            if (addMembers && !findByClass(addMembers, 'peer-add-icon')) {
+                addMembers.props.children = [svgIcon('#add-24', 'peer-add-icon', '0 0 24 24'), ...childList(addMembers)];
+            }
             const rest = childList(members).filter((c) => c !== header);
             members.props.children = [
                 header,
@@ -207,6 +240,19 @@ export function installPeerWindow({ h, preactMod, commonMod }) {
 
         const ul = childList(actions).find((c) => c.type === 'ul');
         const lis = childList(ul).filter((li) => !(li && li.props && HIDDEN_ROW_IDS.has(li.props.id)));
+
+        const titleLink = findDeepByClass(name, 'peer-link');
+        if (titleLink && hasClass(titleLink, 'peer-title-editable')
+            && !findByClass(titleLink, 'peer-title-edit-icon')) {
+            titleLink.props.children = [...childList(titleLink), svgIcon('#edit-16', 'peer-title-edit-icon', '0 0 16 16')];
+        }
+        for (const [id, [symbol, viewBox]] of Object.entries(ROW_ICON_SYMBOLS)) {
+            const row = lis.find((li) => li.props && li.props.id === id);
+            const link = row && childList(row).find((c) => c.type === 'a');
+            if (link && !findByClass(link, 'peer-row-icon')) {
+                link.props.children = [svgIcon(symbol, 'peer-row-icon', viewBox), ...childList(link)];
+            }
+        }
         const used = new Set();
         const pick = (ids) => ids.map((id) => lis.find((li) => li.props && li.props.id === id)).filter((li) => {
             if (li) {

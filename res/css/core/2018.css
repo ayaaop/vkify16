@@ -779,6 +779,9 @@ body.dark-mode .button:not(.post_like, .button_light) i {
 	body.dark-mode #write.comment-composer :is(.comment-attach-trigger, .comment-photo-shortcut, .emoji_picker_entrypoint) {
 		color: var(--text-color);
 	}
+	#write.comment-composer :is(.comment-attach-trigger, .comment-photo-shortcut, .comment-writebar-send) .reply-2018-icon {
+		display: block;
+	}
 	#write.comment-composer .emoji_picker_entrypoint > svg {
 		display: block !important;
 		width: 20px;
@@ -788,13 +791,6 @@ body.dark-mode .button:not(.post_like, .button_light) i {
 	#write.comment-composer .emoji_smile_icon_vector {
 		display: none;
 	}
-	#write.comment-composer .comment-attach-trigger::before {
-		content: "";
-		width: 18px;
-		height: 18px;
-		background: currentColor;
-		mask: url(../../icons/reply_attach.svg) center / contain no-repeat;
-	}
 	#write.comment-composer .comment-photo-shortcut,
 	#write.comment-composer .emoji_picker_entrypoint {
 		position: absolute;
@@ -802,13 +798,6 @@ body.dark-mode .button:not(.post_like, .button_light) i {
 	}
 	#write.comment-composer .comment-photo-shortcut {
 		right: calc(var(--reply-gutter) + 80px);
-	}
-	#write.comment-composer .comment-photo-shortcut::before {
-		content: "";
-		width: 20px;
-		height: 20px;
-		background: currentColor;
-		mask: url(../../icons/reply_camera.svg) center / contain no-repeat;
 	}
 	#write.comment-composer .emoji_picker_entrypoint {
 		right: calc(var(--reply-gutter) + 54px);
@@ -822,13 +811,6 @@ body.dark-mode .button:not(.post_like, .button_light) i {
 	}
 	#write.comment-composer .comment-writebar-send > svg {
 		display: none;
-	}
-	#write.comment-composer .comment-writebar-send::before {
-		content: "";
-		width: 24px;
-		height: 24px;
-		background: currentColor;
-		mask: url(../../icons/reply_send.svg) center / contain no-repeat;
 	}
 	#write.comment-composer .comment-writebar-send:disabled {
 		opacity: .3;
@@ -930,4 +912,8 @@ body.dark-mode .button:not(.post_like, .button_light) i {
 		no-repeat 50%;
 	background-size: 8px 8px;
     margin: 0;
+}
+
+.reply-2018-icon {
+	display: none;
 }
