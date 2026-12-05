@@ -87,6 +87,7 @@ window.showFormModal = vkify.once('showFormModal', () => async (url, opts = {}) 
 
     // Add 'vertical' class for narrow modal layout
     formGroup.classList.add('vertical');
+    if (opts.boxClass) formGroup.classList.add(opts.boxClass);
     formGroup.classList.remove('settings_padding');
     formGroup.classList.remove('label_end');
 
@@ -228,7 +229,8 @@ window.showEditAppModal = (appId) => window.showFormModal(`/editapp?app=${encode
     requiredField: 'name',
     requiredError: tr('error_no_app_name') || tr('error_no_group_name') || 'Name is required',
     errorMsg: 'Failed to update app',
-    noNavigate: true
+    noNavigate: true,
+    boxClass: 'app_edit_modal'
 });
 
 window.showCreateGroupModal = (e) => {

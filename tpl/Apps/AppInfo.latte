@@ -1,0 +1,24 @@
+{* VK-style app info panel. Params: $id, $name, $avatarUrl, $usersCount, $desc, $owner *}
+<div class="apps_i_wrap">
+    <div class="apps_i_panel clear_fix">
+        <img class="apps_i_icon" src="{if str_contains($avatarUrl, 'camera_200.png')}/themepack/vkify16/{$theme->getVersion()}/resource/camera_200.png{else}{$avatarUrl}{/if}" alt="{$name}" />
+        <div class="apps_i_buttons">
+            <a n:if="$owner->getId() == $thisUser->getId()" class="button button_light apps_i_manage" href="/editapp?app={$id}" aria-label="{_app_edit|firstUpper}" title="{_app_edit|firstUpper}"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><use href="#settings-24"></use></svg></a>
+            <a class="button apps_i_desktop" href="/app{$id}">{_app_play|firstUpper}</a>
+        </div>
+        <div class="apps_i_info">
+            <h1 class="apps_i_name">{$name}</h1>
+            <div class="apps_i_users">{tr('about_users', $usersCount)|noescape}</div>
+        </div>
+    </div>
+    <div class="apps_i_content">
+        <div n:if="!is_null($desc) && $desc !== ''" class="apps_i_description_content">
+            {include "../components/truncated_text.latte", text => $desc, limit => 300, lineLimit => 7}
+        </div>
+        <div n:if="!is_null($news ?? null)" class="apps_i_news">
+            <h4 class="subheader">{$news->getName()}</h4>
+            {include "../components/truncated_text.latte", html => $news->getText(), limit => 300, lineLimit => 7}
+        </div>
+        <div class="apps_i_policy">{_app_dev}: <a href="{$owner->getURL()}">{$owner->getFullName()}</a></div>
+    </div>
+</div>

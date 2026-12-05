@@ -780,7 +780,7 @@
         width: 100vw;
         height: 600px;
         display: block;
-        margin: 16px auto;
+        margin: 0 auto;
     }
     .page_block_sub_header, .page_padding, #auth.page_block, .audios_padding, .deactivated, #fastLogin {
         padding: 16px!important;
@@ -4510,6 +4510,147 @@
         position: absolute;
         overflow: hidden;
         pointer-events: none;
+    }
+
+    /* Apps */
+    .apps_catalog_layout .apps_list_content {
+        padding: 0 10px 8px;
+    }
+    .apps_edit_actions {
+        opacity: 1;
+    }
+    .apps_manage_layout .apps_list_content {
+        padding: 0 10px 5px;
+    }
+    .app_settings_row {
+        padding: 12px 0;
+    }
+    .app_settings_info {
+        flex: 1 1 auto;
+        width: auto;
+    }
+    .app_settings_actions {
+        padding-left: 8px;
+        line-height: 1;
+    }
+    .apps_settings_action_edit,
+    .apps_settings_action_remove {
+        margin-bottom: 0;
+        vertical-align: middle;
+    }
+    .apps_options_bar,
+    .apps_footer {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        height: auto;
+        min-height: 54px;
+        padding: 12px 15px;
+        line-height: 20px;
+        white-space: normal;
+    }
+    .apps_options_bar .apps_options_bar_left,
+    .apps_options_bar .apps_options_bar_right,
+    .apps_footer .apps_footer_left {
+        display: block;
+    }
+    .apps_options_bar .apps_options_bar_left {
+        flex: 1 1 auto;
+        width: auto;
+        min-width: 0;
+    }
+    .apps_options_bar .apps_options_bar_left > div {
+        position: static;
+        padding-right: 0;
+    }
+    .apps_options_bar .apps_options_bar_right {
+        flex: none;
+        width: auto;
+        margin-left: auto;
+        padding-left: 10px;
+    }
+    .apps_play_block {
+        width: auto;
+    }
+    .apps_main .app_container,
+    #appFrame {
+        max-width: 100%;
+    }
+    .apps_footer .apps_footer_left {
+        flex: 1 1 100%;
+        width: auto;
+    }
+    .apps_footer .apps_footer_left_inner {
+        position: static;
+    }
+
+    .apps_i_panel {
+        display: flex;
+        flex-direction: column;
+        padding: 16px;
+    }
+    .apps_i_wrap {
+        background: none;
+    }
+    .apps_i_info {
+        order: 1;
+        min-height: 76px;
+        margin: 0 0 0 84px;
+    }
+    .apps_i_description_content {
+        order: 3;
+    }
+    .apps_i_description_show_more {
+        order: 4;
+    }
+    .apps_i_icon {
+        top: 16px;
+        left: 16px;
+        width: 72px;
+        height: 72px;
+    }
+    .apps_i_buttons {
+        order: 2;
+        position: static;
+        max-width: none;
+        margin-top: 14px;
+    }
+    .apps_i_panel .apps_i_buttons > a,
+    .apps_i_panel .apps_i_buttons > button {
+        width: auto;
+        min-width: 200px;
+        margin-bottom: 0;
+        text-align: center;
+    }
+    .apps_i_panel .apps_i_buttons > a.apps_i_manage {
+        min-width: 0;
+        margin: 0 10px 0 0;
+        width: 40px;
+        height: 40px;
+    }
+    .apps_i_description_content {
+        margin-top: 14px;
+    }
+    .apps_i_content {
+        padding: 0 16px;
+    }
+    .apps_i_policy {
+        margin: 14px -16px 0;
+        padding: 12px 16px;
+    }
+
+    .apps_info_box .ovk-diag {
+        width: auto;
+    }
+
+    .apps_info_box .ovk-diag-body {
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    .apps_info_box .apps_i_buttons > a.apps_i_desktop {
+        min-height: 40px;
+        font-size: 14px;
+        width: 100%;
     }
 }
 

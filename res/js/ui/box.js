@@ -262,8 +262,8 @@ vkify.bindOnce('messageBoxOverrides', () => {
             };
 
             // themepack dialogs opt in directly via addClass at creation
-            const SHEET_BODY_MARKERS = '.stickers_pack_modal, .audiosInsert, [id^="poll_editor"], #osm-map, #upload_container, #repostMsgInput, .video_upload_box, .message-viewers-modal-loader, .message-viewers-list-wrap, .pinned-message-modal-content, #wk_likes_content, .settings_menu_box, .owner_photo_box';
-            const FULLSCREEN_BODY_MARKERS = '#_edit_post_modal, #_new_post_modal, .chat-permissions-desc, .stickers_gift_dialog_body';
+            const SHEET_BODY_MARKERS = '.stickers_pack_modal, .audiosInsert, [id^="poll_editor"], #osm-map, #upload_container, #repostMsgInput, .video_upload_box, .message-viewers-modal-loader, .message-viewers-list-wrap, .pinned-message-modal-content, #wk_likes_content, .settings_menu_box, .owner_photo_box, .apps_i_wrap, #audio_edit';
+            const FULLSCREEN_BODY_MARKERS = '#_edit_post_modal, #_new_post_modal, .chat-permissions-desc, .stickers_gift_dialog_body, .app_edit_modal';
             const classifyDialog = (el) => {
                 el.querySelectorAll('.ovk-diag-action > .button, .ovk-diag-action > button, .ovk-diag-action > input[type="button"], .ovk-diag-action > input[type="submit"]')
                     .forEach(btn => btn.classList.add('ovk-msg-btn'));

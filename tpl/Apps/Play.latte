@@ -6,32 +6,146 @@
 {/block}
 
 {block headIncludes}
-    <link rel="stylesheet" href="/themepack/{$theme->getId()}/{$theme->getVersion()}/resource/css/settings/settings.css" data-vkify-route-style="settings" />
+    <meta property="og:title" content="{$name} — {$instance_name}" />
+    <meta property="og:url" content="{$baseUrl}/app{$id}" />
+    <meta property="og:type" content="website" />
+    <meta n:if="!is_null($desc)" property="og:description" content="{mb_strlen($desc) > 300 ? mb_substr($desc, 0, 297) . '...' : $desc}" />
+    <meta name="twitter:title" content="{$name} — {$instance_name}" />
+    <meta n:if="!is_null($desc)" name="twitter:description" content="{mb_strlen($desc) > 200 ? mb_substr($desc, 0, 197) . '...' : $desc}" />
+    <link rel="stylesheet" href="/themepack/{$theme->getId()}/{$theme->getVersion()}/resource/css/social/apps.css" data-vkify-route-style="apps" />
+{/block}
+
+{block appbar_extra}
+<div n:if="$installed" class="mobileonly" id="profile_appbar_extra">
+    <button class="appbar-extra-btn ui_actions_menu_wrap ui_actions_menu_no_chevron" id="app_actions_menu_button" aria-label="More actions" onclick='{="uiActionsMenu.toggle(this, null, {menuId: \"app_actions_menu\"" . (($noAnimate ?? false) ? ", noAnimate: true" : "") . "});"|noescape}'>
+        <svg viewBox="0 0 12 24" width="22" height="22" fill="currentColor"><use href="#more-vertical-24"></use></svg>
+    </button>
+</div>
 {/block}
 
 {block content}
-    <div class="page_block app-play-block" style="width: 650px">
-        {include "../components/page_block_header.latte", title => $name, translate => false, extra => (($canReport ?? false) ? '<a onClick="reportApp(' . $id . ')">' . tr('report') . '</a>' : '')}
-        <iframe id="appFrame" referrerpolicy="unsafe-url" frameBorder="0" src="{$url}" height="600" width="650"
-            sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-forms allow-downloads-without-user-activation"></iframe>
-
-        <div n:if="!is_null($news)" class="page_padding">
-            <h4>{$news->getName()}</h4>
-            <div id="app_news_container" style="margin-bottom: 0">
-                {$news->getText()|noescape}
+    {if $installed}
+    <div class="page_block apps_page apps_play_block">
+        <div class="apps_options_bar app_rating_disabled nomobile">
+            <div class="apps_options_bar_left">
+                <div>
+                    <span class="app_summary_name">{$name}</span>
+                </div>
+            </div>
+            <div class="apps_options_bar_right">
+                <div class="app_actions_menu_wrap ui_actions_menu_wrap" onclick="{='uiActionsMenu.toggle(this, null, {align: "right"});'|noescape}" onmouseover="{='uiActionsMenu.show(this, null, {align: "right"});'|noescape}" onmouseout="uiActionsMenu.hide(this);">
+                    <button type="button" class="apps_actions_menu_button">{_actions}</button>
+                    <div id="app_actions_menu" class="ui_actions_menu">
+                        <a n:if="$canReport" href="javascript:reportApp({$id})">{_report}</a>
+                        <a n:if="$owner->getId() == $thisUser->getId()" href="javascript:showEditAppModal({$id})">{_app_edit|firstUpper}</a>
+                        <a href="/apps/uninstall?hash={rawurlencode($csrfToken)}&app={$id}">{_app_uninstall|firstUpper}</a>
+                    </div>
+                </div>
             </div>
         </div>
-        <div class="page_block_footer">
-            {_app_dev}: <a href="{$owner->getURL()}">{$owner->getFullName()}</a>
+
+        <div class="apps_main">
+            <div class="app_container">
+                <iframe id="appFrame" referrerpolicy="unsafe-url" frameBorder="0" src="{$url}" height="600" width="650"
+                    sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-forms allow-downloads-without-user-activation"></iframe>
+            </div>
+
+            <div n:if="!is_null($news)" class="apps_news">
+                <h4>{$news->getName()}</h4>
+                <div id="app_news_container">
+                    {$news->getText()|noescape}
+                </div>
+            </div>
+        </div>
+
+        <div class="apps_footer">
+            <div class="apps_footer_left">
+                <div class="apps_footer_left_inner">
+                    {_app_dev}: <a href="{$owner->getURL()}">{$owner->getFullName()}</a>
+                </div>
+            </div>
         </div>
     </div>
 
+        {else}
+    <div class="page_block apps_page apps_play_block">
+        {include "AppInfo.latte", id => $id, name => $name, avatarUrl => $avatarUrl, usersCount => $usersCount, desc => $desc, owner => $owner, news => $news}
+    </div>
+    {/if}
+
+    {if $installed}
     <script data-vkify-route-script="apps-play">
         window.appId     = {$id};
         window.appTitle  = {$name};
         window.appPerms  = {$perms};
         window.appOrigin = {$origin};
+
+        (function () {
+            var frame = document.getElementById('appFrame');
+            if (!frame) return;
+            var baseWidth = parseInt(frame.getAttribute('width'), 10) || 650;
+            var supportsZoom = typeof frame.style.zoom !== 'undefined';
+
+            function rescaleAppFrame() {
+                var container = frame.parentNode;
+                var avail = container.clientWidth;
+                var scale = avail > 0 && avail < baseWidth ? avail / baseWidth : 1;
+                frame.style.zoom = '';
+                frame.style.transform = '';
+                frame.style.width = '';
+                frame.style.maxWidth = '';
+                container.style.height = '';
+                container.style.overflow = '';
+                if (scale >= 1) return;
+
+                frame.style.maxWidth = 'none';
+                frame.style.width = baseWidth + 'px';
+                if (supportsZoom) {
+                    frame.style.zoom = scale;
+                } else {
+                    frame.style.transform = 'scale(' + scale + ')';
+                    frame.style.transformOrigin = 'top left';
+                    container.style.height = (parseInt(frame.getAttribute('height'), 10) || 600) * scale + 'px';
+                    container.style.overflow = 'hidden';
+                }
+            }
+
+            var baseHeight = parseInt(frame.getAttribute('height'), 10) || 600;
+
+            function fitFrameHeight() {
+                try {
+                    var doc = frame.contentDocument;
+                    if (!doc || !doc.body) return;
+                    var contentHeight = Math.max(doc.documentElement.scrollHeight, doc.body.scrollHeight);
+                    if (contentHeight > baseHeight) {
+                        frame.setAttribute('height', contentHeight);
+                        frame.style.height = contentHeight + 'px';
+                        rescaleAppFrame();
+                    }
+                } catch (e) {
+                    // cross-origin apps cannot be measured; they keep the fixed height
+                }
+            }
+
+            frame.addEventListener('load', function () {
+                fitFrameHeight();
+                try {
+                    if (window.ResizeObserver && frame.contentDocument && frame.contentDocument.body) {
+                        new ResizeObserver(fitFrameHeight).observe(frame.contentDocument.body);
+                    }
+                } catch (e) {}
+            });
+
+            rescaleAppFrame();
+            addEventListener('resize', rescaleAppFrame);
+            if (window.cur && cur.destroy) {
+                cur.destroy.push(function () {
+                    removeEventListener('resize', rescaleAppFrame);
+                });
+            }
+        })();
     </script>
 
     {script "js/al_games.js"}
+    {/if}
 {/block}

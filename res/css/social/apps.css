@@ -1,0 +1,488 @@
+/* Apps */
+.apps_page .ui_tabs_header {
+    overflow: visible;
+}
+
+.apps_header_actions {
+    display: flex;
+    align-items: center;
+    padding-right: 10px;
+}
+
+/* Catalog */
+.apps_catalog_layout .apps_list_content {
+    padding: 0 5px 8px 20px;
+}
+
+.apps_cat_row {
+    width: 139px;
+    margin: 5px 15px 20px 0;
+    float: left;
+    position: relative;
+    vertical-align: top;
+}
+
+.apps_cat_row:nth-child(-n+5) {
+    margin-top: 15px;
+}
+
+.apps_cat_cont {
+    position: relative;
+    width: 139px;
+}
+
+.app_cat_image_cont {
+    position: relative;
+    text-align: center;
+}
+
+.app_cat_image_link {
+    display: block;
+    width: 139px;
+    height: 139px;
+}
+
+.app_cat_image {
+    width: 139px;
+    height: 139px;
+    border-radius: 3px;
+    vertical-align: top;
+    object-fit: cover;
+}
+
+.apps_edit_actions {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 2;
+    margin: 8px;
+    padding: 3px;
+    border-radius: 2px;
+    background: rgba(0, 0, 0, 0.5);
+    color: #fff;
+    font-size: 12.5px;
+    line-height: 0;
+    cursor: default;
+    opacity: 0;
+    transition: opacity 60ms linear;
+}
+
+.apps_cat_row:hover .apps_edit_actions,
+.apps_edit_actions:focus-within {
+    opacity: 1;
+}
+
+.apps_edit_actions .apps_action_edit,
+.apps_edit_actions .apps_action_delete {
+    display: inline-block;
+    position: relative;
+    top: 0;
+    padding: 3px;
+    cursor: pointer;
+    opacity: 0.7;
+}
+
+.apps_edit_actions .apps_action_edit:hover,
+.apps_edit_actions .apps_action_delete:hover,
+.apps_edit_actions .apps_action_edit:focus-visible,
+.apps_edit_actions .apps_action_delete:focus-visible {
+    opacity: 1;
+}
+
+.apps_edit_actions .apps_action_edit:active,
+.apps_edit_actions .apps_action_delete:active {
+    top: 1px;
+}
+
+.apps_edit_actions .icon {
+    display: block;
+    width: 16px;
+    height: 16px;
+    color: #fff;
+}
+
+.apps_edit_actions .icon svg {
+    display: block;
+}
+
+.app_cat_link,
+.apps_cat_users {
+    color: var(--text-color--secondary);
+    font-size: 12.5px;
+}
+
+.app_cat_link {
+    display: block;
+    max-width: 100%;
+    margin-top: 6px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.app_link {
+    color: var(--link-color--secondary);
+    font-weight: 500;
+    -webkit-font-smoothing: subpixel-antialiased;
+    -moz-osx-font-smoothing: auto;
+}
+
+.apps_cat_users {
+    margin-top: 2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.apps_cat_users b {
+    color: inherit;
+    font-weight: 400;
+}
+
+/* Management rows */
+.apps_manage_layout .apps_list_content {
+    padding: 0 20px 5px;
+}
+
+.apps_settings_row_wrap {
+    border-top: 1px solid var(--border-color);
+}
+
+.apps_manage_layout .apps_settings_row_wrap:first-child {
+    border-top: 0;
+}
+
+.app_settings_row {
+    display: flex;
+    align-items: center;
+    padding: 15px 0;
+}
+
+.app_settings_image {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    padding-right: 15px;
+}
+
+.app_settings_image img {
+    display: block;
+    width: 40px;
+    height: 40px;
+    border-radius: 3px;
+    object-fit: cover;
+}
+
+.app_settings_info {
+    width: 280px;
+    min-width: 0;
+    line-height: 1em;
+}
+
+.app_settings_name {
+    padding-top: 5px;
+    overflow: hidden;
+    font-size: 0.92em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.app_settings_name,
+.app_settings_name a {
+    font-weight: 500;
+    -webkit-font-smoothing: subpixel-antialiased;
+    -moz-osx-font-smoothing: auto;
+}
+
+.app_settings_name a {
+    color: var(--link-color--secondary, var(--link-color));
+}
+
+.app_settings_data {
+    padding-top: 6px;
+    color: var(--text-color--secondary);
+    font-size: 0.92em;
+}
+
+.app_settings_data b {
+    color: inherit;
+    font-weight: 400;
+}
+
+.app_settings_actions {
+    margin-left: auto;
+    padding-left: 15px;
+    line-height: 40px;
+    white-space: nowrap;
+}
+
+.app_settings_play {
+    font-size: 12.5px;
+}
+
+.apps_settings_action_edit,
+.apps_settings_action_remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    margin: 0 0 -2px 11px;
+    color: #93a3bc;
+    cursor: pointer;
+    opacity: 0.75;
+    transition: opacity 0.15s ease;
+}
+
+.apps_settings_action_edit:hover,
+.apps_settings_action_remove:hover,
+.apps_settings_action_edit:focus-visible,
+.apps_settings_action_remove:focus-visible {
+    opacity: 1;
+}
+
+/* App shell */
+.apps_options_bar,
+.apps_footer {
+    height: 54px;
+    padding: 0 20px;
+    line-height: 54px;
+}
+
+.apps_options_bar {
+    display: table;
+    box-sizing: border-box;
+    width: 100%;
+    border-bottom: 1px solid var(--border-color);
+    border-radius: var(--page-border-radius) var(--page-border-radius) 0 0;
+    background: var(--page-header-background-color);
+    white-space: nowrap;
+}
+
+.apps_options_bar .apps_options_bar_left {
+    position: relative;
+    display: table-cell;
+    width: 100%;
+}
+
+.apps_options_bar .apps_options_bar_left > div {
+    position: absolute;
+    top: 0;
+    right: 50px;
+    left: 0;
+    padding-right: 63px;
+}
+
+.apps_options_bar.app_rating_disabled .apps_options_bar_left > div {
+    padding-right: 0;
+}
+
+.apps_options_bar .apps_options_bar_left .app_summary_name {
+    display: inline-block;
+    box-sizing: border-box;
+    max-width: 100%;
+    overflow: hidden;
+    color: var(--text-color);
+    font-size: 16px;
+    text-overflow: ellipsis;
+    vertical-align: top;
+}
+
+.apps_options_bar .apps_options_bar_right {
+    display: table-cell;
+    width: 1%;
+    vertical-align: top;
+}
+
+.app_actions_menu_wrap {
+    display: inline-block;
+    position: relative;
+    color: var(--link-color--secondary);
+}
+
+.app_actions_menu_wrap .ui_actions_menu {
+    --ui-actions-menu-distance: 0px;
+    right: -28px;
+    text-align: left;
+}
+
+.apps_actions_menu_button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+}
+
+.apps_play_block {
+    width: 650px;
+}
+
+.apps_main {
+    padding: 0;
+    background: var(--page-background-color);
+    text-align: center;
+}
+
+.apps_main .app_container {
+    width: 650px;
+    margin: 0 auto;
+}
+
+#appFrame {
+    display: block;
+    border: 0;
+    background: var(--page-background-color);
+}
+
+.apps_news {
+    padding: 20px;
+    text-align: left;
+}
+
+.apps_news h4 {
+    margin-top: 0;
+}
+
+#app_news_container {
+    margin-bottom: 0;
+}
+
+.apps_footer {
+    display: table;
+    box-sizing: border-box;
+    width: 100%;
+    border-top: 1px solid var(--border-color);
+    border-radius: 0 0 var(--page-border-radius) var(--page-border-radius);
+    background: var(--page-header-background-color);
+    white-space: nowrap;
+}
+
+.apps_footer .apps_footer_left {
+    position: relative;
+    display: table-cell;
+    width: 100%;
+    color: var(--text-color--secondary);
+    text-align: center;
+}
+
+.apps_footer .apps_footer_left_inner {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* App info panel (landing state) */
+.apps_i_wrap {
+    overflow: hidden;
+    text-align: left;
+    line-height: 1.154;
+    border-radius: var(--page-border-radius);
+    background: var(--page-background-color);
+}
+
+.apps_i_panel {
+    position: relative;
+    padding: 20px;
+    border-bottom: solid 1px var(--border-color);
+    background: var(--page-header-background-color);
+}
+
+.apps_i_info {
+    min-height: 120px;
+    margin: 0 200px 0 140px;
+}
+
+.apps_i_icon {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    width: 120px;
+    height: 120px;
+    border-radius: 2px;
+}
+
+.apps_i_buttons {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    max-width: 180px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.apps_i_buttons > a,
+.apps_i_buttons > button {
+    width: 100%;
+    margin-bottom: 10px;
+}
+
+.apps_i_desktop::after {
+    content: "";
+    display: inline-block;
+    width: 0;
+    height: 0;
+    margin: 0 0 -1px 10px;
+    border-top: 5px solid transparent;
+    border-bottom: 5px solid transparent;
+    border-left: 5px solid var(--accent-text-color);
+    border-radius: 1px;
+}
+
+.apps_i_name {
+    margin: 0 0 -5px;
+    padding-bottom: 5px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.apps_i_users {
+    margin-top: 5px;
+    color: var(--text-color--secondary);
+    font-size: 12.5px;
+    line-height: 13px;
+}
+
+.apps_i_description_content {
+    margin-top: 20px;
+    overflow: hidden;
+    line-height: 19px;
+}
+
+.apps_i_content {
+    padding: 0 20px;
+    text-align: left;
+}
+
+.apps_i_policy {
+    margin: 18px -20px 0;
+    padding: 14px 20px;
+    border-top: 1px solid var(--border-color);
+    background: var(--page-header-background-color);
+    text-align: center;
+    font-size: 12.5px;
+}
+
+/* App info dialog */
+.ovk-diag-cont.apps_info_box {
+    width: 657px;
+    max-width: calc(100vw - 40px);
+}
+
+.apps_info_box .ovk-diag .ovk-diag-body {
+    padding: 0 !important;
+}
+
+.apps_i_buttons > a.apps_i_manage {
+    margin: 0 auto 10px;
+}
+
+.apps_i_news {
+    margin-top: 14px;
+}

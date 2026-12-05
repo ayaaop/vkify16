@@ -4,6 +4,10 @@
     {_apps}
 {/block}
 
+{block headIncludes}
+    <link rel="stylesheet" href="/themepack/{$theme->getId()}/{$theme->getVersion()}/resource/css/social/apps.css" data-vkify-route-style="apps" />
+{/block}
+
 {block appbar_extra}
 <div n:if="$act === 'dev'" class="mobileonly" id="app_appbar_extra">
     <a class="appbar-extra-btn" href="/editapp?act=create" aria-label="{_create}">
@@ -33,43 +37,74 @@
             'id' => 'apps_tab_dev'
         ]
     ]}
-    <div class="page_block">
-        {if $act === 'dev'}
-            {include "../components/page_tabs_header.latte", tabs => $tabs, id => 'apps_top_tabs', extra => '<a class="button nomobile" href="/editapp?act=create">' . tr('create') . '</a>'}
-        {else}
-            {include "../components/page_tabs_header.latte", tabs => $tabs, id => 'apps_top_tabs'}
-        {/if}
-        <div class="list_view scroll_container">
+    {var $layoutClass = $act === 'dev' ? 'apps_manage_layout' : 'apps_catalog_layout'}
+
+    {capture $appsHeaderExtra}
+        <div class="apps_header_actions">
+            <a n:if="$act === 'dev'" class="button nomobile" href="/editapp?act=create">{_create}</a>
+        </div>
+    {/capture}
+
+    <div class="page_block apps_page {$layoutClass}">
+        {include "../components/page_tabs_header.latte", tabs => $tabs, id => 'apps_top_tabs', extra => $appsHeaderExtra}
+        {include "../components/search_bar.latte",
+            id => 'apps_search',
+            action => '/search',
+            section => 'apps',
+            input_name => 'q',
+            placeholder => tr('search_for_apps')
+        }
+        <div class="apps_list_content scroll_container clear_fix">
             {var $data = is_array($iterator) ? $iterator : iterator_to_array($iterator)}
 
             {if sizeof($data) > 0}
-                <div class="search_row scroll_node" data-uniqueid="app-{$x->getId()}" n:foreach="$data as $x">
-                    <div class="img">
-                        <a href="/app{$x->getId()}">
-                            <img style="max-width: 80px;" src="{if str_contains($x->getAvatarUrl(), 'camera_200.png')}/themepack/vkify16/{$theme->getVersion()}/resource/camera_200.png{else}{$x->getAvatarUrl()}{/if}" />
-                        </a>
-                    </div>
-                    <div class="info">
-                        <div class="labeled name">
-                            <a href="/app{$x->getId()}">
-                                <b>
-                                    {$x->getName()}
-                                </b>
+                {if $act === 'dev'}
+                    <div class="apps_settings_row_wrap scroll_node" data-uniqueid="app-{$x->getId()}" n:foreach="$data as $x">
+                        <div class="app_settings_row">
+                            <a class="app_settings_image" href="/app{$x->getId()}">
+                                <img src="{if str_contains($x->getAvatarUrl(), 'camera_200.png')}/themepack/vkify16/{$theme->getVersion()}/resource/camera_200.png{else}{$x->getAvatarUrl()}{/if}" alt="" />
                             </a>
-                        </div>
-                        <div class="labeled">
-                            {$x->getDescription()}
-                        </div>
-                        <div class="labeled message">
-                            <a n:if="$x->isInstalledBy($thisUser)" href="/apps/uninstall?hash={rawurlencode($csrfToken)}&app={$x->getId()}">{_app_uninstall|firstUpper}</a><!--
-                            -->{if $thisUser->getId() == $x->getOwner()->getId() && $x->isInstalledBy($thisUser)}<span class="divider"></span>{/if}<!--
-                            --><a n:if="$thisUser->getId() == $x->getOwner()->getId()" href="javascript:showEditAppModal({$x->getId()})">{_app_edit|firstUpper}</a>
+                            <div class="app_settings_info">
+                                <div class="app_settings_name">
+                                    <a href="/app{$x->getId()}">{$x->getName()}</a>
+                                </div>
+                                <div class="app_settings_data">
+                                    {tr('about_users', $x->getUsersCount())|noescape}
+                                </div>
+                            </div>
+                            <div class="app_settings_actions">
+                                <a class="app_settings_play app_link" href="/app{$x->getId()}">{_app_play|firstUpper}</a>
+                                <a class="apps_settings_action_edit" href="javascript:showEditAppModal({$x->getId()})" aria-label="{_app_edit|firstUpper}" title="{_app_edit|firstUpper}"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><use href="#settings-24"></use></svg></a>
+                                <a n:if="$x->isInstalledBy($thisUser)" class="apps_settings_action_remove" href="/apps/uninstall?hash={rawurlencode($csrfToken)}&app={$x->getId()}" aria-label="{_app_uninstall|firstUpper}" title="{_app_uninstall|firstUpper}"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><use href="#cancel-24"></use></svg></a>
+                            </div>
                         </div>
                     </div>
-                    <div class="action_links controls">
-                        <a href="/app{$x->getId()}" class="button button_wide">{_app_play|firstUpper}</a>
+                {else}
+                    <div class="apps_cat_row scroll_node" data-uniqueid="app-{$x->getId()}" n:foreach="$data as $x">
+                        <div class="apps_cat_cont">
+                            <div class="app_cat_image_cont">
+                                <a class="app_cat_image_link" href="/app{$x->getId()}" onclick="return showAppInfoBox(this, event);">
+                                    <img class="app_cat_image" src="{if str_contains($x->getAvatarUrl(), 'camera_200.png')}/themepack/vkify16/{$theme->getVersion()}/resource/camera_200.png{else}{$x->getAvatarUrl()}{/if}" alt="" />
+                                </a>
+                                <div n:if="$x->isInstalledBy($thisUser) || $thisUser->getId() == $x->getOwner()->getId()" class="apps_edit_actions clear_fix">
+                                    <a n:if="$thisUser->getId() == $x->getOwner()->getId()" class="apps_action_edit" href="javascript:showEditAppModal({$x->getId()})" aria-label="{_app_edit|firstUpper}" title="{_app_edit|firstUpper}">
+                                        <span class="icon"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><use href="#edit-16"></use></svg></span>
+                                    </a>
+                                    <a n:if="$x->isInstalledBy($thisUser)" class="apps_action_delete" href="/apps/uninstall?hash={rawurlencode($csrfToken)}&app={$x->getId()}" aria-label="{_app_uninstall|firstUpper}" title="{_app_uninstall|firstUpper}">
+                                        <span class="icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><use href="#cancel-24"></use></svg></span>
+                                    </a>
+                                </div>
+                            </div>
+                            <a class="app_cat_link app_link" href="/app{$x->getId()}" onclick="return showAppInfoBox(this, event);">{$x->getName()}</a>
+                            <div class="apps_cat_users">
+                                {tr('about_users', $x->getUsersCount())|noescape}
+                            </div>
+                        </div>
+                        <div n:if="!$x->isInstalledBy($thisUser)" class="apps_cat_info_source" hidden>
+                            {include "AppInfo.latte", id => $x->getId(), name => $x->getName(), avatarUrl => $x->getAvatarUrl(), usersCount => $x->getUsersCount(), desc => $x->getDescription(), owner => $x->getOwner(), news => $x->getNote()}
+                        </div>
                     </div>
-                </div>
+                {/if}
                 {include "../components/paginator.latte", conf => (object) [
                     "page"     => $page,
                     "count"    => $count,
@@ -82,4 +117,19 @@
             {/if}
         </div>
     </div>
+
+    <script data-vkify-route-script="apps-list">
+        window.showAppInfoBox = function (link, event) {
+            if (event && (event.ctrlKey || event.metaKey || event.shiftKey || event.button > 0)) return true;
+            var row = link.closest('.apps_cat_row');
+            var source = row && row.querySelector('.apps_cat_info_source');
+            if (!source || typeof CMessageBox === 'undefined') return true;
+            var box = new CMessageBox({
+                title: source.querySelector('.apps_i_name') ? source.querySelector('.apps_i_name').textContent : '',
+                body: source.innerHTML,
+            });
+            box.getNode().addClass('apps_info_box');
+            return false;
+        };
+    </script>
 {/block}
