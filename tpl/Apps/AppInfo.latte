@@ -4,7 +4,7 @@
         <img class="apps_i_icon" src="{if str_contains($avatarUrl, 'camera_200.png')}/themepack/vkify16/{$theme->getVersion()}/resource/camera_200.png{else}{$avatarUrl}{/if}" alt="{$name}" />
         <div class="apps_i_buttons">
             <a n:if="$owner->getId() == $thisUser->getId()" class="button button_light apps_i_manage" href="/editapp?app={$id}" aria-label="{_app_edit|firstUpper}" title="{_app_edit|firstUpper}"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><use href="#settings-24"></use></svg></a>
-            <a class="button apps_i_desktop" href="/app{$id}">{_app_play|firstUpper}</a>
+            <a class="button apps_i_desktop" href="/apps/install?hash={rawurlencode($csrfToken)}&app={$id}">{_app_play|firstUpper}</a>
         </div>
         <div class="apps_i_info">
             <h1 class="apps_i_name">{$name}</h1>

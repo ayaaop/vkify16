@@ -90,6 +90,15 @@ vkify.bindOnce('messageBoxOverrides', () => {
             };
         }
 
+        if (!Object.getOwnPropertyDescriptor(proto, 'bodyNode')) {
+            Object.defineProperty(proto, 'bodyNode', {
+                get: function () {
+                    return this.getNode?.()?.find('.ovk-diag-body').first() ?? null;
+                },
+                configurable: true,
+            });
+        }
+
         if (!proto.setBackTitle) {
             proto.setBackTitle = function (onclick, mobileTitle, desktopLabel) {
                 const head = this.getNode()?.find('.ovk-diag-head').first();

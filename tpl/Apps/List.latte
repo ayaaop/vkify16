@@ -129,6 +129,21 @@
                 body: source.innerHTML,
             });
             box.getNode().addClass('apps_info_box');
+            var playBtn = (box.bodyNode || box.getNode().first()).querySelector('.apps_i_desktop');
+            if (playBtn) {
+                playBtn.addEventListener('click', function (e) {
+                    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button > 0) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    var m = playBtn.href.match(/[?&]app=(\d+)/);
+                    var target = '/app' + (m ? m[1] : '');
+                    var done = function () {
+                        if (window.nav && typeof window.nav.go === 'function') window.nav.go(target);
+                        else location.href = target;
+                    };
+                    fetch(playBtn.href, { credentials: 'same-origin' }).then(done, done);
+                });
+            }
             return false;
         };
     </script>
