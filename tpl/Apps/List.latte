@@ -120,7 +120,7 @@
 
     <script data-vkify-route-script="apps-list">
         window.showAppInfoBox = function (link, event) {
-            if (event && (event.ctrlKey || event.metaKey || event.shiftKey || event.button > 0)) return true;
+            if (event && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button > 0)) return true;
             var row = link.closest('.apps_cat_row');
             var source = row && row.querySelector('.apps_cat_info_source');
             if (!source || typeof CMessageBox === 'undefined') return true;
@@ -128,22 +128,8 @@
                 title: source.querySelector('.apps_i_name') ? source.querySelector('.apps_i_name').textContent : '',
                 body: source.innerHTML,
             });
+            if (event) event.preventDefault();
             box.getNode().addClass('apps_info_box');
-            var playBtn = (box.bodyNode || box.getNode().first()).querySelector('.apps_i_desktop');
-            if (playBtn) {
-                playBtn.addEventListener('click', function (e) {
-                    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button > 0) return;
-                    e.preventDefault();
-                    e.stopPropagation();
-                    var m = playBtn.href.match(/[?&]app=(\d+)/);
-                    var target = '/app' + (m ? m[1] : '');
-                    var done = function () {
-                        if (window.nav && typeof window.nav.go === 'function') window.nav.go(target);
-                        else location.href = target;
-                    };
-                    fetch(playBtn.href, { credentials: 'same-origin' }).then(done, done);
-                });
-            }
             return false;
         };
     </script>

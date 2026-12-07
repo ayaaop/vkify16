@@ -16,7 +16,7 @@
 {/block}
 
 {block appbar_extra}
-<div n:if="$installed" class="mobileonly" id="profile_appbar_extra">
+<div class="mobileonly" id="profile_appbar_extra">
     <button class="appbar-extra-btn ui_actions_menu_wrap ui_actions_menu_no_chevron" id="app_actions_menu_button" aria-label="More actions" onclick='{="uiActionsMenu.toggle(this, null, {menuId: \"app_actions_menu\"" . (($noAnimate ?? false) ? ", noAnimate: true" : "") . "});"|noescape}'>
         <svg viewBox="0 0 12 24" width="22" height="22" fill="currentColor"><use href="#more-vertical-24"></use></svg>
     </button>
@@ -24,7 +24,6 @@
 {/block}
 
 {block content}
-    {if $installed}
     <div class="page_block apps_page apps_play_block">
         <div class="apps_options_bar app_rating_disabled nomobile">
             <div class="apps_options_bar_left">
@@ -38,7 +37,7 @@
                     <div id="app_actions_menu" class="ui_actions_menu">
                         <a n:if="$canReport" href="javascript:reportApp({$id})">{_report}</a>
                         <a n:if="$owner->getId() == $thisUser->getId()" href="javascript:showEditAppModal({$id})">{_app_edit|firstUpper}</a>
-                        <a href="/apps/uninstall?hash={rawurlencode($csrfToken)}&app={$id}">{_app_uninstall|firstUpper}</a>
+                        <a href="/apps/uninstall?hash={rawurlencode($csrfToken)}&app={$id}" data-pjax="false" referrerpolicy="no-referrer">{_app_uninstall|firstUpper}</a>
                     </div>
                 </div>
             </div>
@@ -67,13 +66,6 @@
         </div>
     </div>
 
-        {else}
-    <div class="page_block apps_page apps_play_block">
-        {include "AppInfo.latte", id => $id, name => $name, avatarUrl => $avatarUrl, usersCount => $usersCount, desc => $desc, owner => $owner, news => $news}
-    </div>
-    {/if}
-
-    {if $installed}
     <script data-vkify-route-script="apps-play">
         window.appId     = {$id};
         window.appTitle  = {$name};
@@ -147,5 +139,4 @@
     </script>
 
     {script "js/al_games.js"}
-    {/if}
 {/block}
