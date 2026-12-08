@@ -82,12 +82,6 @@ body {
 .action_icon {
 	color: var(--text-color--quaternary);
 }
-.action_icon use.i16 {
-	display: none;
-}
-.action_icon use.i18 {
-	display: inline;
-}
 .action_icon use.iact {
 	display: none;
 }
@@ -779,7 +773,7 @@ body.dark-mode .button:not(.post_like, .button_light) i {
 	body.dark-mode #write.comment-composer :is(.comment-attach-trigger, .comment-photo-shortcut, .emoji_picker_entrypoint) {
 		color: var(--text-color);
 	}
-	#write.comment-composer :is(.comment-attach-trigger, .comment-photo-shortcut, .comment-writebar-send) .reply-2018-icon {
+	#write.comment-composer :is(.comment-attach-trigger, .comment-photo-shortcut, .comment-writebar-send) .i18 {
 		display: block;
 	}
 	#write.comment-composer .emoji_picker_entrypoint > svg {
@@ -912,8 +906,4 @@ body.dark-mode .button:not(.post_like, .button_light) i {
 		no-repeat 50%;
 	background-size: 8px 8px;
     margin: 0;
-}
-
-.reply-2018-icon {
-	display: none;
 }

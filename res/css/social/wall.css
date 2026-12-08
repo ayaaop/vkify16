@@ -282,9 +282,6 @@
     opacity: 0.35;
     color: var(--accent-color);
 }
-.action_icon use.i18 {
-    display: none;
-}
 .post_add .action_icon use.i-check,
 .post_remove .action_icon use.i-add {
     display: none;

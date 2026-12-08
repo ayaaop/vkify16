@@ -124,7 +124,6 @@ body {
     /* Additional UI colors */
     --menu-divider-color: #dfe2e8;
     --tab-text-color: #828282;
-    --dropdown-border-color: #c9d0d6;
     --dropdown-background-color--hover: #e7edf2;
     --post-action-color: #42648b;
     --post-action-color--active: #6983a0;
@@ -160,6 +159,11 @@ body {
     --backdrop-dripper-shadow-color-35: color-mix(in srgb, var(--body-background-color) 35%, transparent);
     --backdrop-dripper-shadow-color-28: color-mix(in srgb, var(--body-background-color) 28%, transparent);
     --backdrop-dripper-shadow-color-16: color-mix(in srgb, var(--body-background-color) 16%, transparent);
+}
+
+body:not(.mode-2018) .i18,
+body.mode-2018 .i16 {
+    display: none;
 }
 
 #ajax_audio_player {

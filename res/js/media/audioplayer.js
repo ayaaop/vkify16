@@ -764,7 +764,7 @@ async function renderMusicPopupTracks(container, signal, newPage) {
     <audio class="audio"></audio>
     <div id="miniplayer" class="audioEntry audio_row">
         <div class="audioEntryWrapper audio_row_content audio_row__inner">
-            <div class="playerButton audio_play_wrap audio_row__cover"><div class="playIcon"><svg class="audio_row__cover_icon" width="24" height="24" aria-hidden="true"><use href="#audio-cover"/></svg><svg class="playGlyph" viewBox="0 0 24 24"><use href="#play-24"/></svg><svg class="pauseGlyph" viewBox="0 0 24 24"><use href="#pause-24"/></svg></div></div>
+            <div class="playerButton audio_play_wrap audio_row__cover"><div class="playIcon"><svg class="audio_row__cover_icon i18 nomobile" width="24" height="24" aria-hidden="true"><use href="#audio-cover"/></svg><svg class="playGlyph" viewBox="0 0 24 24"><use href="#play-24"/></svg><svg class="pauseGlyph" viewBox="0 0 24 24"><use href="#pause-24"/></svg></div></div>
             <div class="status audio_info audio_row__performer_title">
                 <div class="mediaInfo audio_title_wrap noOverflow">
                     <div class="info">

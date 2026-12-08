@@ -5,7 +5,7 @@
 // Upstream IM renders .playIcon empty; the site player template ships SVG
 // glyphs that the stylesheet toggles via .paused / .nowPlaying.
 const PLAY_GLYPHS =
-    '<svg class="audio_row__cover_icon" width="24" height="24" aria-hidden="true"><use href="#audio-cover"/></svg>' +
+    '<svg class="audio_row__cover_icon i18 nomobile" width="24" height="24" aria-hidden="true"><use href="#audio-cover"/></svg>' +
     '<svg class="playGlyph" viewBox="0 0 24 24"><use href="#play-24"/></svg>' +
     '<svg class="pauseGlyph" viewBox="0 0 24 24"><use href="#pause-24"/></svg>';
 
@@ -34,8 +34,8 @@ function normalizePlayer(player) {
     const download = player.querySelector('.buttons .download-icon');
     if (download && !download.querySelector('.audio_glyph')) {
         download.innerHTML =
-            '<svg class="audio_glyph audio_download_glyph_classic" viewBox="0 0 16 16" aria-hidden="true"><use href="#download-outline-16"/></svg>' +
-            '<svg class="audio_glyph audio_download_glyph_2018" viewBox="0 0 24 24" aria-hidden="true"><use href="#download-24"/></svg>';
+            '<svg class="audio_glyph i16" viewBox="0 0 16 16" aria-hidden="true"><use href="#download-outline-16"/></svg>' +
+            '<svg class="audio_glyph i18" viewBox="0 0 24 24" aria-hidden="true"><use href="#download-24"/></svg>';
     }
     player.querySelectorAll('.selectableTrack').forEach(normalizeTrack);
 }

@@ -502,13 +502,9 @@ body:not(.mode-2018) .msg-attach-audio-player .audio_acts .download-icon:not(.hi
     width: 16px !important;
     height: 16px !important;
 }
-body:not(.mode-2018) .msg-attach-audio-player .audio_acts .download-icon .audio_download_glyph_classic {
+body:not(.mode-2018) .msg-attach-audio-player .audio_acts .download-icon .audio_glyph.i16 {
     width: 16px;
     height: 16px;
-}
-body:not(.mode-2018) .audio_acts .audio_download_glyph_2018,
-.mode-2018 .audio_acts .audio_download_glyph_classic {
-    display: none;
 }
 .top_audio_layer [data-audio-sort] > .scroll_node.currently_dragging {
     position: relative;
@@ -832,6 +828,7 @@ body:not(.mode-2018) .ui_search.ui_search_new.audios_search_header {
 }
 .audioEntry {
     border-radius: 3px;
+    height: auto;
 }
 .vertical-attachment .audioEntry {
     max-height: unset;

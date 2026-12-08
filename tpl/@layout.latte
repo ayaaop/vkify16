@@ -37,7 +37,7 @@
         {/if}
         <meta id="vkify-css-slot-2018">
     </head>
-    <body data-themepack="{$theme->getId()}" data-vkify-asset-scope="{=isset($thisUser) ? 'member' : 'guest'}" n:class="$hideSidebar ? no-sidebar, !isset($thisUser) ? logged-out, isset($thisUser) && $thisUser->isBanned() ? banned, $darkModeEnabled ? dark-mode, $ovkHatEnabled ? ovkhat, $isMessenger ? body_im">
+    <body data-themepack="{$theme->getId()}" data-vkify-asset-scope="{=isset($thisUser) ? 'member' : 'guest'}" n:class="$hideSidebar ? no-sidebar, !isset($thisUser) ? logged-out, isset($thisUser) && $thisUser->isBanned() ? banned, $darkModeEnabled ? dark-mode, $mode2018Enabled ? mode-2018, $ovkHatEnabled ? ovkhat, $isMessenger ? body_im">
         {include "_icons.latte"}
         <div n:if="\OPENVK_ROOT_CONF['openvk']['preferences']['bellsAndWhistles']['testLabel']" id="test-label">FOR TESTING PURPOSES ONLY</div>
 
