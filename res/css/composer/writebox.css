@@ -139,7 +139,6 @@
 .vertical-attachment-remove {
     margin: auto 0;
 }
-.module_body .audioEntry,
 body:not(.mode-2018) .attachments_m .audioEntry {
     margin: 0 -8px;
     width: calc(100% + 16px);

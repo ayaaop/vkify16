@@ -340,14 +340,9 @@
 							{include '../components/module_header.latte', href => '/audios' . ($user->getId()), label => tr('audios'), count => $audiosCount}
 							<div class="module_body clear_fix">
 								<div class="content_list long">
-									<div class="audio_row" n:foreach="$audios as $audio">
-										<a class="audio fl_l" href="/audios{$user->getId()}">
-											<div class="page_audio_play_icon"></div>
-										</a>
-										<div class="info clear">
-											{include "../Audio/player.latte", audio => $audio, hideButtons => true}
-										</div>
-									</div>
+									{foreach $audios as $audio}
+										{include "../Audio/player.latte", audio => $audio, hideButtons => true}
+									{/foreach}
 								</div>
 							</div>
 						</div>

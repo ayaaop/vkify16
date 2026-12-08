@@ -3,10 +3,6 @@
   clip-path: unset;
 }
 
-.profile_wall_restricted_icon {
-  display: none;
-}
-
 .avatar_block .button {
   transition: none;
 }
@@ -14,6 +10,11 @@
 .audio_module .module_body {
   padding-top: 5px;
   padding-bottom: 10px;
+}
+
+.module_body .audioEmbed {
+    margin: 0 -8px;
+    width: calc(100% + 16px);
 }
 
 .page_list_module .group_desc,

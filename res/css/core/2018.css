@@ -402,6 +402,10 @@ body.dark-mode .button:not(.post_like, .button_light) i {
     }
 }
 
+.mode-2018 .audio_module .module_body {
+    padding-bottom: 3px;
+}
+
 /* Cover rows */
 .mode-2018 .audioEntry.audio_row .subTracks.shown {
     display: none;
@@ -520,8 +524,7 @@ body.dark-mode .button:not(.post_like, .button_light) i {
 
 /* Audio catalog */
 .mode-2018 .audio_catalog .content_page_error {
-    min-height: 0;
-    padding-block: 20px;
+    padding-block: 0;
 }
 .mode-2018 .audio_catalog_player:has(.musicIcon:hover, .tt_w:not([hidden]), .slider_hint.visible) {
     z-index: 1;
@@ -781,8 +784,7 @@ body.dark-mode .button:not(.post_like, .button_light) i {
 		width: 20px;
 		height: 20px;
 	}
-	#write.comment-composer .comment-attach-trigger::after,
-	#write.comment-composer .emoji_smile_icon_vector {
+	#write.comment-composer .comment-attach-trigger::after {
 		display: none;
 	}
 	#write.comment-composer .comment-photo-shortcut,
