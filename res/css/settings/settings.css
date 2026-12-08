@@ -241,3 +241,26 @@ label.checkbox .nobold {
     background: transparent;
     font-family: inherit;
 }
+
+.settings_sub_action {
+    margin: -2px 0 6px 25px;
+    line-height: 18px;
+}
+
+.settings_inline_link {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: var(--link-color);
+    font: inherit;
+    cursor: pointer;
+}
+
+.settings_inline_link:hover:not(:disabled) {
+    text-decoration: underline;
+}
+
+.settings_inline_link:disabled {
+    color: var(--text-color--tertiary);
+    cursor: default;
+}

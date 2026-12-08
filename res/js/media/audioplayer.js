@@ -19,8 +19,15 @@ function audioCoverUrl(source) {
 
 const artworkRows = '.audioEmbed:has(.audio_row__cover .playIcon)';
 const artworkCache = new Map();
+const artworkCacheStorageKey = 'vkify.audio.artworkCache';
+const artworkCacheMaxEntries = 500;
+const artworkCacheHitTTL = 30 * 24 * 60 * 60 * 1000;
+const artworkCacheMissTTL = 3 * 24 * 60 * 60 * 1000;
+const artworkUrlPattern = /^https:\/\/[a-z0-9-]+\.mzstatic\.com\//i;
 const artworkState = new WeakMap();
 const artworkRequestInterval = 3100;
+let artworkStore = null;
+let artworkCacheGeneration = 0;
 let nextArtworkRequest = 0;
 let artworkObserver;
 
@@ -33,16 +40,113 @@ function artworkTitle(title) {
     return title.replace(/\s*[([](?:official\s+(?:music\s+)?video|official\s+audio|lyric\s+video)[)\]]\s*$/i, '').trim();
 }
 
+function isArtworkEntryFresh(entry, now = Date.now()) {
+    if (!entry || !Array.isArray(entry.u) || typeof entry.t !== 'number') return false;
+    const ttl = entry.u.length ? artworkCacheHitTTL : artworkCacheMissTTL;
+    return now - entry.t >= 0 && now - entry.t < ttl;
+}
+
+function writeArtworkStore(store) {
+    while (store.size > artworkCacheMaxEntries) {
+        store.delete(store.keys().next().value);
+    }
+    const serialize = map => JSON.stringify({ v: 1, items: Object.fromEntries(map) });
+    try {
+        localStorage.setItem(artworkCacheStorageKey, serialize(store));
+    } catch {
+        const drop = Math.max(1, Math.ceil(store.size / 2));
+        for (let i = 0; i < drop && store.size > 0; i++) {
+            store.delete(store.keys().next().value);
+        }
+        try {
+            localStorage.setItem(artworkCacheStorageKey, serialize(store));
+        } catch {}
+    }
+}
+
+function getArtworkStore() {
+    if (artworkStore) return artworkStore;
+    const store = new Map();
+    const now = Date.now();
+    let dirty = false;
+    try {
+        const raw = localStorage.getItem(artworkCacheStorageKey);
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed?.v === 1 && parsed.items && typeof parsed.items === 'object') {
+                for (const [key, value] of Object.entries(parsed.items)) {
+                    const urls = Array.isArray(value?.u)
+                        ? [...new Set(value.u.filter(url => typeof url === 'string' && artworkUrlPattern.test(url)))].slice(0, 3)
+                        : null;
+                    const entry = urls ? { u: urls, t: Number(value.t) } : null;
+                    if (isArtworkEntryFresh(entry, now)) {
+                        if (urls.length !== value.u.length) dirty = true;
+                        store.set(key, entry);
+                    } else {
+                        dirty = true;
+                    }
+                }
+            } else {
+                dirty = true;
+            }
+        }
+    } catch {
+        dirty = true;
+    }
+    while (store.size > artworkCacheMaxEntries) {
+        store.delete(store.keys().next().value);
+        dirty = true;
+    }
+    artworkStore = store;
+    if (dirty) {
+        if (store.size) writeArtworkStore(store);
+        else {
+            try { localStorage.removeItem(artworkCacheStorageKey); } catch {}
+        }
+    }
+    return store;
+}
+
+function getCachedArtwork(key) {
+    const store = getArtworkStore();
+    const entry = store.get(key);
+    if (!entry) return null;
+    if (!isArtworkEntryFresh(entry)) {
+        store.delete(key);
+        if (store.size) writeArtworkStore(store);
+        else {
+            try { localStorage.removeItem(artworkCacheStorageKey); } catch {}
+        }
+        return null;
+    }
+    return entry.u.slice();
+}
+
+function setCachedArtwork(key, urls) {
+    const store = getArtworkStore();
+    store.delete(key);
+    store.set(key, { u: urls.slice(0, 3), t: Date.now() });
+    writeArtworkStore(store);
+}
+
 function lookupArtwork(title, artist) {
     title = artworkTitle(title);
     const key = JSON.stringify([title, artist]);
     if (artworkCache.has(key)) return artworkCache.get(key);
+    const cached = getCachedArtwork(key);
+    if (cached !== null) {
+        const hit = Promise.resolve(cached);
+        if (artworkCache.size >= 250) artworkCache.delete(artworkCache.keys().next().value);
+        artworkCache.set(key, hit);
+        return hit;
+    }
     const now = Date.now();
     const start = Math.max(now, nextArtworkRequest);
     if (start - now >= 12000) return null;
     nextArtworkRequest = start + artworkRequestInterval;
+    const generation = artworkCacheGeneration;
     const request = new Promise(resolve => setTimeout(resolve, start - now)).then(async () => {
-        if (!artworkEnabled()) {
+        if (!artworkEnabled() || generation !== artworkCacheGeneration) {
             artworkCache.delete(key);
             return '';
         }
@@ -52,17 +156,19 @@ function lookupArtwork(title, artist) {
         let response = await fetch(endpoint, options);
         if ([429, 503].includes(response.status)) {
             await new Promise(resolve => setTimeout(resolve, 1500));
-            if (!artworkEnabled()) throw new Error('Artwork lookup disabled');
+            if (!artworkEnabled() || generation !== artworkCacheGeneration) throw new Error('Artwork lookup disabled');
             response = await fetch(endpoint, options);
         }
         if (!response.ok) throw new Error('Artwork search failed');
         const normalize = value => String(value ?? '').normalize('NFKC').trim().toLowerCase();
         const results = (await response.json()).results || [];
-        return [...new Set(results.filter(track =>
+        const urls = [...new Set(results.filter(track =>
             normalize(track.trackName) === normalize(title) &&
             normalize(track.artistName) === normalize(artist))
             .map(track => track.artworkUrl100)
-            .filter(url => /^https:\/\/[a-z0-9-]+\.mzstatic\.com\//i.test(url || '')))].slice(0, 3);
+            .filter(url => artworkUrlPattern.test(url || '')))].slice(0, 3);
+        if (generation === artworkCacheGeneration) setCachedArtwork(key, urls);
+        return urls;
     }).catch(() => {
         artworkCache.delete(key);
         return '';
@@ -78,7 +184,7 @@ function paintArtwork(cover, source, title, artist) {
     const lookup = !local && title && artist && artworkEnabled();
     const key = JSON.stringify([local, lookup ? title : '', lookup ? artist : '']);
     if (artworkState.get(cover)?.key === key) return;
-    const state = { key };
+    const state = { key, lookup: Boolean(lookup) };
     artworkState.set(cover, state);
     cover.querySelector('.audio_cover_image')?.remove();
     const paint = (url, next = () => {}) => {
@@ -151,6 +257,22 @@ function syncRowPlayback(row, player = window.player) {
     row.querySelector('.audio_row .playIcon')?.classList.toggle('paused', playing);
 }
 
+vkify.musicPopup.getArtworkCacheCount = () => getArtworkStore().size;
+
+vkify.musicPopup.clearArtworkCache = () => {
+    artworkCacheGeneration++;
+    artworkCache.clear();
+    artworkStore = new Map();
+    nextArtworkRequest = 0;
+    try { localStorage.removeItem(artworkCacheStorageKey); } catch {}
+    for (const cover of document.querySelectorAll('.bigPlayer .audio_page_player__cover, .audioEmbed .audio_row__cover .playIcon')) {
+        if (artworkState.get(cover)?.lookup) {
+            artworkState.delete(cover);
+            cover.querySelector('.audio_cover_image')?.remove();
+        }
+    }
+};
+
 vkify.musicPopup.refreshArtwork = () => {
     if (window.player) updatePlayerCovers(window.player);
     document.querySelectorAll(artworkRows).forEach(row => {
@@ -158,6 +280,16 @@ vkify.musicPopup.refreshArtwork = () => {
         refreshRowArtwork(row);
     });
 };
+
+window.addEventListener('storage', event => {
+    if (event.key !== null && event.key !== artworkCacheStorageKey) return;
+    artworkStore = null;
+    if (!event.newValue) {
+        artworkCacheGeneration++;
+        artworkCache.clear();
+        nextArtworkRequest = 0;
+    }
+});
 
 vkify.ready(() => {
     if (window.IntersectionObserver) {
@@ -764,7 +896,7 @@ async function renderMusicPopupTracks(container, signal, newPage) {
     <audio class="audio"></audio>
     <div id="miniplayer" class="audioEntry audio_row">
         <div class="audioEntryWrapper audio_row_content audio_row__inner">
-            <div class="playerButton audio_play_wrap audio_row__cover"><div class="playIcon"><svg class="audio_row__cover_icon i18 nomobile" width="24" height="24" aria-hidden="true"><use href="#audio-cover"/></svg><svg class="playGlyph" viewBox="0 0 24 24"><use href="#play-24"/></svg><svg class="pauseGlyph" viewBox="0 0 24 24"><use href="#pause-24"/></svg></div></div>
+            <div class="playerButton audio_play_wrap audio_row__cover"><div class="playIcon"><span class="audio_row__cover_icon vkify_icon" aria-hidden="true"></span><svg class="playGlyph" viewBox="0 0 24 24"><use href="#play-24"/></svg><svg class="pauseGlyph" viewBox="0 0 24 24"><use href="#pause-24"/></svg></div></div>
             <div class="status audio_info audio_row__performer_title">
                 <div class="mediaInfo audio_title_wrap noOverflow">
                     <div class="info">

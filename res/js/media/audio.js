@@ -204,6 +204,7 @@ function applyAudioEdit(row, data, info) {
     const mark = media?.querySelector(".explicitMark");
     if (!explicit) mark?.remove();
     else if (!mark) media?.insertAdjacentHTML("beforeend", '<svg class="explicitMark" width="11" height="11" aria-hidden="true"><use href="#audio-explicit-11"/></svg>');
+    vkify.musicPopup?.refreshArtwork?.();
 }
 
 u(document).on("click", ".title.withLyrics", (e) => {

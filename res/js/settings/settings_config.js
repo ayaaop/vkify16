@@ -135,9 +135,19 @@
         refreshLiveMessengerChrome();
     };
 
+    function updateArtworkCacheButton() {
+        const btn = document.getElementById('vkify_clear_audio_artwork_cache');
+        if (!btn) return;
+        const count = vkify.musicPopup?.getArtworkCacheCount?.() ?? 0;
+        const countEl = btn.querySelector('.settings_cache_count');
+        if (countEl) countEl.textContent = count > 0 ? ` (${count})` : '';
+        btn.disabled = count === 0;
+    }
+
     function syncArtworkSetting() {
         const option = document.getElementById('vkify_audio_artwork_setting');
         if (option) option.hidden = !vkify.getSetting('mode2018');
+        updateArtworkCacheButton();
         vkify.musicPopup?.refreshArtwork?.();
     }
 
@@ -173,6 +183,19 @@
         bindToggle('theme_mode', 'darkMode', window.toggleDarkMode);
         bindToggle('mode_2018', 'mode2018', window.toggle2018Mode);
         bindToggle('audio_artwork', 'audioArtwork', syncArtworkSetting);
+        const clearCacheBtn = document.getElementById('vkify_clear_audio_artwork_cache');
+        if (clearCacheBtn && !clearCacheBtn.dataset.vkifyBound) {
+            clearCacheBtn.dataset.vkifyBound = '1';
+            clearCacheBtn.onclick = function () {
+                if (typeof vkify.musicPopup?.clearArtworkCache === 'function') {
+                    vkify.musicPopup.clearArtworkCache();
+                } else {
+                    ls.remove('vkify.audio.artworkCache');
+                }
+                updateArtworkCacheButton();
+                window.vkifyShowSavedLabel?.(this, window.vkifylang?.audio_artwork_cache_cleared);
+            };
+        }
         syncArtworkSetting();
         bindToggle('vkgraffiti', 'vkGraffiti', null);
         bindToggle('ovkhat', 'ovkHat', window.toggleOvkHat);

@@ -649,6 +649,9 @@
                                         <div id="vkify_audio_artwork_setting" hidden>
                                             <label class="checkbox" data-title="{=vkifyTr('audio_artwork_description')}" onmouseover="{='showTooltip(this, {text: this.dataset.title, dir: \'right\', width: 260})'|noescape}"><input type="checkbox" name="audio_artwork" value="1" aria-describedby="vkify_audio_artwork_description"><span>{=vkifyTr('audio_artwork')}</span></label>
                                             <span id="vkify_audio_artwork_description" hidden>{=vkifyTr('audio_artwork_description')}</span>
+                                            <div class="settings_sub_action">
+                                                <button type="button" id="vkify_clear_audio_artwork_cache" class="settings_inline_link">{=vkifyTr('audio_artwork_clear_cache')}<span class="settings_cache_count"></span></button>
+                                            </div>
                                         </div>
                                         <label class="checkbox"><input type="checkbox" name="vkgraffiti" value="0"><span>{=vkifyTr('graffitiswitch')|noescape}</span></label>
                                         <label class="checkbox"><input type="checkbox" name="ovkhat" value="0"><span>{=vkifyTr('ovkhat')|noescape}</span></label>

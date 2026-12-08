@@ -502,7 +502,11 @@ body:not(.mode-2018) .msg-attach-audio-player .audio_acts .download-icon:not(.hi
     width: 16px !important;
     height: 16px !important;
 }
-body:not(.mode-2018) .msg-attach-audio-player .audio_acts .download-icon .audio_glyph.i16 {
+.msg-attach-audio-player .audio_acts .download-icon .audio_glyph {
+    display: block;
+    --icon: url(../../icons/download_outline_16.svg);
+}
+body:not(.mode-2018) .msg-attach-audio-player .audio_acts .download-icon .audio_glyph {
     width: 16px;
     height: 16px;
 }
