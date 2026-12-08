@@ -51,6 +51,6 @@
       <input type="text" class="ui_search_field" name="{$search_input_name}"{if $search_input_value} value="{$search_input_value}"{/if} autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="{$search_placeholder}"{if $search_input_title} title="{$search_input_title}"{/if}{if $search_input_maxlength} maxlength="{$search_input_maxlength}"{/if}>
       {ifset $submit_class}</div>{else}<input type="submit" hidden>{/ifset}
     </form>
-    <div class="ui_search_reset" title="Clear search"></div>
+    <div class="ui_search_reset" title="{_clear}"></div>
   </div>
 </div>

@@ -140,7 +140,7 @@
 									<div id="profile_actions_tooltip" class="ui_actions_menu">
 											{if $canEdit}
 												<a href="/club{$club->getId()}/edit">{_edit_group}</a>
-												<a n:if="$club->isClosed()" href="/club{$club->getId()}/followers/req"><span class="ui_actions_menu_item_extra_label" n:if="$club->getPotentialFollowersCount() && $club->getPotentialFollowersCount() > 0">{$club->getPotentialFollowersCount()}</span>{_req}</a>
+												<a n:if="$club->isClosed()" href="/club{$club->getId()}/followers/req">{_req}<span class="ui_actions_menu_item_extra_label" n:if="$club->getPotentialFollowersCount() && $club->getPotentialFollowersCount() > 0">{$club->getPotentialFollowersCount()}</span></a>
 												<a href="/club{$club->getId()}/stats">{_statistics}</a>
 												{if $club->isMessagesEnabled()}
 													<a href="/im?as={$club->getRealId()}">{_view_group_messages}</a>
