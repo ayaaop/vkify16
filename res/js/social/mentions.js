@@ -45,7 +45,7 @@
                 const profiles = user
                     ? await window.OVKAPI.call('users.get', {
                         user_ids: id,
-                        fields: 'photo_100,online,verified,status,friend_status,can_send_friend_request,can_write_private_message'
+                        fields: 'photo_100,online,verified,status,friend_status,can_send_friend_request,can_write_private_message,blacklisted,blacklisted_by_me'
                     })
                     : await window.OVKAPI.call('groups.getById', { group_ids: id, fields: 'verified,members_count' });
                 const profile = profiles?.[0];
@@ -88,7 +88,10 @@
 
             if (profile.user) {
                 const friendStatus = profile.friend_status;
-                const canAdd = profile.can_send_friend_request && (friendStatus === 0 || friendStatus === 2);
+                const blocked = Boolean(profile.blacklisted || profile.blacklisted_by_me);
+                const canView = !profile.is_closed || Boolean(profile.can_access_closed);
+                const subscribeOnly = canView && !blocked && !profile.can_send_friend_request;
+                const canAdd = !blocked && (friendStatus === 0 || friendStatus === 2);
                 const canCancel = friendStatus === 1;
                 const hash = vkify.getCsrf();
                 if (hash && (canAdd || canCancel)) {
@@ -97,8 +100,15 @@
                         form.append(ce('input', { type: 'hidden', name, value }));
                     }
                     form.append(ce('button', {
-                        type: 'submit', className: 'button mention_tt_subscr' + (canCancel ? ' button_gray secondary' : ''),
-                        textContent: tr(canCancel ? 'friends_reject' : friendStatus === 2 ? 'friends_accept' : 'friends_add')
+                        type: 'submit',
+                        className: 'button mention_tt_subscr' + (canCancel ? ' button_gray secondary' : ''),
+                        textContent: tr(
+                            canCancel
+                                ? (subscribeOnly ? 'unsubscribe' : 'friends_reject')
+                                : friendStatus === 2
+                                    ? 'friends_accept'
+                                    : (subscribeOnly ? 'subscribe' : 'friends_add')
+                        )
                     }));
                     actions.append(form);
                 }
@@ -106,11 +116,14 @@
                 let member = Boolean(profile.is_member);
                 const label = () => tr(member ? 'leave_community' : 'join_community');
                 const button = ce('button', { type: 'button', className: 'button mention_tt_subscr', textContent: label() });
-                const error = ce('span', { className: 'mention_tt_extra', role: 'status' });
+                let error = null;
                 button.classList.toggle('button_gray', member);
                 button.addEventListener('click', async () => {
                     button.disabled = true;
-                    error.textContent = '';
+                    if (error) {
+                        error.remove();
+                        error = null;
+                    }
                     try {
                         const result = await window.OVKAPI.call(member ? 'groups.leave' : 'groups.join', { group_id: profile.id });
                         if (result !== 1) throw new Error('Unexpected membership response');
@@ -120,12 +133,13 @@
                         button.textContent = label();
                         button.classList.toggle('button_gray', member);
                     } catch {
-                        error.textContent = tr('error');
+                        error = ce('span', { className: 'mention_tt_extra', role: 'status', textContent: tr('error') });
+                        actions.append(error);
                     } finally {
                         button.disabled = false;
                     }
                 });
-                actions.append(button, error);
+                actions.append(button);
             }
             if (profile.canWrite) {
                 const peerId = profile.user ? profile.id : -profile.id;

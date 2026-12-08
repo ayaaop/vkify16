@@ -508,6 +508,10 @@
     -moz-osx-font-smoothing: auto;
     line-height: 140%;
 }
+.mention_tt_wrap .page_verified {
+    margin-top: 2px;
+    margin-left: 4px;
+}
 .mention_tt_row {
     line-height: 17px;
     padding-top: 3px;
