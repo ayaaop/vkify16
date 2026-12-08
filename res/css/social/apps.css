@@ -326,8 +326,70 @@
 }
 
 .apps_main .app_container {
+    position: relative;
     width: 650px;
     margin: 0 auto;
+}
+
+.app_fs_bar {
+    display: none;
+}
+
+.app_container._fullscreen .app_fs_bar {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-height: 40px;
+    padding: 0 6px 0 14px;
+    padding-top: env(safe-area-inset-top, 0px);
+    background: #000;
+    color: #fff;
+}
+
+.app_fs_bar_name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 14px;
+    font-weight: 500;
+    text-align: start;
+}
+
+.app_fs_bar_exit {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #fff;
+    cursor: pointer;
+    opacity: 0.85;
+}
+
+.app_fs_bar_exit:active {
+    opacity: 1;
+}
+
+.app_container:fullscreen {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: #000;
+}
+
+.app_container:-webkit-full-screen {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: #000;
 }
 
 #appFrame {

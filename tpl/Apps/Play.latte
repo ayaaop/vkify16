@@ -16,7 +16,10 @@
 {/block}
 
 {block appbar_extra}
-<div class="mobileonly" id="profile_appbar_extra">
+<button type="button" class="appbar-extra-btn" id="appFullscreenBtn" aria-label="Fullscreen">
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><use href="#fullscreen-24"></use></svg>
+</button>
+<div id="profile_appbar_extra">
     <button class="appbar-extra-btn ui_actions_menu_wrap ui_actions_menu_no_chevron" id="app_actions_menu_button" aria-label="More actions" onclick='{="uiActionsMenu.toggle(this, null, {menuId: \"app_actions_menu\"" . (($noAnimate ?? false) ? ", noAnimate: true" : "") . "});"|noescape}'>
         <svg viewBox="0 0 12 24" width="22" height="22" fill="currentColor"><use href="#more-vertical-24"></use></svg>
     </button>
@@ -45,6 +48,12 @@
 
         <div class="apps_main">
             <div class="app_container">
+                <div class="app_fs_bar">
+                    <span class="app_fs_bar_name">{$name}</span>
+                    <button type="button" class="app_fs_bar_exit" id="appFsBarExit" aria-label="Exit fullscreen">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><use href="#fullscreen-exit-24"></use></svg>
+                    </button>
+                </div>
                 <iframe id="appFrame" referrerpolicy="unsafe-url" frameBorder="0" src="{$url}" height="600" width="650"
                     sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-forms allow-downloads-without-user-activation"></iframe>
             </div>
@@ -88,6 +97,10 @@
                 frame.style.maxWidth = '';
                 container.style.height = '';
                 container.style.overflow = '';
+                if (isFullscreen()) {
+                    var barH = fsBar ? fsBar.offsetHeight : 0;
+                    frame.style.height = Math.round((fsContainer.clientHeight - barH) / scale) + 'px';
+                }
                 if (scale >= 1) return;
 
                 frame.style.maxWidth = 'none';
@@ -97,14 +110,21 @@
                 } else {
                     frame.style.transform = 'scale(' + scale + ')';
                     frame.style.transformOrigin = 'top left';
-                    container.style.height = (parseInt(frame.getAttribute('height'), 10) || 600) * scale + 'px';
-                    container.style.overflow = 'hidden';
+                    if (!isFullscreen()) {
+                        container.style.height = (parseInt(frame.getAttribute('height'), 10) || 600) * scale + 'px';
+                        container.style.overflow = 'hidden';
+                    }
                 }
             }
 
             var baseHeight = parseInt(frame.getAttribute('height'), 10) || 600;
 
+            function isFullscreen() {
+                return (document.fullscreenElement || document.webkitFullscreenElement) === frame.parentNode;
+            }
+
             function fitFrameHeight() {
+                if (isFullscreen()) return;
                 try {
                     var doc = frame.contentDocument;
                     if (!doc || !doc.body) return;
@@ -116,6 +136,40 @@
                     }
                 } catch (e) {
                     // cross-origin apps cannot be measured; they keep the fixed height
+                }
+            }
+
+            var fsBtn = document.getElementById('appFullscreenBtn');
+            var fsBarExit = document.getElementById('appFsBarExit');
+            var fsContainer = frame.parentNode;
+            var fsBar = fsContainer.querySelector('.app_fs_bar');
+            var fsChangeHandler = null;
+            if (fsBtn) {
+                var reqFs = fsContainer.requestFullscreen || fsContainer.webkitRequestFullscreen;
+                var exitFs = document.exitFullscreen || document.webkitExitFullscreen;
+                if (!reqFs || !exitFs) {
+                    fsBtn.remove();
+                } else {
+                    fsBtn.addEventListener('click', function () {
+                        if (isFullscreen()) {
+                            exitFs.call(document);
+                        } else {
+                            reqFs.call(fsContainer);
+                        }
+                    });
+                    if (fsBarExit) {
+                        fsBarExit.addEventListener('click', function () {
+                            if (isFullscreen()) exitFs.call(document);
+                        });
+                    }
+                    fsChangeHandler = function () {
+                        var active = isFullscreen();
+                        fsContainer.classList.toggle('_fullscreen', active);
+                        if (!active) frame.style.height = '';
+                        rescaleAppFrame();
+                    };
+                    document.addEventListener('fullscreenchange', fsChangeHandler);
+                    document.addEventListener('webkitfullscreenchange', fsChangeHandler);
                 }
             }
 
@@ -133,6 +187,10 @@
             if (window.cur && cur.destroy) {
                 cur.destroy.push(function () {
                     removeEventListener('resize', rescaleAppFrame);
+                    if (fsChangeHandler) {
+                        document.removeEventListener('fullscreenchange', fsChangeHandler);
+                        document.removeEventListener('webkitfullscreenchange', fsChangeHandler);
+                    }
                 });
             }
         })();

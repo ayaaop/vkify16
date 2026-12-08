@@ -4615,7 +4615,27 @@
 
     /* Apps */
     .apps_catalog_layout .apps_list_content {
-        padding: 0 10px 8px;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+        gap: 18px 10px;
+        padding: 14px 10px;
+    }
+    .apps_catalog_layout .apps_cat_row,
+    .apps_catalog_layout .apps_cat_row:nth-child(-n+5) {
+        float: none;
+        width: auto;
+        margin: 0;
+    }
+    .apps_catalog_layout .apps_cat_cont,
+    .apps_catalog_layout .app_cat_image_link {
+        width: 100%;
+        height: auto;
+    }
+    .apps_catalog_layout .app_cat_image {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1;
+        border-radius: 6px;
     }
     .apps_edit_actions {
         opacity: 1;
