@@ -82,7 +82,6 @@ body.dark-mode {
 	/* Additional UI colors */
 	--menu-divider-color: #363738;
 	--tab-text-color: #76787a;
-	--dropdown-border-color: rgba(255, 255, 255, 0.12);
 	--dropdown-background-color--hover: rgba(255, 255, 255, 0.08);
 	--post-action-color: #aaaeb3;
 	--post-action-color--active: #aaaeb3;
