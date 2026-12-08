@@ -1,7 +1,8 @@
 {capture $wallSearchExtra}
 <div class="ui_tabs_right_section">
     <div class="ui_tab_search_wrap ui_tab_item">
-        <a class="ui_tab_plain ui_tab_search" href="/wall{$owner}?type=search">
+        <a class="ui_tab_plain ui_tab_search" href="/wall{$owner}?type=search" aria-label="{_header_search}">
+            <svg class="ui_search_glyph" width="24" height="24" aria-hidden="true"><use href="#ui-search-24"/></svg>
         </a>
         {include "search_bar.latte",
             id => 'wall_search',
