@@ -587,6 +587,37 @@ function bindEditMenuSourceAttacher() {
     }, true);
 }
 
+function resolveReplyCounter(node) {
+    if (!node) return null;
+    const post = node.closest('.post:not(.comment)');
+    if (post) return post.querySelector(':scope > .post_full_like_wrap .post_reply .action_count');
+    const pv = node.closest('.pv_wrapper');
+    if (pv) return pv.querySelector('.post_full_like_wrap .post_reply .action_count');
+    if (node.closest('.mobile-photo-comments')) {
+        return document.querySelector('.mobile-photo-modal .post_reply .action_count');
+    }
+    if (node.closest('.playlist_comments')) {
+        return document.querySelector('.AudioPlaylistSnippet__actions .post_reply .action_count');
+    }
+    return null;
+}
+
+function bumpReplyCounter(node, delta) {
+    const counter = resolveReplyCounter(node);
+    if (!counter || !delta) return;
+    const current = counter.hasAttribute('data-count')
+        ? (parseInt(counter.getAttribute('data-count'), 10) || 0)
+        : (parseInt((counter.textContent || '').replace(/\s+/g, ''), 10) || 0);
+    const next = Math.max(0, current + delta);
+    counter.setAttribute('data-count', next);
+    if (typeof window.vkifyAnimateActionCount === 'function') {
+        window.vkifyAnimateActionCount(counter, next);
+    } else {
+        counter.textContent = next ? (window.formatCompactCount?.(next) ?? String(next)) : '';
+    }
+}
+vkify.bumpReplyCounter = bumpReplyCounter;
+
 function vkifyDeleteModalComment(link) {
     const msgbox = link.closest('.ovk-msg-all');
     const comment = link.closest('.post.comment');
@@ -606,6 +637,7 @@ function vkifyDeleteModalComment(link) {
             }
             if (msgbox.classList.contains('mobile-photo-comments')) {
                 comment.remove();
+                bumpReplyCounter(msgbox, -1);
             } else {
                 comment.outerHTML = `<div class="post post-divider"><div class="post-deleted">${tr('comment_from_page_is_deleted')}</div></div>`;
             }
@@ -661,6 +693,9 @@ function bindAjaxPostCleanup() {
     // so the wrapper ajax_posting adds around them is redundant.
     vkify.hook(window, 'back_textarea_to_default', target => {
         const form = target?.nodes?.[0];
+        if (form?.matches('.comment-composer form') || form?.getAttribute('action')?.includes('/al_comments/create/')) {
+            bumpReplyCounter(form, 1);
+        }
         if (form?.matches('.comment-composer form')) {
             form.querySelector('.post-replyto')?.replaceChildren();
             const group = form.elements.namedItem('as_group');
@@ -2548,6 +2583,7 @@ bindMobilePostComposerOnce();
     'use strict';
 
     const processedDeletions = new WeakSet();
+    const processedCommentDeletions = new WeakSet();
     var placeholderTimer = null;
 
     function showPlaceholder() {
@@ -2620,12 +2656,21 @@ bindMobilePostComposerOnce();
                         // ajax_delete swaps the whole node for a bare .post.post-divider,
                         // dropping page_block; restore it when the replaced node had it.
                         var removedNodes = mutations[i].removedNodes;
+                        var removedComment = false;
                         for (var k = 0; k < removedNodes.length; k++) {
                             var removedNode = removedNodes[k];
-                            if (removedNode.nodeType === 1 && removedNode.classList.contains('page_block')) {
+                            if (removedNode.nodeType !== 1) continue;
+                            if (removedNode.classList.contains('page_block')) {
                                 node.classList.add('page_block');
-                                break;
                             }
+                            if (removedNode.classList.contains('comment')) {
+                                removedComment = true;
+                            }
+                        }
+
+                        if (removedComment && !processedCommentDeletions.has(marker)) {
+                            processedCommentDeletions.add(marker);
+                            vkify.bumpReplyCounter?.(mutations[i].target, -1);
                         }
 
                         var collapseEl = marker.parentElement && marker.parentElement.classList.contains('post') ? marker.parentElement : marker;

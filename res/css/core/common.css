@@ -1,3 +1,10 @@
+:where(.vkify_icon) {
+    display: inline-block;
+    background-color: currentColor;
+    -webkit-mask: var(--icon) center / contain no-repeat;
+    mask: var(--icon) center / contain no-repeat;
+}
+
 .header_layer {
     position: fixed;
     z-index: 1;
@@ -541,4 +548,48 @@ h2.page_block_h2 + .scroll_container .page_block {
     background: url(../../icons/common.png) no-repeat;
     width: 14px;
     height: 14px;
+}
+
+.inl_bl {
+    display: inline-block;
+    vertical-align: top;
+}
+
+.counter_wrap {
+    text-align: right;
+}
+
+.counter_wrap .num_delim {
+    white-space: pre;
+}
+
+.counter_anim_wrap {
+    position: relative;
+    height: 16px;
+    vertical-align: top !important;
+    line-height: 16px;
+    overflow: hidden;
+}
+
+.counter_anim {
+    position: absolute;
+    top: 0;
+    right: 0;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.counter_css_anim_wrap {
+    transition: width 100ms linear;
+}
+
+.counter_css_anim_wrap .counter_anim {
+    transition: margin-top 300ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .counter_css_anim_wrap,
+    .counter_css_anim_wrap .counter_anim {
+        transition: none;
+    }
 }

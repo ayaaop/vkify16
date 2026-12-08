@@ -1104,4 +1104,194 @@
         mac: /Mac/i.test(navigator.platform || ua),
     });
 
+    const counterAnimState = new WeakMap();
+    const sameCounterValue = (a, b) =>
+        (a === '' || a === 0 ? '' : String(a)) === (b === '' || b === 0 ? '' : String(b));
+
+    defineGlobal('animateCount', function animateCount(el, newCount, opts) {
+        el = ge(el);
+        opts = opts || {};
+
+        let isStr = opts.str;
+        if (isStr) {
+            newCount = trim(newCount != null ? newCount.toString() : '') || '';
+        } else {
+            newCount = positive(newCount);
+        }
+        if (!el) return;
+
+        const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        if (reducedMotion || (window.browser.mobile && !window.browser.iphone && !window.browser.ipad && !window.browser.android)) {
+            el.textContent = newCount ? String(newCount) : '';
+            opts.onDone?.();
+            return;
+        }
+
+        const state = counterAnimState.get(el) || {};
+        const curState = state.curCount;
+        const nextState = state.nextCount;
+
+        if (typeof nextState === 'number' || (isStr && typeof nextState === 'string')) {
+            if (!sameCounterValue(newCount, nextState)) {
+                state.nextCount = newCount;
+                counterAnimState.set(el, state);
+            }
+            return;
+        }
+        if (typeof curState === 'number' || (isStr && typeof curState === 'string')) {
+            if (!sameCounterValue(newCount, curState)) {
+                state.nextCount = newCount;
+                counterAnimState.set(el, state);
+            }
+            return;
+        }
+
+        let curCount = isStr ? (trim(el.textContent) || '') : positive(el.textContent);
+        if (isStr === 'auto') {
+            isStr = !/^\d+$/.test(curCount) || !/^\d+$/.test(newCount);
+            if (!isStr) {
+                curCount = positive(curCount);
+                newCount = positive(newCount);
+            }
+        }
+        if (sameCounterValue(curCount, newCount)) {
+            opts.onDone?.();
+            return;
+        }
+
+        state.curCount = newCount;
+        counterAnimState.set(el, state);
+
+        const incr = isStr
+            ? (curCount.length === newCount.length ? curCount < newCount : curCount.length < newCount.length)
+            : curCount < newCount;
+        const big = (incr ? newCount : curCount).toString();
+        let small = (incr ? curCount : newCount).toString();
+        const constPart = [];
+        const constEndPart = [];
+        let i, l, j;
+
+        if (!isStr) {
+            small = '0'.repeat(Math.max(0, big.length - small.length)) + small;
+        }
+        for (i = 0, l = big.length; i < l; i++) {
+            if ((j = big.charAt(i)) !== small.charAt(i)) {
+                break;
+            }
+            constPart.push(j);
+        }
+        let bigPart = big.slice(i);
+        let smallPart = small.slice(i);
+
+        if (isStr) {
+            for (i = bigPart.length - 1; i >= 0; i--) {
+                const smallIdx = smallPart.length - (bigPart.length - i);
+                if (smallIdx < 0 || (j = bigPart.charAt(i)) !== smallPart.charAt(smallIdx)) {
+                    break;
+                }
+                constEndPart.unshift(j);
+            }
+            if (constEndPart.length) {
+                bigPart = bigPart.slice(0, bigPart.length - constEndPart.length);
+                smallPart = smallPart.slice(0, smallPart.length - constEndPart.length);
+            }
+        }
+
+        const constPrefix = constPart.join('').replace(/\s$/, '\u00A0');
+        const constSuffix = constEndPart.join('').replace(/^\s/, '\u00A0');
+
+        if (!trim(el.textContent)) {
+            el.textContent = '\u00A0';
+        }
+        const h = Math.ceil(el.getBoundingClientRect().height) || el.clientHeight || el.offsetHeight;
+        if (!h) {
+            el.textContent = newCount ? String(newCount) : '';
+            state.curCount = false;
+            state.nextCount = false;
+            opts.onDone?.();
+            return;
+        }
+
+        const wrapEl = ce('div', { className: 'counter_wrap inl_bl' });
+        el.replaceChildren(wrapEl);
+
+        let constEl1, constEl2;
+        let vert = true;
+
+        if (constPrefix.length) {
+            constEl1 = ce('div', { className: 'counter_const inl_bl', textContent: constPrefix });
+            wrapEl.appendChild(constEl1);
+        }
+        if (!constPrefix.length) {
+            smallPart = smallPart.replace(/^0+/, '');
+        }
+        if (!smallPart || (smallPart === '0' && !constPrefix.length)) {
+            smallPart = '\u00A0';
+            vert = Boolean(constPrefix.length);
+        }
+
+        const animwrapEl = ce('div', { className: 'counter_anim_wrap inl_bl' }, {
+            height: h,
+            lineHeight: h + 'px',
+        });
+        wrapEl.appendChild(animwrapEl);
+
+        const animEl = ce('div', {
+            className: 'counter_anim ' + (incr ? 'counter_anim_inc' : 'counter_anim_dec'),
+        }, vert ? { marginTop: incr ? -h : 0 } : { right: 0 });
+        const bigSpan = ce('span', { className: 'counter_anim_big_c', textContent: bigPart });
+        animEl.appendChild(ce('div', { className: 'counter_anim_big' })).appendChild(bigSpan);
+        let smallSpan = null;
+        if (vert) {
+            smallSpan = ce('span', { className: 'counter_anim_small_c', textContent: smallPart });
+            animEl.appendChild(ce('div', { className: 'counter_anim_small' })).appendChild(smallSpan);
+        }
+        if (isStr) {
+            setStyle(animEl, { textAlign: 'right', right: 0 });
+        }
+        animwrapEl.appendChild(animEl);
+
+        const measureW = node => node ? Math.ceil(node.getBoundingClientRect().width) : 0;
+        const bigW = measureW(bigSpan);
+        const smallW = vert ? (smallPart === '\u00A0' ? bigW : measureW(smallSpan)) : 0;
+
+        if (constSuffix.length) {
+            constEl2 = ce('div', { className: 'counter_const inl_bl', textContent: constSuffix });
+            wrapEl.appendChild(constEl2);
+        }
+
+        if (!opts.noWrapWidth) {
+            setStyle(wrapEl, {
+                width: measureW(constEl1) + measureW(constEl2) + bigW,
+            });
+        }
+
+        setStyle(animwrapEl, { width: incr ? smallW : bigW });
+
+        const onDone = () => {
+            el.textContent = newCount ? String(newCount) : '';
+            const next = state.nextCount;
+            state.curCount = false;
+            state.nextCount = false;
+            if (typeof next === 'number' || (opts.str && typeof next === 'string')) {
+                setTimeout(() => animateCount(el, next, opts), 0);
+            }
+            opts.onDone?.();
+        };
+
+        void animwrapEl.offsetWidth;
+        addClass(animwrapEl, 'counter_css_anim_wrap');
+        if (bigW !== smallW) {
+            setStyle(animwrapEl, { width: incr ? bigW : smallW });
+        }
+        if (vert) {
+            setStyle(animEl, { marginTop: incr ? 0 : -h });
+        }
+        if (opts.fadeMode) {
+            setStyle(geByClass1('counter_anim_big', el), 'opacity', 1);
+            setStyle(geByClass1('counter_anim_small', el), 'opacity', 0);
+        }
+        setTimeout(onDone, vert ? 300 : 120);
+    });
+
 })();

@@ -34,6 +34,18 @@ window.formatCompactCount = window.formatCompactCount || function (n) {
     return String(n);
 };
 
+function animateActionCount(counter, count) {
+    if (!counter) return;
+    const raw = Number(count);
+    const next = Number.isFinite(raw) && raw > 0 ? window.formatCompactCount(raw) : '';
+    if (typeof window.animateCount === 'function') {
+        window.animateCount(counter, next, { str: 'auto', noWrapWidth: true });
+    } else {
+        counter.textContent = next;
+    }
+}
+window.vkifyAnimateActionCount = animateActionCount;
+
 // Make .html() on .action_count elements with a data-count attribute
 // read/write the raw numeric value while formatting the visible text.
 // This lets upstream code (e.g., al_wall.js' repost()) update repost
@@ -52,8 +64,9 @@ window.formatCompactCount = window.formatCompactCount || function (n) {
         }
         const raw = Number(value);
         if (Number.isNaN(raw)) return _origHtml.call(this, value);
-        if (raw > 0) node.setAttribute('data-count', raw);
-        return _origHtml.call(this, raw ? window.formatCompactCount(raw) : '');
+        node.setAttribute('data-count', raw > 0 ? raw : 0);
+        animateActionCount(node, raw);
+        return this;
     };
 })();
 
@@ -132,6 +145,7 @@ function buildTooltipItems(likesList) {
 
 function updateButtonLikesCount(el, count) {
     if (!el || !Number.isFinite(count) || count < 0) return;
+    const prev = el.hasAttribute('data-likes') ? Number(el.getAttribute('data-likes')) : NaN;
     el.setAttribute('data-likes', count);
     let counter = el.querySelector('.action_count');
     if (!counter) {
@@ -139,7 +153,9 @@ function updateButtonLikesCount(el, count) {
         counter.className = 'action_count';
         el.appendChild(counter);
     }
-    counter.textContent = count ? window.formatCompactCount(count) : '';
+    if (prev !== count) {
+        animateActionCount(counter, count);
+    }
     if (el.dataset.type === 'comment') {
         const actions = el.closest('.reply_content')?.querySelector(':scope > .reply_actions_wrap > .reply_mobile_actions');
         const item = actions?.querySelector('.reply_likers_action');
@@ -329,7 +345,7 @@ vkify.bindOnce('likeHandlers', () => {
         heart.attr('id', nextLiked ? 'liked' : '');
         btn.attr('data-liked', nextLiked ? '1' : '0');
         btn.attr('data-likes', nextLikes);
-        counter.text(nextLikes ? window.formatCompactCount(nextLikes) : '');
+        animateActionCount(counter.first(), nextLikes);
         if (isPost) btn.toggleClass('my_like', nextLiked);
 
         const cacheKey = type && btn.attr('data-id')
@@ -408,7 +424,7 @@ vkify.bindOnce('likeHandlers', () => {
             heart.attr('id', isLiked ? 'liked' : '');
             btn.attr('data-liked', isLiked ? '1' : '0');
             btn.attr('data-likes', currentLikes);
-            counter.text(currentLikes ? window.formatCompactCount(currentLikes) : '');
+            animateActionCount(counter.first(), currentLikes);
             if (isPost) btn.toggleClass('my_like', isLiked);
             if (cacheKey) _likesCache.delete(cacheKey);
             if (hasLikesTooltip && el?.tt) {
