@@ -65,9 +65,6 @@
     label.radio > input[type="radio"] {
         margin: 1px 0 0;
     }
-    .mobileonly {
-        display: block !important;
-    }
     .nomobile {
         display: none!important;
     }
@@ -109,7 +106,7 @@
         display: none;
     }
     #search_filter_fab {
-        display: flex !important;
+        display: flex;
         align-items: center;
         justify-content: center;
         position: fixed;
@@ -506,6 +503,7 @@
         scrollbar-gutter: stable;
     }
     .home_button {
+        display: block;
         width: 100%;
         padding: .5rem 1rem;
         margin-bottom: .5rem;
@@ -626,8 +624,8 @@
     }
 
     /* sidebar audio player */
-    .sidebar_audio_player.mobileonly {
-        display: none!important;
+    .sidebar_audio_player {
+        display: none;
         position: sticky;
         bottom: 0;
         left: 0;
@@ -643,8 +641,8 @@
         gap: .5rem;
         z-index: 10;
     }
-    .sidebar_audio_player.mobileonly.sidebar_audio_player_active {
-        display: flex!important;
+    .sidebar_audio_player.sidebar_audio_player_active {
+        display: flex;
     }
     .sidebar_audio_player svg {
         width: 1.5rem;
@@ -874,15 +872,15 @@
         display: block;
     }
 
-    .post_likes_faces.mobileonly {
-        display: flex !important;
+    .post_likes_faces {
+        display: flex;
         align-items: center;
         gap: 10px;
         padding: 1px 16px 10px;
         text-decoration: none;
     }
-    .post_likes_faces.mobileonly[hidden] {
-        display: none !important;
+    .post_likes_faces[hidden] {
+        display: none;
     }
     .post_likes_faces_photos {
         display: flex;
@@ -1021,8 +1019,7 @@
     .comment-composer .post-vertical { grid-row: 4; }
     .comment-composer :is(.post-horizontal, .post-vertical):empty,
     .comment-composer .wall-comment-cancel,
-    .comment-composer .post_field_user_link,
-    .comment-composer .emoji_smile_icon_vector {
+    .comment-composer .post_field_user_link {
         display: none;
     }
     #write.comment-composer #wallAttachmentMenu {
@@ -1093,6 +1090,25 @@
     }
     #write.comment-composer .comment-attach-trigger::after {
         content: none;
+    }
+    #write.comment-composer .composer_icon {
+        display: block;
+        width: 28px;
+        height: 28px;
+    }
+    #write.comment-composer .comment-attach-trigger .composer_icon {
+        --icon: url(../../icons/attach_outline_28.svg);
+    }
+    #write.comment-composer .comment-writebar-send .composer_icon {
+        --icon: url(../../icons/send_28.svg);
+    }
+    #write.comment-composer .emoji_smile_icon_vector {
+        display: block;
+        width: 28px;
+        height: 28px;
+        background: currentColor;
+        -webkit-mask: url(../../icons/smile_outline_28.svg) center / contain no-repeat;
+        mask: url(../../icons/smile_outline_28.svg) center / contain no-repeat;
     }
     .comment-composer .comment-writebar-send {
         grid-area: 5 / 3;
@@ -3915,11 +3931,8 @@
     }
 
     /* photo viewer (inline / standalone page) */
-    .action_button.mobileonly {
-        display: flex!important
-    }
     .page_content .action_button.mobileonly {
-        display: none!important;
+        display: none;
     }
     .pv_wrapper:not(.mobile-photo-modal) {
         display: block;
@@ -4163,7 +4176,12 @@
         color: var(--text-color--secondary);
     }
     body.body_im .messenger-app .im-chat-input--smile-wrap .emoji_smile_icon_vector {
-        display: none;
+        width: 28px;
+        height: 28px;
+        opacity: 1;
+        background: currentColor;
+        -webkit-mask: url(../../icons/smile_outline_28.svg) center / contain no-repeat;
+        mask: url(../../icons/smile_outline_28.svg) center / contain no-repeat;
     }
     body.body_im .messenger-app .im-chat-input--selector {
         left: -48px;
@@ -4173,11 +4191,10 @@
         width: 44px;
         height: 52px;
         padding: 0;
-        background-image: none;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: var(--text-color--secondary);
+        background: var(--text-color--secondary);
+        -webkit-mask: url(../../icons/attach_outline_28.svg) center / 28px 28px no-repeat;
+        mask: url(../../icons/attach_outline_28.svg) center / 28px 28px no-repeat;
+        display: block;
     }
     body.body_im .messenger-app .im-send-btn {
         width: 44px;
@@ -4197,18 +4214,18 @@
     body.body_im .messenger-app .im-send-btn:after {
         display: none;
     }
-    /* done icon replaces send while editing */
-    body.body_im .messenger-app .im-send-btn .wb-done {
-        display: none !important;
+    body.body_im .messenger-app .im-send-btn .im-send-icon {
+        display: block;
+        width: 28px;
+        height: 28px;
+        --icon: url(../../icons/send_28.svg);
     }
+    /* done icon replaces send while editing */
     body.body_im .messenger-app .im-chat-input.is_msg_editing .im-send-btn {
         background: none;
     }
-    body.body_im .messenger-app .im-chat-input.is_msg_editing .im-send-btn .wb-send {
-        display: none !important;
-    }
-    body.body_im .messenger-app .im-chat-input.is_msg_editing .im-send-btn .wb-done {
-        display: block !important;
+    body.body_im .messenger-app .im-chat-input.is_msg_editing .im-send-btn .im-send-icon {
+        --icon: url(../../icons/check_circle_outline_28.svg);
     }
 
     /* reply preview is a separated strip, no accent bar */
@@ -4415,11 +4432,9 @@
     }
     .reply_mobile_actions {
         position: relative;
-        display: block !important;
     }
-    .reply_mobile_actions[hidden],
-    .reply_mobile_actions .reply_likers_action[hidden] {
-        display: none !important;
+    .reply_mobile_actions[hidden] {
+        display: none;
     }
     .reply_mobile_actions .mobile_actions_trigger,
     .audio_row__action_menu .audio_row__action_more {
@@ -4489,6 +4504,9 @@
         height: 44px;
         transition: none;
         box-sizing: border-box;
+    }
+    .ui_actions_menu [hidden] {
+        display: none;
     }
     html:not(.platform-ios) .ui_actions_menu :is(a, button, label, .ui_actions_menu_item),
     html:not(.platform-ios) .msg-dropdown-item {

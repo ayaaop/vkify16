@@ -189,7 +189,8 @@ body:not(.mode-2018) .attachments_m .audioEntry {
     align-items: center;
     gap: 10px;
 }
-.comment-composer :is(.comment-photo-shortcut, .comment-author-chooser) {
+.comment-composer :is(.comment-photo-shortcut, .comment-author-chooser),
+.comment-composer .composer_icon {
     display: none;
 }
 .comment-author-chooser .comment-author-option {

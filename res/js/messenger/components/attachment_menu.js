@@ -68,7 +68,7 @@ export function createAttachmentMenu({ html, tr }) {
             <div class="ui_actions_menu_wrap ui_actions_menu_top"
                  onMouseOver=${handleMenuShow(null, {align: 'left'})}
                  onMouseOut=${handleMenuHide}>
-                <span class="post-attach-menu__trigger" id="moreAttachTriggerIm" tabindex="0" role="button"><svg class="mobileonly" width="28" height="28" viewBox="0 0 28 28"><use href="#attach-outline-28" /></svg></span>
+                <span class="post-attach-menu__trigger" id="moreAttachTriggerIm" tabindex="0" role="button"></span>
                 <div class="ui_actions_menu" id="moreAttachTooltipIm">
                     ${toMenuEntries(html, tr, keys)}
                 </div>

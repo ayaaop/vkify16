@@ -3,6 +3,10 @@
   clip-path: unset;
 }
 
+.profile_wall_restricted_icon {
+  display: none;
+}
+
 .avatar_block .button {
   transition: none;
 }

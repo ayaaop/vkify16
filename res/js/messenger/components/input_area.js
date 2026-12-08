@@ -75,7 +75,6 @@ export function createInputArea({ html, tr, AttachmentMenu, getReplySnippet, get
                         <div class="emoji_smile_wrap im-chat-input--smile-wrap">
                             <div class="emoji_picker_entrypoint emoji_smile">
                                 <div class="emoji_smile_icon_vector emoji_smile_icon"></div>
-                                <svg class="mobileonly" width="28" height="28" viewBox="0 0 28 28"><use href="#smile-outline-28" /></svg>
                             </div>
                         </div>
                         <div class="im-chat-input--selector">
@@ -85,8 +84,7 @@ export function createInputArea({ html, tr, AttachmentMenu, getReplySnippet, get
                         <button type="button" class="im-send-btn im-chat-input--send"
                                 onClick=${onSend}
                                 aria-label=${!is_editing ? tr('send') : tr('edit_action_lr')}>
-                            <svg class="mobileonly wb-send" width="28" height="28" viewBox="0 0 28 28"><use href="#send-28" /></svg>
-                            <svg class="mobileonly wb-done" width="28" height="28" viewBox="0 0 28 28"><use href="#check-circle-outline-28" /></svg>
+                            <span class="im-send-icon vkify_icon mobileonly" aria-hidden="true"></span>
                         </button>
                     </div>
                     <div class="im-chat-input--scroll post-buttons">

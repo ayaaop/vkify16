@@ -161,11 +161,6 @@ body {
     --backdrop-dripper-shadow-color-16: color-mix(in srgb, var(--body-background-color) 16%, transparent);
 }
 
-body:not(.mode-2018) .i18,
-body.mode-2018 .i16 {
-    display: none;
-}
-
 #ajax_audio_player {
     display: none;
 }

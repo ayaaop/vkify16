@@ -42,10 +42,9 @@
             {include 'content-editable.latte', id => 'wall-post-input' . $textAreaId, name => 'text',
                 placeholder => ($placeholder ?? tr('write')), class => 'small-textarea', style => 'resize: none;'}
             <button type="button" class="emoji_picker_entrypoint emoji_smile" aria-label="{_smiles}">
-                <span class="emoji_smile_icon_vector emoji_smile_icon i16"></span>
-                <svg class="mobileonly" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><use href="#smile-outline-28"/></svg>
+                <span class="emoji_smile_icon_vector emoji_smile_icon" aria-hidden="true"></span>
             </button>
-            <button type="button" class="comment-photo-shortcut" aria-label="{_photo}"><svg class="i18 nomobile" width="20" height="20" aria-hidden="true"><use href="#reply-camera"/></svg></button>
+            <button type="button" class="comment-photo-shortcut" aria-label="{_photo}"><span class="composer_icon vkify_icon" aria-hidden="true"></span></button>
         </div>
 
         <div id="post-buttons{$textAreaId}" class="post-buttons">
@@ -63,8 +62,7 @@
                         onmouseout="if (!window.isMobile?.()) uiActionsMenu.hide(this);">
                         <button type="button" id="moreAttachTrigger{$textAreaId}" class="post-attach-menu__trigger comment-attach-trigger"
                             aria-label="{_attach}" aria-controls="moreAttachTooltip{$textAreaId}">
-                            <svg class="i18 nomobile" width="18" height="18" aria-hidden="true"><use href="#reply-attach"/></svg>
-                            <svg class="mobileonly" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><use href="#attach-outline-28"/></svg>
+                            <span class="composer_icon vkify_icon" aria-hidden="true"></span>
                         </button>
                         <div class="ui_actions_menu comment-attachment-options" id="moreAttachTooltip{$textAreaId}">
                             <a id="__photoAttachment" href="#" class="attach_photo" data-title="{_photo}" aria-label="{_photo}"
@@ -108,8 +106,7 @@
                     <input type="button" value="{_cancel}" class="button button_light wall-comment-cancel" />
                     <input type="submit" value="{_send}" class="button nomobile" />
                     <button type="submit" class="comment-writebar-send" aria-label="{_send}">
-                        <svg class="i18 nomobile" width="24" height="24" aria-hidden="true"><use href="#reply-send"/></svg>
-                        <svg class="mobileonly" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><use href="#send-28"/></svg>
+                        <span class="composer_icon vkify_icon" aria-hidden="true"></span>
                     </button>
                 </div>
             </div>

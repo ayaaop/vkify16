@@ -82,14 +82,25 @@ body {
 .action_icon {
 	color: var(--text-color--quaternary);
 }
-.action_icon use.iact {
-	display: none;
+.post_like .action_icon.vkify_icon,
+.video_like_button .action_icon.vkify_icon {
+	--icon: url(../../icons/like_outline_24.svg);
 }
-.action_icon#liked use.i18 {
-	display: none;
+.action_icon.vkify_icon#liked {
+	--icon: url(../../icons/like_active_24.svg);
 }
-.action_icon#liked use.iact {
-	display: inline;
+.post_reply .action_icon.vkify_icon {
+	--icon: url(../../icons/comment_outline_24.svg);
+}
+.post_share .action_icon.vkify_icon,
+.video_share_button .action_icon.vkify_icon {
+	--icon: url(../../icons/share_arrow_24.svg);
+}
+.post_add .action_icon.vkify_icon {
+	--icon: url(../../icons/add_24.svg);
+}
+.post_remove .action_icon.vkify_icon {
+	--icon: url(../../icons/check_24.svg);
 }
 .action_icon#liked {
 	color: #ff3347;
@@ -450,7 +461,7 @@ body.dark-mode .button:not(.post_like, .button_light) i {
         width: 24px;
         height: 24px;
         color: var(--accent-color);
-        fill: currentColor;
+        --icon: url(../../icons/audio_cover.svg);
     }
     .mode-2018 .audio_row:is(:hover, :focus-within) .playIcon::after,
     .mode-2018 .audio_row .playIcon.paused::after {
@@ -465,6 +476,11 @@ body.dark-mode .button:not(.post_like, .button_light) i {
         position: relative;
         z-index: 1;
     }
+}
+.mode-2018 .msg-attach-audio-player .audio_acts .download-icon .audio_glyph {
+    width: 24px;
+    height: 24px;
+    --icon: url(../../icons/download_24.svg);
 }
 .mode-2018 .audioEmbed .audioEntry.audio_row .status.audio_row__performer_title .mediaInfo {
     display: flex;
@@ -669,8 +685,11 @@ body.dark-mode .button:not(.post_like, .button_light) i {
     }
     .mode-2018 .profile_wall_restricted_icon {
         display: block;
+        width: 56px;
+        height: 56px;
         margin: 0 auto 12px;
         color: var(--text-color--tertiary);
+        --icon: url(../../icons/profile_closed.svg);
     }
     .mode-2018 .profile_wall_restricted .msg {
         border: 0;
@@ -776,13 +795,31 @@ body.dark-mode .button:not(.post_like, .button_light) i {
 	body.dark-mode #write.comment-composer :is(.comment-attach-trigger, .comment-photo-shortcut, .emoji_picker_entrypoint) {
 		color: var(--text-color);
 	}
-	#write.comment-composer :is(.comment-attach-trigger, .comment-photo-shortcut, .comment-writebar-send) .i18 {
+	#write.comment-composer .composer_icon {
 		display: block;
 	}
-	#write.comment-composer .emoji_picker_entrypoint > svg {
-		display: block !important;
+	#write.comment-composer .comment-photo-shortcut .composer_icon {
 		width: 20px;
 		height: 20px;
+		--icon: url(../../icons/reply_camera.svg);
+	}
+	#write.comment-composer .comment-attach-trigger .composer_icon {
+		width: 18px;
+		height: 18px;
+		--icon: url(../../icons/reply_attach.svg);
+	}
+	#write.comment-composer .comment-writebar-send .composer_icon {
+		width: 24px;
+		height: 24px;
+		--icon: url(../../icons/reply_send.svg);
+	}
+	#write.comment-composer .emoji_smile_icon_vector {
+		display: block;
+		width: 20px;
+		height: 20px;
+		background: currentColor;
+		-webkit-mask: url(../../icons/smile_outline_28.svg) center / contain no-repeat;
+		mask: url(../../icons/smile_outline_28.svg) center / contain no-repeat;
 	}
 	#write.comment-composer .comment-attach-trigger::after {
 		display: none;
@@ -804,9 +841,6 @@ body.dark-mode .button:not(.post_like, .button_light) i {
 		right: calc(var(--reply-gutter) - 5px);
 		width: 34px;
 		height: 34px;
-	}
-	#write.comment-composer .comment-writebar-send > svg {
-		display: none;
 	}
 	#write.comment-composer .comment-writebar-send:disabled {
 		opacity: .3;

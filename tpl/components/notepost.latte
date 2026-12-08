@@ -49,15 +49,15 @@
                     {var $liked = $note->hasLikeFrom($thisUser)}
                     {var $likesCount = $note->getLikesCount()}
                     <a class="action_button post_like {if $liked}my_like{/if}" data-type="note" data-liked="{(int) $liked}" data-likes="{$likesCount}" data-id="{$note->getPrettyId()}" onmouseover="vkifyLikesShow(this)">
-                        <svg class="action_icon" id="{if $liked}liked{/if}"><use class="i16" href="#like-16"/><use class="i18" href="#like-outline-24"/><use class="i18 iact" href="#like-active-24"/></svg>
+                        <span class="action_icon vkify_icon" id="{if $liked}liked{/if}" aria-hidden="true"></span>
                         <span class="action_label">{tr('mobile_like')}</span>
                         <span class="action_count">{if $likesCount > 0}{$likesCount}{/if}</span>
                     </a>
                 {/if}
                 <a n:if="!($forceNoCommentsLink ?? false) && !$readOnly" class="action_button side_button post_reply" href="javascript:window.toggle_comment_textarea({$commentTextAreaId})">
-                    <svg class="action_icon"><use class="i16" href="#comment-14"></use><use class="i18" href="#comment-outline-24"></use></svg>
+                    <span class="action_icon vkify_icon" aria-hidden="true"></span>
                     <span class="action_label">{_reply}</span>
-                    <span class="action_count">{if $commentsCount > 0}{$commentsCount}{/if}</span>
+                    <span class="action_count" data-count="{$commentsCount}">{if $commentsCount > 0}{$commentsCount}{/if}</span>
                 </a>
             </div>
         </div>

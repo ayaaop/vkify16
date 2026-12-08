@@ -282,9 +282,22 @@
     opacity: 0.35;
     color: var(--accent-color);
 }
-.post_add .action_icon use.i-check,
-.post_remove .action_icon use.i-add {
-    display: none;
+.post_like .action_icon.vkify_icon,
+.video_like_button .action_icon.vkify_icon {
+    --icon: url(../../icons/like_16.svg);
+}
+.post_reply .action_icon.vkify_icon {
+    --icon: url(../../icons/comment_14.svg);
+}
+.post_share .action_icon.vkify_icon,
+.video_share_button .action_icon.vkify_icon {
+    --icon: url(../../icons/share_14.svg);
+}
+.post_add .action_icon.vkify_icon {
+    --icon: url(../../icons/add_14.svg);
+}
+.post_remove .action_icon.vkify_icon {
+    --icon: url(../../icons/check_14.svg);
 }
 @keyframes like-icon-bounce {
     0% {
