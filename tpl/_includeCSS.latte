@@ -25,7 +25,6 @@
 {var $stylePath = explode('?', $_SERVER['REQUEST_URI'] ?? '/', 2)[0]}
 {var $routeStyles = [
     'feed' => '~^/(?:feed(?:/|$)|scumfeed/?$)~',
-    'stickers' => '~^/stickers(?:/|$)~',
     'board' => '~^/(?:board-?\d+|topic-?\d+_\d+)(?:/|$)~',
     'photos' => '~^/(?:albums-?\d+|album-?\d+_\d+)(?:/|$)~',
     'photo_upload' => '~^/photos/upload/?$~',
