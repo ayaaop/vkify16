@@ -337,7 +337,6 @@ body.dark-mode .button:not(.post_like, .button_light) i {
     }
     .mode-2018 .audio_page_player2.bigPlayer .playButton {
         margin: 0;
-        background-color: var(--accent-color--secondary);
     }
     .mode-2018 .audio_page_player2.bigPlayer .arrowsButtons .musicIcon {
         opacity: 0.7;

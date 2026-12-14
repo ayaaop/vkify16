@@ -453,9 +453,9 @@ window.__showAudioAddDialog = openAudioDestinationPicker;
 const audioDestinationTriggers = '[data-audio-action="add-playlist"], [data-audio-action="add-group"]';
 const activeAudioDestinations = new WeakMap();
 
-function resetAudioDestinationMenu(trigger) {
-    activeAudioDestinations.get(trigger)?.remove();
-    activeAudioDestinations.delete(trigger);
+function hideAudioDestinationMenu(trigger) {
+    const list = activeAudioDestinations.get(trigger);
+    if (list) list.hidden = true;
     trigger.setAttribute('aria-expanded', 'false');
 }
 
@@ -464,7 +464,14 @@ function openAudioDestinationMenu(wrap, trigger) {
     const id = Number(row?.dataset.realid);
     if (!wrap.classList.contains('shown') || !Number.isSafeInteger(id) || id <= 0 ||
         row.matches('.withdrawn, [data-readonly="1"]') || trigger.hidden || !vkify.isLoggedIn()) return;
-    if (activeAudioDestinations.has(trigger)) return;
+    const existing = activeAudioDestinations.get(trigger);
+    if (existing?.isConnected) {
+        existing.hidden = false;
+        trigger.setAttribute('aria-expanded', 'true');
+        window.uiActionsMenu.syncTopLayer?.();
+        return;
+    }
+    if (existing) activeAudioDestinations.delete(trigger);
 
     const playlist = trigger.dataset.audioAction === 'add-playlist';
     const destination = playlist ? 'playlist' : 'club';
@@ -480,7 +487,7 @@ function openAudioDestinationMenu(wrap, trigger) {
     let pending = [];
     let exhausted = false;
     let loading = false;
-    const isCurrent = () => list.isConnected && wrap.classList.contains('shown');
+    const isAttached = () => list.isConnected;
 
     function item(label, onClick) {
         const button = ce('a', {
@@ -517,7 +524,7 @@ function openAudioDestinationMenu(wrap, trigger) {
 
     async function hasAudio(entry) {
         const count = 100;
-        for (let offset = 0; isCurrent(); offset += count) {
+        for (let offset = 0; isAttached(); offset += count) {
             const result = await OVKAPI.call('audio.get', {
                 ...(playlist ? { album_id: entry.id } : { owner_id: -entry.id }),
                 offset, count, need_user: 0,
@@ -543,7 +550,7 @@ function openAudioDestinationMenu(wrap, trigger) {
                 const response = await (playlist
                     ? OVKAPI.call('audio.searchAlbums', { query: '', from_me: 1, offset, limit: limit + 1 })
                     : OVKAPI.call('groups.get', { filter: 'admin', offset, count: limit + 1 }));
-                if (!isCurrent()) return;
+                if (!isAttached()) return;
                 if (!Array.isArray(response?.items) || !Number.isFinite(Number(response.count))) throw new Error(tr('error'));
                 offset += response.items.length;
                 exhausted = !response.items.length || offset >= Number(response.count);
@@ -560,7 +567,7 @@ function openAudioDestinationMenu(wrap, trigger) {
 
             const page = pending.slice(0, limit);
             const membership = await Promise.allSettled(page.map(hasAudio));
-            if (!isCurrent()) return;
+            if (!isAttached()) return;
             pending = pending.slice(limit);
             const buttons = page.map((entry, index) => {
                 const status = membership[index];
@@ -588,14 +595,15 @@ function openAudioDestinationMenu(wrap, trigger) {
             else tail.replaceChildren();
             nextFocus = buttons[0] || more;
         } catch {
-            if (isCurrent()) {
+            if (isAttached()) {
                 nextFocus = item(window.vkifylang?.retry || 'Try again', load);
                 tail.replaceChildren(nextFocus);
             }
         } finally {
             loading = false;
             window.uiActionsMenu.syncTopLayer?.();
-            if (restoreFocus && isCurrent() && document.activeElement === document.body) {
+            if (restoreFocus && isAttached() && wrap.classList.contains('shown') && !list.hidden &&
+                document.activeElement === document.body) {
                 (nextFocus || trigger).focus();
             }
         }
@@ -609,14 +617,6 @@ function openAudioDestinationMenu(wrap, trigger) {
 
     load();
 }
-
-window.addEventListener('pointerover', event => {
-    if (event.pointerType !== 'mouse') return;
-    const trigger = event.target.closest?.(audioDestinationTriggers);
-    if (!trigger) return;
-    const wrap = trigger.closest('.audio_row__action_menu');
-    if (wrap) openAudioDestinationMenu(wrap, trigger);
-});
 
 window.addEventListener('keydown', event => {
     if (event.key !== ' ' || !event.target.matches?.('.audio_row__more_actions a[role="button"]')) return;
@@ -679,7 +679,7 @@ window.addEventListener('click', (e) => {
             if (open !== wrap) window.uiActionsMenu.toggle(open, false, { immediate: true });
         });
         const opening = !wrap.classList.contains('shown');
-        wrap.querySelectorAll(audioDestinationTriggers).forEach(resetAudioDestinationMenu);
+        wrap.querySelectorAll(audioDestinationTriggers).forEach(hideAudioDestinationMenu);
         window.uiActionsMenu.toggle(wrap, opening, { immediate: true });
         trigger.setAttribute('aria-expanded', String(wrap.classList.contains('shown')));
         return;
@@ -704,8 +704,8 @@ window.addEventListener('click', (e) => {
         }
         if (action.matches(audioDestinationTriggers)) {
             e.preventDefault();
-            if (activeAudioDestinations.has(action) && (e.pointerType === 'touch' || e.detail === 0)) {
-                resetAudioDestinationMenu(action);
+            if (action.getAttribute('aria-expanded') === 'true') {
+                hideAudioDestinationMenu(action);
                 window.uiActionsMenu.syncTopLayer?.();
             } else openAudioDestinationMenu(wrap, action);
             return;
@@ -854,7 +854,6 @@ function applyQueueActionSource(row, source) {
     items?.removeAttribute('style');
     for (const child of menu.querySelectorAll('.audio_row__destination_items')) child.remove();
     for (const action of menu.querySelectorAll('a.ui_actions_menu_item')) {
-        action.classList.remove('mobileonly');
         if (action.matches(audioDestinationTriggers)) action.setAttribute('aria-expanded', 'false');
     }
     if (menu.querySelector('a.ui_actions_menu_item:not([hidden])')) buttons.append(menu);
@@ -1699,7 +1698,6 @@ async function init() {
     bindAudioSliderHintsOnce();
     bindAudioSorter();
     initMusicPopupOnce();
-
 }
 
 function updatePlaylistBookmarkButton(el, wasUnbookmark) {

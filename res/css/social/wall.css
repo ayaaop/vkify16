@@ -409,7 +409,7 @@ body:not(.no-post-views) .post .post_full_like .post_share .action_label {
 .post.copy_quote {
     border-left: 2px solid var(--quote-border-color);
     padding-left: 12px;
-    margin: 15px 0 0;
+    margin: 0;
     width: auto;
 }
 .post.copy_quote .post-avatar {

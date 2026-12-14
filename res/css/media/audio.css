@@ -46,11 +46,12 @@ body:not(.mode-2018) .AudioPlaylistSnippet__list {
 }
 .audio_tabs .audio_layer_queue_tab {
     appearance: none;
-    background: none;
+    background: var(--page-background-color--secondary);
     font-family: inherit;
     font-size: inherit;
     width: 100%;
     border: 0;
+    padding-left: 18px;
     border-left: 2px solid var(--accent-color--secondary);
     text-align: start;
 }
@@ -334,7 +335,7 @@ body:not(.mode-2018) .AudioPlaylistSnippet__list {
     padding: 0;
     width: 28px;
     height: 28px;
-    background: var(--accent-color);
+    background: var(--accent-color--secondary);
     border-radius: 50%;
     margin: 15px 0;
 }
@@ -461,6 +462,13 @@ body:not(.mode-2018) .AudioPlaylistSnippet__list {
     width: 8px;
     height: 6px;
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 8 8'%3E%3Cpolyline fill='none' stroke='black' stroke-width='1.3' points='1 3 4 5.5 7 3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") left top / 8px 8px no-repeat;
+    transform: rotate(0deg);
+    transform-origin: center;
+    transition: .2s ease;
+}
+.audio_row__more_action_add_to_playlist[aria-expanded="true"]::after {
+    transform: rotate(90deg);
+    margin-top: 3px;
 }
 .audio_row__more_actions .audio_row__action_playlist {
     position: relative;
