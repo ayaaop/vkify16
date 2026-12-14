@@ -95,7 +95,7 @@
         const services = body.querySelector('[data-panel="services"]');
         const groups = body.querySelector('[data-panel="groups"]');
         const status = body.querySelector('.settings_menu_msg');
-        body.querySelector('[data-tab="services"]').textContent = tr('ui_settings_sidebar');
+        body.querySelector('[data-tab="services"]').textContent = tr('about_links');
         body.querySelector('[data-tab="groups"]').textContent = tr('groups');
         body.querySelectorAll('.ui_search_field').forEach(input => {
             input.placeholder = tr('header_search');
@@ -347,7 +347,7 @@
 
         const modal = new CMessageBox({
             unique_name: 'settings_menu_box',
-            title: tr('menu_settings'),
+            title: tr('ui_settings_sidebar'),
             body: body.outerHTML,
             buttons: [tr('save'), tr('cancel')],
             close_on_buttons: false,
