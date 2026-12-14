@@ -18,7 +18,7 @@
     };
 
     vkify.once('mentionCards', () => {
-        const mentions = '.wall_post_text a, .reply_text a, .note_text a, .wall_tt_text a';
+        const mentions = '.wall_post_text a, .reply_text a, .note_text a, .wall_tt_text a, .post_author .explain a.mention';
         const reads = ContentFetcher.createReadScope();
         const cache = new Map();
         let press, touchCard, suppressClick;
@@ -199,7 +199,7 @@
             if (window.LoaderUtils) window.LoaderUtils.show(loading, { size: 'small' });
             else loading.textContent = tr('loading');
             return showTooltip(link, {
-                className: 'mention_tt', hasover: true, checkLeft: true, reverseOffset: 112,
+                className: 'mention_tt', appendEl: document.body, hasover: true, checkLeft: true, reverseOffset: 112,
                 shift: [52, 7, 7], showdt: delay, hidedt: 500, slide: 15,
                 nohide: pinned, nohideover: pinned,
                 parentTooltip: tooltips.getContaining(link), content: loading,
