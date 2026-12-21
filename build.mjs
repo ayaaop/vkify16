@@ -36,11 +36,13 @@ const modules = [
     'ui/search-fasttips.js',
 
     'compat/player-stub.js',
+    'compat/emoji-caret-guard.js',
 
     'ui/search.js',
     'ui/music-popup.js',
     'utils/modal-utils.js',
     'ui/media-modals.js',
+    'ui/animate-count.js',
     'ui/graffiti.js',
     'ui/action-menu.js',
 

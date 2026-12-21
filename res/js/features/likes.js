@@ -32,6 +32,14 @@ const errorTpl = Hb.compile(
 
 const _likesCache = new Map();
 const _likesCacheLimit = 100;
+
+// Анимированная смена счётчика лайков (см. ui/animate-count.js); без модуля — просто текст.
+const vkifyCountLike = (counter, n) => {
+    const el = counter && counter[0] ? counter[0] : counter;
+    if (!el) return;
+    if (typeof window.vkifyCountTo === 'function') window.vkifyCountTo(el, n);
+    else el.textContent = n || '';
+};
 const _likesCacheSet = (key, value) => {
     if (_likesCache.size >= _likesCacheLimit) {
         const oldest = _likesCache.keys().next().value;
@@ -67,7 +75,7 @@ vkify.bindOnce('likeHandlers', () => {
         heart.attr('id', isLiked ? '' : 'liked');
         btn.attr('data-liked', isLiked ? '0' : '1');
         btn.attr('data-likes', nextLikes);
-        counter.text(nextLikes || '');
+        vkifyCountLike(counter, nextLikes);
         if (isPost) btn.toggleClass('my_like', !isLiked);
 
         const tip = hasLikesTooltip && btn.first()?._tippy;
@@ -92,7 +100,7 @@ vkify.bindOnce('likeHandlers', () => {
             heart.attr('id', isLiked ? 'liked' : '');
             btn.attr('data-liked', isLiked ? '1' : '0');
             btn.attr('data-likes', currentLikes);
-            counter.text(currentLikes || '');
+            vkifyCountLike(counter, currentLikes);
             if (isPost) btn.toggleClass('my_like', isLiked);
         }
 

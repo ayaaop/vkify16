@@ -1,5 +1,5 @@
 id: vk2020
-version: "1.0.0.0"
+version: "1.1.0.0"
 openvk_version: 0
 enabled: 1
 override_templates: true

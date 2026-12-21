@@ -1,0 +1,111 @@
+/*
+ * VKify20 — слой «как у текущего vk.ru».
+ * Подключается последним (после vk2020-v6.css), поэтому только дополняет
+ * стили: опирается на переменные --accent-color и т.п., не ломает тёмную тему
+ * (тени и подложки — через rgba, без жёстких цветов).
+ */
+
+/* ---------- Шрифт интерфейса: VK Sans (объявлен в vk2020-v4.css) ---------- */
+body,
+button,
+input,
+textarea,
+select {
+    font-family: "VK Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+/* ---------- Карточки постов и блоков: мягкие тени и скругления ---------- */
+.post,
+.page_block {
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 2px 8px rgba(0, 0, 0, 0.03);
+    transition: box-shadow 0.2s ease;
+}
+
+.post:hover {
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+/* ---------- Кнопки: плавные переходы и нажатие ---------- */
+.flat_button,
+.button_blue,
+.button_gray,
+.button_white {
+    transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+}
+
+.flat_button:active,
+.button_blue:active,
+.button_gray:active {
+    transform: scale(0.98);
+}
+
+/* ---------- Фокус с акцентом VK (клавиатура, без мыши) ---------- */
+a:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible {
+    outline: 2px solid var(--accent-color, #0077ff);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+/* ---------- Анимированные счётчики (см. ui/animate-count.js) ---------- */
+.inl_bl {
+    display: inline-block;
+    vertical-align: top;
+}
+
+.counter_wrap {
+    text-align: right;
+}
+
+.counter_anim_wrap {
+    position: relative;
+    height: 16px;
+    vertical-align: top !important;
+    line-height: 16px;
+    overflow: hidden;
+}
+
+.counter_anim {
+    position: absolute;
+    top: 0;
+    right: 0;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.counter_anim_big,
+.counter_anim_small {
+    height: 100%;
+}
+
+.counter_css_anim_wrap {
+    transition: width 100ms linear;
+}
+
+.counter_css_anim_wrap .counter_anim {
+    transition: margin-top 300ms ease-out;
+}
+
+/* ---------- Уважение к настройкам движения ---------- */
+@media (prefers-reduced-motion: reduce) {
+    .post,
+    .page_block,
+    .flat_button,
+    .button_blue,
+    .button_gray,
+    .button_white,
+    .counter_css_anim_wrap,
+    .counter_css_anim_wrap .counter_anim {
+        transition: none;
+    }
+
+    .flat_button:active,
+    .button_blue:active,
+    .button_gray:active {
+        transform: none;
+    }
+}
