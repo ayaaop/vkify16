@@ -3,6 +3,16 @@
 
 {block title}{_photo}{/block}
 
+{block headIncludes}
+    {var $image = vkifySharePhoto($photo)}
+    {if $image}
+        {var $size = $photo->getSizes()['normal'] ?? null}
+        {include "../components/share_preview.latte", baseUrl: $baseUrl, type: 'article',
+            title: tr('photo') . " — $instance_name", url: $photo->getPageURL(), description: $photo->getDescription(),
+            image: $image, width: $size->width ?? null, height: $size->height ?? null}
+    {/if}
+{/block}
+
 {block content}
     <style>
     body {

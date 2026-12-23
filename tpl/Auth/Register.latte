@@ -2,15 +2,15 @@
 {block title}{_registration}{/block}
 
 {block headIncludes}
-    {if !$referer}
-        <meta name="description" content="{tr('register_meta_desc', \OPENVK_ROOT_CONF['openvk']['appearance']['name'])}" />
-    {else}
-        <meta property="og:title" content="{tr('register_referer_meta_title', $referer->getFullName(), \OPENVK_ROOT_CONF['openvk']['appearance']['name'])}" />
-        <meta property="og:image" content="{$referer->getAvatarUrl()}" />
-        
-        <meta name="description"
-              content="{tr('register_referer_meta_desc', $referer->getFullName(), \OPENVK_ROOT_CONF['openvk']['appearance']['name'])}" />
-    {/if}
+    {var $publicReferer = $referer && !$referer->isDeactivated() && $referer->getPrivacyPermission('page.read', null, false) ? $referer : null}
+    {var $description = $publicReferer
+        ? tr('register_referer_meta_desc', $publicReferer->getFullName(), $instance_name)
+        : tr('register_meta_desc', $instance_name)}
+    <meta name="description" content="{$description}" />
+    {include "../components/share_preview.latte", baseUrl: $baseUrl,
+        title: $publicReferer ? tr('register_referer_meta_title', $publicReferer->getFullName(), $instance_name) : tr('registration') . " — $instance_name",
+        url: $referer ? null : '/reg', description: $description,
+        image: vkifySharePhoto($publicReferer?->getAvatarPhoto())}
 {/block}
 
 {block content}
@@ -60,7 +60,7 @@
                 {/if}
                 
                 <div style="margin-bottom: 10px; text-align: left;">
-                    <label class="checkbox"><input type="checkbox" required="true" name="confirmation" /><span>{_checkbox_in_registration|noescape}</span></label>
+                    <label class="checkbox"><input type="checkbox" required="true" name="confirmation" /><svg class="choice_icon" aria-hidden="true" focusable="false"><use href="#choice-checkbox-15"/></svg><span>{_checkbox_in_registration|noescape}</span></label>
                 </div>
                 
                 <div class="login_buttons_wrap">

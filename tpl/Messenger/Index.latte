@@ -8,6 +8,14 @@
     {/if}
 {/block}
 
+{block headIncludes}
+    {if !empty($chatPreview)}
+        {include "../components/share_preview.latte", baseUrl: $baseUrl,
+            title: tr('chat_invite_preview_title') . ': ' . $chatPreview['chatTitle'] . " — $instance_name",
+            url: $chatPreview['joinUrl'], description: $chatPreview['description'], image: $chatPreview['photoUrl']}
+    {/if}
+{/block}
+
 {block content}
     {if empty($thisUser) && !empty($joinCode)}
         {include "partials/unauth_invite.latte"}

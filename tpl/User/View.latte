@@ -14,28 +14,25 @@
     <meta name="vkify-route-files" content="js/social/profile.js" />
     <link rel="stylesheet" href="/themepack/{$theme->getId()}/{$theme->getVersion()}/resource/css/social/profile.css" data-vkify-route-style="profile" />
     <link rel="stylesheet" href="/themepack/{$theme->getId()}/{$theme->getVersion()}/resource/css/settings/settings.css" data-vkify-route-style="settings" />
-    {if $user->getPrivacyPermission('page.read', $thisUser ?? NULL)}
-    <!-- openGraph -->
-    <meta property="og:title" content="{$user->getCanonicalName()}" />
-    <meta property="og:url" content="http://{$_SERVER['HTTP_HOST']}{$user->getURL()}" />
-    <meta property="og:image" content="{$user->getAvatarUrl('normal')}" />
-    <meta property="og:type" content="profile" />
-    <meta property="og:first_name" content="{$user->getFirstName()}" />
-    <meta property="og:last_name" content="{$user->getLastName()}" />
-    <meta n:if="!is_null($user->getShortcode())" property="og:username" content="{$user->getShortcode()}" />
-    <meta property="og:gender" content="{($user->isFemale() ? 'fe' : '')}male" />
-    
-    <!-- json-ld -->
-    <script type="application/ld+json">
-        {
-            "@context": "http://schema.org/",
-            "type": "Person",
-            "name": {$user->getCanonicalName()},
-            "url": {('http://') . $_SERVER['HTTP_HOST'] . $user->getURL()}
-        }
-    </script>
-    {else} 
-    <meta name="robots" content="noindex, noarchive">
+    {if !$user->isDeactivated() && $user->getPrivacyPermission('page.read', null, false)}
+        {include "../components/share_preview.latte", baseUrl: $baseUrl, type: 'profile',
+            title: $user->getCanonicalName() . " — $instance_name", url: $user->getURL(),
+            description: $user->getStatus() ?: $user->getDescription(),
+            image: vkifySharePhoto($user->getAvatarPhoto())}
+        <meta property="profile:first_name" content="{$user->getFirstName()}" />
+        <meta property="profile:last_name" content="{$user->getLastName()}" />
+        <meta n:if="$user->getShortcode()" property="profile:username" content="{$user->getShortcode()}" />
+        <meta property="profile:gender" content="{$user->isFemale() ? 'female' : 'male'}" />
+        <script type="application/ld+json">
+            {
+                "@context": "http://schema.org/",
+                "type": "Person",
+                "name": {$user->getCanonicalName()},
+                "url": {$baseUrl . $user->getURL()}
+            }
+        </script>
+    {else}
+        <meta name="robots" content="noindex, noarchive">
     {/if}
 {/block}
 
@@ -368,6 +365,7 @@
 									<input type="text" name="status" size="50" value="{$user->getStatus()}" />
 									<label class="checkbox">
 										<input type="checkbox" name="broadcast" n:attr="checked => $user->isBroadcastEnabled()" />
+										<svg class="choice_icon" aria-hidden="true" focusable="false"><use href="#choice-checkbox-15"/></svg>
 										<span>{_broadcast_audio}</span>
 									</label>
 								</div>

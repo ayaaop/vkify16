@@ -13,6 +13,11 @@
 {block title}{$club->getName()}{/block}
 
 {block headIncludes}
+    {if !$club->isBanned() && !$club->isDeleted() && $club->canBeViewedBy(null)}
+        {include "../components/share_preview.latte", baseUrl: $baseUrl,
+            title: $club->getName() . " — $instance_name", url: $club->getURL(),
+            description: $club->getDescription(), image: vkifySharePhoto($club->getAvatarPhoto())}
+    {/if}
     <meta n:if="$thisUser && $club->canWriteMessage($thisUser)" name="vkify-message-peer" content="{$club->getRealId()}" />
     <meta n:if="$thisUser" name="vkify-route-files" content="js/social/pin_group.js" />
     <link rel="stylesheet" href="/themepack/{$theme->getId()}/{$theme->getVersion()}/resource/css/social/profile.css" data-vkify-route-style="profile" />

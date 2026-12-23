@@ -1,6 +1,14 @@
 {extends "../@layout.latte"}
 {block title}{_view_topic} "{$topic->getTitle()}"{/block}
 
+{block headIncludes}
+    {if !$topic->isChatAttached() && !$topic->isRestricted() && !$club->isBanned() && !$club->isDeleted() && $club->canBeViewedBy(null)}
+        {include "../components/share_preview.latte", baseUrl: $baseUrl, type: 'article',
+            title: $topic->getTitle() . " — $instance_name", url: $topic->getPageURL(),
+            description: $topic->getFirstComment()?->getText(false)}
+    {/if}
+{/block}
+
 {block content}
 <div class="page_block">
     {var $editButton = $topic->canBeModifiedBy($thisUser) ? '<a class="button" href="javascript:showEditTopicModal(\''.$club->getId().'_'.$topic->getVirtualId().'\')">'.tr("edit_topic_action").'</a>' : ''}

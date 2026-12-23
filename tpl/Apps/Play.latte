@@ -6,12 +6,8 @@
 {/block}
 
 {block headIncludes}
-    <meta property="og:title" content="{$name} — {$instance_name}" />
-    <meta property="og:url" content="{$baseUrl}/app{$id}" />
-    <meta property="og:type" content="website" />
-    <meta n:if="!is_null($desc)" property="og:description" content="{mb_strlen($desc) > 300 ? mb_substr($desc, 0, 297) . '...' : $desc}" />
-    <meta name="twitter:title" content="{$name} — {$instance_name}" />
-    <meta n:if="!is_null($desc)" name="twitter:description" content="{mb_strlen($desc) > 200 ? mb_substr($desc, 0, 197) . '...' : $desc}" />
+    {include "../components/share_preview.latte", baseUrl: $baseUrl, title: $name . " — $instance_name",
+        url: "/app$id", description: $desc}
     <link rel="stylesheet" href="/themepack/{$theme->getId()}/{$theme->getVersion()}/resource/css/social/apps.css" data-vkify-route-style="apps" />
 {/block}
 

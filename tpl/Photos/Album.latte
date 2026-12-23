@@ -4,6 +4,11 @@
 {block title}{_album} {$album->getName()}{/block}
 
 {block headIncludes}
+    {if !$album->getOwner()->isBanned() && !$album->getOwner()->isDeleted() && $album->canBeViewedBy(null, false)}
+        {include "../components/share_preview.latte", baseUrl: $baseUrl, type: 'article',
+            title: $album->getName() . " — $instance_name", url: '/album' . $album->getPrettyId(),
+            description: $album->getDescription(), image: vkifySharePhoto($album->getCoverPhoto())}
+    {/if}
     <meta name="vkify-route-files" content="js/media/photos.js" />
 {/block}
 

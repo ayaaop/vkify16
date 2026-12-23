@@ -2,24 +2,30 @@
 {block title}{_post}{/block}
 
 {block headIncludes}
-    {var $postText = $post->getText(false)}
-    {var $postDesc = mb_strlen($postText) > 200 ? mb_substr($postText, 0, 197) . '...' : $postText}
-    {php $ogImageUrl = null}
-    {foreach $post->getChildren() as $child}
-        {if $child instanceof \openvk\Web\Models\Entities\Photo}
-            {php $ogImageUrl = $child->getURLBySizeId('normal')}
-            {breakIf true}
+    {var $wall = $post->getWallOwner()}
+    {if !$post->isArchived() && !$wall->isDeleted() && !$wall->isBanned() && $post->canBeViewedBy(null)}
+        {var $image = null}
+        {var $size = null}
+        {if $post->isExplicit()}
+            {var $image = '/assets/packages/static/openvk/img/nsfw_banner.png'}
+        {else}
+            {foreach $post->getChildren() as $child}
+                {if $child instanceof \openvk\Web\Models\Entities\Photo}
+                    {var $image = vkifySharePhoto($child)}
+                    {if $image}
+                        {var $size = $child->getSizes()['normal'] ?? null}
+                        {breakIf true}
+                    {/if}
+                {/if}
+            {/foreach}
         {/if}
-    {/foreach}
-    <meta property="og:title" content="{_post}: {$post->getOwner()->getCanonicalName()} — {$instance_name}" />
-    <meta property="og:url" content="{$baseUrl}/wall{$post->getPrettyId()}" />
-    <meta n:if="!empty($postDesc)" property="og:description" content="{$postDesc}" />
-    <meta n:if="!is_null($ogImageUrl)" property="og:image" content="{$ogImageUrl}" />
-    <meta property="og:type" content="article" />
-    <meta name="twitter:title" content="{_post} — {$instance_name}" />
-    <meta n:if="!empty($postDesc)" name="twitter:description" content="{$postDesc}" />
-    <meta n:if="!is_null($ogImageUrl)" name="twitter:image" content="{$ogImageUrl}" />
-    <meta n:if="!is_null($ogImageUrl)" n:attr="name => 'twitter:card'" content="summary_large_image" />
+        {include "../components/share_preview.latte", baseUrl: $baseUrl, type: 'article',
+            title: tr('post') . ': ' . $post->getOwner()->getCanonicalName() . " — $instance_name",
+            url: $post->getPageURL(), description: $post->isExplicit() ? null : $post->getText(false),
+            image: $image, imageAlt: $post->isExplicit() ? tr('nsfw_warning') : null,
+            width: $post->isExplicit() ? 1200 : ($size->width ?? null),
+            height: $post->isExplicit() ? 628 : ($size->height ?? null)}
+    {/if}
 {/block}
 
 {block content}

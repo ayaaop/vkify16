@@ -2,6 +2,48 @@
 
 declare(strict_types=1);
 
+if (!function_exists('vkifyShareText')) {
+    function vkifyShareText(?string $value, int $limit): string
+    {
+        $value = trim(preg_replace('/\s+/u', ' ', $value ?? '') ?? '');
+        return mb_strimwidth($value, 0, $limit, '…', 'UTF-8');
+    }
+
+    function vkifyShareUrl(?string $value, string $baseUrl): ?string
+    {
+        if ($value === null || $value === '' || preg_match('/[\x00-\x20\x7f\\\\]/', $value)) {
+            return null;
+        }
+
+        if (str_starts_with($value, '/') && !str_starts_with($value, '//')) {
+            $value = $baseUrl . $value;
+        }
+
+        $parts = parse_url($value);
+        if (empty($parts['host']) || !in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'], true)
+            || isset($parts['user']) || isset($parts['pass'])) {
+            return null;
+        }
+
+        return $value;
+    }
+
+    function vkifySharePhoto(?\openvk\Web\Models\Entities\Photo $photo): ?string
+    {
+        if (!$photo || $photo->getAccessKey() || $photo->isAccessKeyProvided() || $photo->isPrivate()
+            || $photo->isAnonymous() || !$photo->canBeViewedBy(null, null, false)) {
+            return null;
+        }
+
+        $owner = $photo->getOwner();
+        if ($owner->isBanned() || $owner->isDeleted() || !$owner->canBeViewedBy(null, true, false)) {
+            return null;
+        }
+
+        return $photo->getURLBySizeId('normal');
+    }
+}
+
 if (!function_exists('vkifyExpandReplyPage')) {
     function vkifyExpandReplyPage(\openvk\Web\Models\Entities\Postable $target, array $comments, int $total, bool $newestFirst): array
     {

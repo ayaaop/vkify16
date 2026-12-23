@@ -5,6 +5,11 @@
 {/block}
 
 {block headIncludes}
+    {if !$doc->isPrivate() && !$doc->isUnlisted() && !$doc->isAccessKeyProvided() && !$doc->isOwnerHidden()
+        && !$doc->getOwner()->isBanned() && !$doc->getOwner()->isDeleted() && $doc->getOwner()->canBeViewedBy(null)}
+        {include "../components/share_preview.latte", baseUrl: $baseUrl, type: 'article',
+            title: tr('document') . ': ' . $doc->getName() . " — $instance_name", url: '/doc' . $doc->getPrettyId()}
+    {/if}
     <link rel="stylesheet" href="/themepack/{$theme->getId()}/{$theme->getVersion()}/resource/css/settings/settings.css" data-vkify-route-style="settings" />
 {/block}
 

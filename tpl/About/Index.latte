@@ -1,6 +1,11 @@
 {extends "../@layout.latte"}
 {block title}{_welcome}{/block}
 
+{block headIncludes}
+    {include "../components/share_preview.latte", baseUrl: $baseUrl, title: tr('welcome') . " — $instance_name",
+        url: '/', description: tr('register_meta_desc', $instance_name)}
+{/block}
+
 {block content}
     <div class="index_rcolumn">
         <div class="page_block login-container">
@@ -48,7 +53,7 @@
                     {/if}
                     
                     <div style="margin-bottom: 10px; text-align: left;">
-                        <label class="checkbox"><input type="checkbox" required="true" name="confirmation" /><span>{_checkbox_in_registration|noescape}</span></label>
+                        <label class="checkbox"><input type="checkbox" required="true" name="confirmation" /><svg class="choice_icon" aria-hidden="true" focusable="false"><use href="#choice-checkbox-15"/></svg><span>{_checkbox_in_registration|noescape}</span></label>
                     </div>
                     
                     <div class="login_buttons_wrap">

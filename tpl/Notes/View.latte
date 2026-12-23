@@ -2,6 +2,13 @@
 
 {block title}{$note->getName()}{/block}
 
+{block headIncludes}
+    {if $note->canBeViewedBy(null, false)}
+        {include "../components/share_preview.latte", baseUrl: $baseUrl, type: 'article',
+            title: $note->getName() . " — $instance_name", url: $note->getPageURL(), description: $note->getPreview(200)}
+    {/if}
+{/block}
+
 {block content}
     {var $author = $note->getOwner()}
     {var $menuItems = [

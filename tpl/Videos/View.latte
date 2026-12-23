@@ -3,6 +3,22 @@
 
 {block title}{_video}{/block}
 
+{block headIncludes}
+    {if !$user->isBanned() && !$user->isDeleted() && !$video->getAccessKey()
+        && !$video->isAccessKeyProvided() && $video->canBeViewedBy(null, null, false)}
+        {var $direct = $video->getType() === \openvk\Web\Models\Entities\Video::TYPE_DIRECT}
+        {var $ready = !$direct || $video->isProcessed()}
+        {include "../components/share_preview.latte", baseUrl: $baseUrl, type: 'video.other',
+            title: $video->getName() . " — $instance_name", url: $video->getPageURL(),
+            description: $video->getDescription(), image: $ready ? $video->getThumbnailURL() : null}
+        {var $videoUrl = $direct && $ready ? vkifyShareUrl($video->getURL(), $baseUrl) : null}
+        {if $videoUrl}
+            <meta property="og:video" content="{$videoUrl}" />
+            <meta property="og:video:type" content="video/mp4" />
+        {/if}
+    {/if}
+{/block}
+
 {block content}
     <div class='page_block'>
         {include "../components/page_crumb_header.latte", crumbs: [
