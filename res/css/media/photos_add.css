@@ -78,10 +78,6 @@
 #photos_choose_wrap .photos_choose_row.selected .photos_choose_row_bg {
   opacity: 0.5;
 }
-.audio_attachment_header .media_check_btn_wrap,
-.notesInsert .media_check_btn_wrap {
-  display: none;
-}
 .photos_container_albums .photos_album {
   display: inline-block;
   margin: 5px;

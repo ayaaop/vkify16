@@ -62,7 +62,7 @@
     text-align: center;
 }
 
-.form_field input:not([type="submit"], [type="checkbox"], [type="radio"], [type="button"]),.form_field:not(.settings_privacy_row) select,.form_field textarea {
+.form_field input:not([type="submit"], [type="checkbox"], [type="radio"], [type="button"], [type="number"]),.form_field:not(.settings_privacy_row) select,.form_field textarea {
     width: 300px;
 }
 
@@ -184,10 +184,6 @@ label.checkbox .nobold {
 .form_field:not(:has(.form_label)) .form_data {
     margin: 0;
 }
-.form_field:not(:has(.form_label)) .form_data *:not([type="submit"], [type="checkbox"], [type="radio"]) {
-    width: 100%;
-}
-
 
 .outline_table {
     border-color: var(--border-color)
@@ -243,7 +239,7 @@ label.checkbox .nobold {
 }
 
 .settings_sub_action {
-    margin: -2px 0 6px 25px;
+    margin: -2px 0 6px 22px;
     line-height: 18px;
 }
 

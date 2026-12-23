@@ -87,6 +87,16 @@ body.dimmed > .dimmer #clickable {
 .ovk-diag-body .form_label {
     width: 100px;
 }
+.ovk-diag-body .form_field input:not([type="submit"], [type="checkbox"], [type="radio"], [type="radio"], [type="button"], [type="number"]),
+.ovk-diag-body .form_field select,
+.ovk-diag-body .form_field textarea {
+    width: 100%;
+}
+.ovk-diag-body .form_group {
+    margin: 0;
+    width: 100% !important;
+    box-sizing: border-box;
+}
 
 .ovk-diag-body .ui_search.ui_search_new {
   margin: 0;
@@ -141,11 +151,6 @@ body.dimmed > .dimmer #clickable {
     max-width: 280px;
     flex: 1;
 }
-#_feed_settings_container #__content {
-    padding: 15px;
-    height: fit-content;
-}
-
 .ovk-diag-head-close,.stickers_modal_close_cross {
     float: right;
     padding: 21px 25px 21px 12px;
@@ -278,8 +283,4 @@ body.dimmed > .dimmer #clickable {
   align-items: center;
   width: 100%;
   min-height: 200px;
-}
-
-.ovk-msg-sheet #repost_signs {
-  display: none !important;
 }

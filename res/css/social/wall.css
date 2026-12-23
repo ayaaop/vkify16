@@ -689,7 +689,7 @@ body:not(.no-post-views) .post .post_full_like .post_share .action_label {
     box-sizing: border-box;
     max-width: calc(100% - 84px);
     gap: 10px;
-    margin-block: 5px 7px;
+    padding-bottom: 7px;
 }
 .replies_short_avatar {
     flex: none;

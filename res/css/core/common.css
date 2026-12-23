@@ -205,22 +205,19 @@
 .left_menu_row .left_settings:hover {
     transition-delay: 0s;
 }
-.left_menu_row .left_settings_inner {
+.left_menu_row .left_settings_inner,
+.post_settings::before {
     display: block;
     width: 14px;
     height: 14px;
+    background: url(../../icons/cog.svg) center / contain no-repeat;
+}
+.left_menu_row .left_settings_inner {
     margin: auto;
     opacity: 0.5;
-    background: url(../../icons/common.png) no-repeat 0 -60px;
 }
 .left_menu_row .left_settings:hover .left_settings_inner {
     opacity: 1;
-}
-@media (min-resolution: 192dpi) {
-    .left_menu_row .left_settings_inner {
-        background-image: url(../../icons/common_2x.png?6);
-        background-size: 32px 232px;
-    }
 }
 
 .sidebar_inner .link {
@@ -542,12 +539,6 @@ h2.page_block_h2 + .scroll_container .page_block {
 }
 .reply .page_verified {
     margin-top: 0;
-}
-
-.common_icon {
-    background: url(../../icons/common.png) no-repeat;
-    width: 14px;
-    height: 14px;
 }
 
 .inl_bl {
