@@ -1,6 +1,7 @@
 import { installMessengerRenderer } from './messenger_page.js';
 import { forceClassicModeOnMobile, watchImVisualViewport } from './mobile_mode.js';
 import { installAudioNormalizer } from './audio_normalizer.js';
+import { installSettingsChoices } from './components/settings_page.js';
 import { patchMonthDayString, syncBodyPeerWindow, syncCompactModeLayout } from './shared.js';
 
 installAudioNormalizer();
@@ -8,6 +9,7 @@ patchMonthDayString();
 watchImVisualViewport();
 
 forceClassicModeOnMobile();
+installSettingsChoices();
 
 async function refreshMountedCompactMode() {
     const root = syncCompactModeLayout();
