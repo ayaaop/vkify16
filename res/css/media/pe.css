@@ -847,31 +847,9 @@
   padding: 14px 0 8px;
 }
 
-.radiobtn {
+.pe_text_fonts .radiobtn {
   cursor: pointer;
   line-height: 1.27em;
-}
-
-.radiobtn::before {
-  display: block;
-  content: "";
-  float: left;
-  background: url(../../icons/dev_radio.png) 0 0 no-repeat;
-  width: 14px;
-  height: 14px;
-  margin: 1px 7px 1px 0;
-}
-
-.radiobtn:hover::before {
-  background-position: 0 -28px;
-}
-
-.radiobtn.on::before {
-  background-position: 0 -14px;
-}
-
-.radiobtn.on:hover::before {
-  background-position: 0 -42px;
 }
 
 .pe_editor .pe_text_fonts .radiobtn {
@@ -883,8 +861,7 @@
   color: var(--text-color);
 }
 
-.pe_editor .pe_text_fonts .radiobtn::before {
-  float: none;
+.pe_editor .pe_text_fonts .choice_icon {
   margin: 0 9px 0 0;
 }
 

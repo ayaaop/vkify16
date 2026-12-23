@@ -17,9 +17,23 @@ body {
 	--post-meta-color: #67707a;
 }
 
+body.mode-2018:not(.dark-mode) {
+	--choice-surface: none;
+	--choice-border: #c5d0db;
+	--choice-hover-surface: #f0f2f5;
+	--choice-active: #5181b8;
+	--choice-active-hover: #5b88bd;
+	--choice-radio-active: var(--choice-active);
+	--choice-radio-active-hover-border: var(--choice-radio-active);
+	--choice-radio-active-hover-surface: #f2f4f8;
+	--choice-radio-disabled-border: var(--choice-border);
+	--choice-disabled-opacity: .4;
+	--choice-radio-off-disabled-opacity: .4;
+}
+
 /* posts */
 .action_label,
-.video_info_actions .button span:not(.action_count) {
+.video_info_actions .button > span:not(.action_count, .action_icon) {
 	display: none;
 }
 .action_button,

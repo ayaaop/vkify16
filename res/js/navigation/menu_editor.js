@@ -43,17 +43,10 @@
         });
     }
 
-    function menuIcon(id) {
-        const photo = document.createElement('span');
-        photo.className = 'olist_item_photo';
-        const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        icon.classList.add('olist_item_photo_icon');
-        icon.setAttribute('viewBox', document.getElementById(id)?.getAttribute('viewBox') || '0 0 24 24');
-        const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-        use.setAttribute('href', `#${id}`);
-        icon.append(use);
-        photo.append(icon);
-        return photo;
+    function setMenuIcon(row, id) {
+        row.querySelector('.olist_item_photo_icon')
+            .setAttribute('viewBox', ge(id)?.getAttribute('viewBox') || '0 0 24 24');
+        row.querySelector('.olist_item_photo_icon use').setAttribute('href', `#${id}`);
     }
 
     function openEditor(trigger) {
@@ -91,9 +84,38 @@
             </div>
             <div class="settings_menu_rows olist" data-panel="services" role="tabpanel"></div>
             <div class="settings_menu_rows olist" data-panel="groups" role="tabpanel" hidden></div>
+            <template data-row="service">
+                <label class="olist_item_wrap olist_item_menu">
+                    <input type="checkbox">
+                    <span class="olist_item">
+                        <span class="olist_item_photo">
+                            <svg class="olist_item_photo_icon" aria-hidden="true"><use></use></svg>
+                        </span>
+                        <span class="olist_item_name"></span>
+                        <span class="olist_checkbox">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#done-outline-24"></use></svg>
+                        </span>
+                    </span>
+                </label>
+            </template>
+            <template data-row="group">
+                <div class="olist_item_wrap olist_group_row">
+                    <div class="olist_item">
+                        <span class="olist_item_photo">
+                            <svg class="olist_item_photo_icon" aria-hidden="true"><use></use></svg>
+                        </span>
+                        <span class="olist_item_name"><a></a></span>
+                        <button class="olist_checkbox" type="button">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#done-outline-24"></use></svg>
+                        </button>
+                    </div>
+                </div>
+            </template>
             <div class="settings_menu_msg" role="status" aria-live="polite"></div>`;
         const services = body.querySelector('[data-panel="services"]');
         const groups = body.querySelector('[data-panel="groups"]');
+        const serviceRow = body.querySelector('[data-row="service"]').content.firstElementChild;
+        const groupRow = body.querySelector('[data-row="group"]').content.firstElementChild;
         const status = body.querySelector('.settings_menu_msg');
         body.querySelector('[data-tab="services"]').textContent = tr('about_links');
         body.querySelector('[data-tab="groups"]').textContent = tr('groups');
@@ -104,23 +126,17 @@
 
         let focusedService;
         for (const option of options) {
-            const row = document.createElement('label');
-            row.className = 'olist_item_wrap olist_item_menu';
-            const input = document.createElement('input');
-            input.type = 'checkbox';
+            const row = serviceRow.cloneNode(true);
+            const input = row.querySelector('input');
             input.name = option.dataset.menu;
             input.checked = option.dataset.on === '1';
+            setMenuIcon(row, option.dataset.icon || 'menu-default');
+            row.querySelector('.olist_item_name').textContent = option.textContent;
             input.addEventListener('change', () => {
                 row.classList.toggle('olist_item_wrap_on', input.checked);
                 updateCount();
             });
             row.classList.toggle('olist_item_wrap_on', input.checked);
-            const item = document.createElement('span');
-            item.className = 'olist_item';
-            item.innerHTML = '<span class="olist_item_photo_wrap"></span><span class="olist_item_name"></span><span class="olist_checkbox"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#done-outline-24"></use></svg></span>';
-            item.querySelector('.olist_item_photo_wrap').append(menuIcon(option.dataset.icon || 'menu-default'));
-            item.querySelector('.olist_item_name').textContent = option.textContent;
-            row.append(input, item);
             if (option.hidden) row.hidden = true;
             if (!option.hidden && option.dataset.menu === focusedMenuOption) focusedService = row;
             services.append(row);
@@ -186,33 +202,20 @@
             const id = sourceRow.dataset.uniqueid?.replace(/^row-/, '');
             const link = sourceRow.querySelector('.labeled.name > a');
             if (!/^\d+$/.test(id || '') || !link) return;
-            const row = document.createElement('div');
-            row.className = 'olist_item_wrap olist_group_row';
+            const row = groupRow.cloneNode(true);
             row.dataset.clubId = id;
-            const item = document.createElement('div');
-            item.className = 'olist_item';
-            const photo = document.createElement('span');
-            photo.className = 'olist_item_photo_wrap';
             const image = sourceRow.querySelector('.img img');
             if (image) {
-                const img = document.createElement('img');
-                img.className = 'olist_item_photo';
-                img.src = image.getAttribute('src');
-                img.alt = '';
-                photo.append(img);
+                row.querySelector('.olist_item_photo').replaceWith(ce('img', {
+                    className: 'olist_item_photo', src: image.getAttribute('src'), alt: ''
+                }));
             } else {
-                photo.append(menuIcon('menu-my-groups'));
+                setMenuIcon(row, 'menu-my-groups');
             }
-            const name = document.createElement('span');
-            name.className = 'olist_item_name';
-            const nameLink = document.createElement('a');
-            nameLink.href = link.getAttribute('href');
-            nameLink.textContent = link.textContent;
-            name.append(nameLink);
-            const toggle = document.createElement('button');
-            toggle.type = 'button';
-            toggle.className = 'olist_checkbox';
-            toggle.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#done-outline-24"></use></svg>';
+            const name = row.querySelector('.olist_item_name a');
+            name.href = link.getAttribute('href');
+            name.textContent = link.textContent;
+            const toggle = row.querySelector('.olist_checkbox');
             const sync = () => {
                 const pinned = !!document.querySelector(`#_groupListPinnedGroups .pinned_club[data-club-id="${id}"]`);
                 row.classList.toggle('olist_item_wrap_on', pinned);
@@ -269,8 +272,6 @@
                 if (event.target.closest('.olist_item_name a, .olist_checkbox')) return;
                 toggle.click();
             });
-            item.append(photo, name, toggle);
-            row.append(item);
             groups.append(row);
             sync();
             filterRows('groups');

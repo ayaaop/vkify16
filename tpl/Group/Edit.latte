@@ -66,6 +66,7 @@
                                     <div class="form_data">
                                         <label class="checkbox">
                                             <input type="checkbox" name="end_date_checked" value="1" n:attr="checked => !is_null($club->getFinishDate())" onclick="u('#finish_date_block').nodes[0].style.display = this.checked == true ? 'block' : 'none';" />
+                                            <svg class="choice_icon" aria-hidden="true" focusable="false"><use href="#choice-checkbox-15"/></svg>
                                             <span>{_event_enable_finish_date}</span>
                                         </label>
                                         <div id="finish_date_block" n:attr="style => is_null($club->getFinishDate()) ? 'display: none;' : ''">
@@ -93,6 +94,7 @@
                                         </select>
                                         <label class="checkbox">
                                             <input type="checkbox" name="hide_from_global_feed" value="1" n:attr="checked => $club->isHideFromGlobalFeedEnabled(), disabled => $club->isHidingFromGlobalFeedEnforced()" />
+                                            <svg class="choice_icon" aria-hidden="true" focusable="false"><use href="#choice-checkbox-15"/></svg>
                                             <span>{_group_hide_from_global_feed}</span>
                                         </label>
                                     </div>
@@ -103,14 +105,17 @@
                                     <div class="form_data">
                                         <label class="checkbox">
                                             <input type="checkbox" name="everyone_can_create_topics" value="1" n:attr="checked => $club->isEveryoneCanCreateTopics()" />
+                                            <svg class="choice_icon" aria-hidden="true" focusable="false"><use href="#choice-checkbox-15"/></svg>
                                             <span>{_everyone_can_create_topics}</span>
                                         </label>
                                         <label class="checkbox">
                                             <input type="checkbox" name="display_topics_above_wall" value="1" n:attr="checked => $club->isDisplayTopicsAboveWallEnabled()" />
+                                            <svg class="choice_icon" aria-hidden="true" focusable="false"><use href="#choice-checkbox-15"/></svg>
                                             <span>{_display_list_of_topics_above_wall}</span>
                                         </label>
                                         <label class="checkbox">
                                             <input type="checkbox" name="is_messages_enabled" value="1" n:attr="checked => $club->isMessagesEnabled()" />
+                                            <svg class="choice_icon" aria-hidden="true" focusable="false"><use href="#choice-checkbox-15"/></svg>
                                             <span>{_enable_group_messages}</span>
                                         </label>
                                     </div>
@@ -122,14 +127,17 @@
                                         {var $areAllAdminsHidden = $club->getManagersCount(true) == 0}
                                         <label class="radio">
                                             <input type="radio" name="administrators_list_display" value="0" n:attr="checked => $club->getAdministratorsListDisplay() == 0, disabled => $areAllAdminsHidden" />
+                                            <svg class="choice_icon" aria-hidden="true" focusable="false"><use href="#choice-radio-14"/></svg>
                                             <span>{_group_display_only_creator}</span>
                                         </label>
                                         <label class="radio">
                                             <input type="radio" name="administrators_list_display" value="1" n:attr="checked => $club->getAdministratorsListDisplay() == 1, disabled => $areAllAdminsHidden" />
+                                            <svg class="choice_icon" aria-hidden="true" focusable="false"><use href="#choice-radio-14"/></svg>
                                             <span>{_group_display_all_administrators}</span>
                                         </label>
                                         <label class="radio">
                                             <input type="radio" name="administrators_list_display" value="2" n:attr="checked => $club->getAdministratorsListDisplay() == 2" />
+                                            <svg class="choice_icon" aria-hidden="true" focusable="false"><use href="#choice-radio-14"/></svg>
                                             <span>{_group_dont_display_administrators_list}</span>
                                         </label>
                                     </div>
@@ -140,6 +148,7 @@
                                     <div class="form_data">
                                         <label class="checkbox">
                                             <input type="checkbox" name="upload_audios" value="1" n:attr="checked => $club->isEveryoneCanUploadAudios()" />
+                                            <svg class="choice_icon" aria-hidden="true" focusable="false"><use href="#choice-checkbox-15"/></svg>
                                             <span>{_everyone_can_upload_audios}</span>
                                         </label>
                                     </div>

@@ -71,7 +71,7 @@
                 <div class="form_field">
                     <div class="form_label">{_app_state}</div>
                     <div class="form_data">
-                        <label class="checkbox"><input type="checkbox" name="enable" n:attr="checked => ($on ?? false)" /><span>{_app_enabled}</span></label>
+                        <label class="checkbox"><input type="checkbox" name="enable" n:attr="checked => ($on ?? false)" /><svg class="choice_icon" aria-hidden="true" focusable="false"><use href="#choice-checkbox-15"/></svg><span>{_app_enabled}</span></label>
                     </div>
                 </div>
                 {if $create}

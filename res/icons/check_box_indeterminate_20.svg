@@ -1,0 +1,18 @@
+<svg width="15" height="15" viewBox="0 0 15 15" xmlns="http://www.w3.org/2000/svg">
+<style>
+    rect { fill: #6786ab; }
+    path { stroke: #fff; }
+    :where(#hover:target) ~ rect { fill: #7e98b8; }
+    :where(#modern:target) ~ rect { fill: #5181b8; }
+    :where(#modern-hover:target) ~ rect { fill: #5b88bd; }
+    @media (prefers-color-scheme: dark) {
+        rect { fill: #71aaeb; }
+        path { stroke: #19191a; }
+    }
+</style>
+<g id="hover"/>
+<g id="modern"/>
+<g id="modern-hover"/>
+<rect width="15" height="15" rx="3"/>
+<path stroke-width="1.7" stroke-linecap="round" d="M4 7.5h7"/>
+</svg>

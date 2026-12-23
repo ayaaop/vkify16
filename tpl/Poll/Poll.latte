@@ -28,7 +28,7 @@
                     {else}
                         <input n:attr="disabled => is_null($thisUser)" type="radio" value="{$oid}" name="vote" onclick="pollRadioPressed(this)" />
                     {/if}
-
+                    <svg class="choice_icon" aria-hidden="true" focusable="false"><use href="{=$multiple ? '#choice-checkbox-15' : '#choice-radio-14'}"/></svg>
                     <span>{$option}</span>
                 </label>
             </div>

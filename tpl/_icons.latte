@@ -1,5 +1,16 @@
 <!-- Icons in this sprite are copied from VKUI icons (https://github.com/VKCOM/icons) -->
     <svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+                <symbol id="choice-checkbox-15" viewBox="0 0 15 15">
+                    <rect x=".5" y=".5" width="14" height="14" rx="3" fill="var(--choice-fill)" stroke="var(--choice-stroke)"/>
+                    <g fill="none" stroke="var(--choice-mark, #fff)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <path opacity="var(--choice-check, 0)" d="M4 7.5L6.5 10 11 4.5"/>
+                        <path opacity="var(--choice-mixed, 0)" d="M4 7.5h7"/>
+                    </g>
+                </symbol>
+                <symbol id="choice-radio-14" viewBox="0 0 14 14">
+                    <circle cx="7" cy="7" r="6.5" fill="var(--choice-fill)" stroke="var(--choice-stroke)"/>
+                    <circle cx="7" cy="7" r="3" fill="var(--choice-dot)" opacity="var(--choice-check, 0)"/>
+                </symbol>
                 <symbol id="audio-explicit-11" viewBox="0 0 11 11"><path fill="currentColor" d="m1 2.506v5.988a1.5 1.5 0 0 0 1.491 1.506h6.019c.827 0 1.49-.674 1.49-1.506v-5.988a1.5 1.5 0 0 0 -1.491-1.506h-6.019c-.827 0-1.49.674-1.49 1.506zm4 2.494v-1h2v-1h-3v5h3v-1h-2v-1h2v-1zm-5-2.494a2.496 2.496 0 0 1 2.491-2.506h6.019a2.5 2.5 0 0 1 2.49 2.506v5.988a2.496 2.496 0 0 1 -2.491 2.506h-6.019a2.5 2.5 0 0 1 -2.49-2.506z"/></symbol>
                 <symbol id="attach-doctype-archive" data-custom="true" width="6" height="30" viewBox="0 0 6 30"><path fill="currentColor" fill-rule="evenodd" d="M0 8L2 8 2 10 0 10 0 8zM2 10L4 10 4 12 2 12 2 10zM0 4L2 4 2 6 0 6 0 4zM2 6L4 6 4 8 2 8 2 6zM0 0L2 0 2 2 0 2 0 0zM2 2L4 2 4 4 2 4 2 2zM0 12L2 12 2 14 0 14 0 12zM2 14L4 14 4 16 2 16 2 14zM0 16L2 16 2 18 0 18 0 16zM2 18L4 18 4 20 2 20 2 18zM0 20L2 20 2 22 0 22 0 20zM0 24L6 24 6 30 0 30 0 24zM4 8L6 8 6 10 4 10 4 8zM4 4L6 4 6 6 4 6 4 4zM4 0L6 0 6 2 4 2 4 0zM4 12L6 12 6 14 4 14 4 12zM4 16L6 16 6 18 4 18 4 16zM4 20L6 20 6 22 4 22 4 20z"/></symbol>
                 <symbol id="attach-doctype-audio" data-custom="true" width="16" height="18" viewBox="0 0 16 18"><path fill="currentColor" fill-rule="evenodd" d="M9,18 C9,19.66 7.66,21 6,21 C4.34,21 3,19.66 3,18 C3,16.34 4.34,15 6,15 C6.35,15 6.69,15.07 7,15.18 L7,9.04786687 L7,6.09444834 C7,5.5942341 9,5.09401987 9,5.09401987 L17,3.11819807 C17,3.11819807 19,2.49293028 19,4.11862654 L19,15.9987146 C19,17.6594259 17.66,19 16,19 C14.34,19 13,17.6594259 13,15.9987146 C13,14.3380033 14.34,12.9974292 16,13 C16.35,12.9974292 16.69,13.0674592 17,13.1699829 L17,7.09487681 L9,9.09573374 L9,18 Z" transform="translate(-3 -3)"/></symbol>
@@ -34,6 +45,8 @@
                 <symbol id="view-14" data-custom="true" width="14" height="10" fill="currentColor" viewBox="1 2 14 10"><path d="M8 12C3.8 12 1 8 1 7 1 6 3.8 2 8 2 12.2 2 15 6 15 7 15 8 12.2 12 8 12ZM8 10.5C9.9 10.5 11.5 8.9 11.5 7 11.5 5.1 9.9 3.5 8 3.5 6.1 3.5 4.5 5.1 4.5 7 4.5 8.9 6.1 10.5 8 10.5ZM8 8.6C7.1 8.6 6.4 7.9 6.4 7 6.4 6.1 7.1 5.4 8 5.4 8.9 5.4 9.6 6.1 9.6 7 9.6 7.9 8.9 8.6 8 8.6Z"/></symbol>
 
                 <symbol id="more-vertical-16" width="8" height="16" viewBox="0 0 8 16"><path fill="currentColor" d="M4 4.5c.825 0 1.5-.675 1.5-1.5S4.825 1.5 4 1.5 2.5 2.175 2.5 3 3.175 4.5 4 4.5Zm0 2c-.825 0-1.5.675-1.5 1.5S3.175 9.5 4 9.5 5.5 8.825 5.5 8 4.825 6.5 4 6.5Zm0 5c-.825 0-1.5.675-1.5 1.5s.675 1.5 1.5 1.5 1.5-.675 1.5-1.5-.675-1.5-1.5-1.5Z"/></symbol>
+
+                <symbol id="add-20" width="20" height="20" viewBox="0 0 20 20"><path fill="currentColor" fill-rule="evenodd" d="M10 3a.75.75 0 0 1 .75.75v5.5h5.5a.75.75 0 0 1 0 1.5h-5.5v5.5a.75.75 0 0 1-1.5 0v-5.5h-5.5a.75.75 0 0 1 0-1.5h5.5v-5.5A.75.75 0 0 1 10 3Z" clip-rule="evenodd"/></symbol>
 
                 <symbol id="add-24" data-custom="true" width="24" height="24" fill="currentColor" viewBox="0 0 24 24"><path d="M13 11h7a1 1 0 0 1 0 2h-7v7a1 1 0 0 1-2 0v-7H4a1 1 0 0 1 0-2h7V4a1 1 0 0 1 2 0v7z" fill-rule="nonzero"/></symbol>
                 <symbol id="add-outline-24" width="24" height="24" viewBox="0 0 24 24"><g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd"><rect x="0" y="0" width="24" height="24"></rect><path d="M12.0000395,3 C12.4970741,3 12.9000003,3.40292619 12.9000003,3.89996084 L12.9,11.1 L20.1000491,11.1000495 C20.5970783,11.1000495 21,11.5029712 21,12.0000004 C21,12.4970295 20.5970783,12.8999512 20.1000491,12.8999512 L12.9,12.899 L12.9000003,20.1001261 C12.9000003,20.5971608 12.4970741,21.000087 12.0000395,21.000087 C11.5030048,21.000087 11.1000786,20.5971608 11.1000786,20.1001261 L11.1,12.899 L3.89995086,12.8999512 C3.40292173,12.8999512 3,12.4970295 3,12.0000004 C3,11.5029712 3.40292173,11.1000495 3.89995086,11.1000495 L11.1,11.1 L11.1000786,3.89996084 C11.1000786,3.40292619 11.5030048,3 12.0000395,3 Z" fill="currentColor" fill-rule="nonzero"></path></g></symbol>

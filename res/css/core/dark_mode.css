@@ -26,6 +26,20 @@ body.dark-mode {
 	--border-color--tertiary: #5d5f61;
 	--border-color--quaternary: #76787a;
 
+	--choice-surface: none;
+	--choice-border: var(--border-color--quaternary);
+	--choice-hover-surface: var(--page-background-color--secondary);
+	--choice-active: var(--accent-color--secondary);
+	--choice-active-hover: var(--choice-active);
+	--choice-mark: var(--page-background-color);
+	--choice-radio-surface: var(--page-background-color);
+	--choice-radio-active: var(--choice-active);
+	--choice-radio-active-hover-border: var(--choice-radio-active);
+	--choice-radio-active-hover-surface: var(--choice-radio-surface);
+	--choice-radio-disabled-border: var(--choice-border);
+	--choice-disabled-opacity: .4;
+	--choice-radio-off-disabled-opacity: .4;
+
 	/* Text colors */
 	--text-color: #e1e3e6;
 	--header-text-color: #e1e3e6;
@@ -137,14 +151,6 @@ body.dark-mode {
 
 body.dark-mode .home_navigation .top_nav_btn_icon {
 	filter: grayscale(1) contrast(0);
-}
-
-body.dark-mode input[type="checkbox"]:not(:checked),
-body.dark-mode input[type="radio"]:not(:checked) {
-	filter: invert(1) contrast(70%) grayscale(1);
-}
-body.dark-mode input[type="radio"] {
-	filter: invert(1) hue-rotate(180deg) brightness(140%);
 }
 
 body.dark-mode .button .profile_gift_icon, [src*="/icons/no_music.svg"] {

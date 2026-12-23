@@ -25,12 +25,12 @@
                     <div class="form_label">{_topic_settings}</div>
                     <div class="form_data">
                         {if $topic->getClub()->canBeModifiedBy($thisUser)}
-                            <label class="checkbox"><input type="checkbox" name="pin" n:attr="checked => $topic->isPinned()" /><span>{_pin_topic}</span></label><br />
+                            <label class="checkbox"><input type="checkbox" name="pin" n:attr="checked => $topic->isPinned()" /><svg class="choice_icon" aria-hidden="true" focusable="false"><use href="#choice-checkbox-15"/></svg><span>{_pin_topic}</span></label><br />
                             {if $topic->isPostedOnBehalfOfGroup()}
-                                <label class="checkbox"><input type="checkbox" name="restrict" n:attr="checked => $topic->isRestricted()" /><span>{_restrict_topic}</span></label><br />
+                                <label class="checkbox"><input type="checkbox" name="restrict" n:attr="checked => $topic->isRestricted()" /><svg class="choice_icon" aria-hidden="true" focusable="false"><use href="#choice-checkbox-15"/></svg><span>{_restrict_topic}</span></label><br />
                             {/if}
                         {/if}
-                        <label class="checkbox"><input type="checkbox" name="close" n:attr="checked => $topic->isClosed()" /><span>{_close_topic}</span></label>
+                        <label class="checkbox"><input type="checkbox" name="close" n:attr="checked => $topic->isClosed()" /><svg class="choice_icon" aria-hidden="true" focusable="false"><use href="#choice-checkbox-15"/></svg><span>{_close_topic}</span></label>
                     </div>
                 </div>
                 <div class="form_field">

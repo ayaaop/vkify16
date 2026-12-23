@@ -133,20 +133,101 @@ body.banned {
 /* Checkboxes and radio buttons */
 input[type="checkbox"],
 input[type="radio"] {
-    -webkit-appearance: none;
-    -moz-appearance: none;
-    appearance: none;
-    background-color: var(--transparent);
+    appearance: auto;
+    background: none;
+    accent-color: var(--accent-color--secondary);
     border: 0;
     width: 15px;
     height: 15px;
-    margin: 0 10px 0 0;
-    outline: 0;
+    margin: 0 7px 0 0;
     cursor: pointer;
     vertical-align: middle;
-    background-repeat: no-repeat;
     flex-shrink: 0;
-    border-radius: 0!important;
+}
+
+input[type="radio"] {
+    width: 14px;
+    height: 14px;
+}
+
+:is(input[type="checkbox"], input[type="radio"]):focus-visible {
+    outline: 1px solid var(--accent-color--secondary);
+}
+
+.choice_icon {
+    --choice-fill: var(--choice-surface, #fff);
+    --choice-stroke: var(--choice-border, #c1c9d1);
+    --choice-dot: var(--choice-radio-active, #6e8caf);
+    display: block;
+    box-sizing: border-box;
+    width: var(--choice-slot-size, 15px);
+    height: var(--choice-slot-size, 15px);
+    padding: var(--choice-slot-padding, 0);
+    flex-shrink: 0;
+    overflow: visible;
+    pointer-events: none;
+}
+
+input[type="radio"] + .choice_icon,
+.radiobtn > .choice_icon {
+    --choice-fill: var(--choice-radio-surface, #fff);
+    width: var(--choice-slot-size, 14px);
+    height: var(--choice-slot-size, 14px);
+}
+
+label:hover > input:enabled + .choice_icon,
+.radiobtn:not(label, .disabled):hover > .choice_icon {
+    --choice-fill: var(--choice-hover-surface, #ebedf2);
+}
+
+input[type="checkbox"]:is(:checked, :indeterminate) + .choice_icon {
+    --choice-fill: var(--choice-active, #6786ab);
+    --choice-stroke: var(--choice-fill);
+    --choice-check: 1;
+}
+
+label:hover > input[type="checkbox"]:enabled:is(:checked, :indeterminate) + .choice_icon {
+    --choice-fill: var(--choice-active-hover, #7e98b8);
+}
+
+input[type="checkbox"]:indeterminate + .choice_icon {
+    --choice-check: 0;
+    --choice-mixed: 1;
+}
+
+input[type="radio"]:checked + .choice_icon,
+.radiobtn.on:not(label) > .choice_icon {
+    --choice-stroke: var(--choice-dot);
+    --choice-check: 1;
+}
+
+label:hover > input[type="radio"]:checked:enabled + .choice_icon,
+.radiobtn.on:not(label, .disabled):hover > .choice_icon {
+    --choice-fill: var(--choice-radio-active-hover-surface, #ebedf2);
+    --choice-stroke: var(--choice-radio-active-hover-border, #6f8db0);
+}
+
+input:disabled + .choice_icon,
+.radiobtn.disabled > .choice_icon {
+    opacity: var(--choice-disabled-opacity, .45);
+}
+
+input[type="radio"]:disabled:not(:checked) + .choice_icon {
+    --choice-stroke: var(--choice-radio-disabled-border, #e3e7ea);
+    opacity: var(--choice-radio-off-disabled-opacity, 1);
+}
+
+@media (forced-colors: active) {
+    label > .choice_icon {
+        display: none;
+    }
+
+    .radiobtn:not(label) > .choice_icon {
+        forced-color-adjust: none;
+        --choice-fill: Canvas;
+        --choice-stroke: CanvasText;
+        --choice-dot: Highlight;
+    }
 }
 
 label.field {
@@ -162,15 +243,62 @@ label.checkbox,
 label.radio {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
-    gap: 10px;
+    gap: 7px;
     align-items: start;
-    line-height: 1.5;
+    line-height: 1.27em;
     padding-block: 5px;
+}
+
+:is(label.checkbox, label.radio):has(> input:enabled) {
+    cursor: pointer;
 }
 
 label.checkbox > input[type="checkbox"],
 label.radio > input[type="radio"] {
-    margin: 2px 0 0;
+    margin: 1px 0 0;
+}
+
+@media (forced-colors: none) {
+    /* Keep the native input as the form and accessibility control. */
+    label:has(> .choice_icon) {
+        position: relative;
+    }
+
+    label > input:has(+ .choice_icon) {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    label > input:focus-visible + .choice_icon {
+        outline: 1px solid var(--accent-color--secondary);
+    }
+
+    .ui_actions_menu label.checkbox > .choice_icon {
+        margin-left: 4px;
+    }
+
+    @media (min-width: 769px) {
+        /* VK's common.css floats the icon beside its overflow-hidden caption. */
+        label:has(> .choice_icon) {
+            display: flow-root;
+        }
+
+        label > .choice_icon {
+            float: left;
+            margin: 0 7px 0 0;
+        }
+
+        label > input[type="radio"] + .choice_icon {
+            margin-block: 1px;
+        }
+    }
+}
+
+.checkbox_label,
+.radiobtn_label,
+label > .choice_icon + span {
+    overflow: hidden;
 }
 
 label.checkbox > span,
@@ -199,43 +327,6 @@ label.radio > span {
 label.checkbox + br,
 label.radio + br {
     display: none;
-}
-
-input[type="checkbox"] {
-    background: url(../../icons/dev_check.png) 0 0
-    no-repeat;
-}
-input[type="radio"] {
-    background: url(../../icons/dev_radio.png) 0 0
-    no-repeat;
-    height: 14px;
-    width: 14px;
-}
-
-input[type="checkbox"]:disabled {
-    background-position: 0 -60px;
-}
-input[type="checkbox"]:checked {
-    background-position: 0 -15px;
-}
-input[type="checkbox"]:hover:checked {
-    background-position: 0 -45px;
-}
-input[type="checkbox"]:hover {
-    background-position: 0 -30px;
-}
-
-input[type="radio"]:disabled {
-    background-position: 0 -56px;
-}
-input[type="radio"]:checked {
-    background-position: 0 -14px;
-}
-input[type="radio"]:checked:hover {
-    background-position: 0 -42px;
-}
-input[type="radio"]:hover {
-    background-position: 0 -28px;
 }
 
 /* Text boxes and text areas */

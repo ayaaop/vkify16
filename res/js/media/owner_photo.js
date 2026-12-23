@@ -164,7 +164,11 @@
                             <img class="owner_photo_preview50" alt="" width="50" height="50">
                         </div>
                     </div>
-                    <label><input type="checkbox" name="on_wall" checked> ${tr('publish_on_wall')}</label>
+                    <label class="checkbox">
+                        <input type="checkbox" name="on_wall" checked>
+                        <svg class="choice_icon" aria-hidden="true" focusable="false"><use href="#choice-checkbox-15"/></svg>
+                        <span>${tr('publish_on_wall')}</span>
+                    </label>
                     <div class="owner_photo_actions">
                         <button type="button" id="owner_photo_done" class="button" aria-label="${tr('save')}">${tr('save')}</button>
                     </div>

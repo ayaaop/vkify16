@@ -387,6 +387,7 @@
 
             <label n:if="$order != 'rating'" class="checkbox">
                 <input type="checkbox" name="invert" value="1" form="real_search_form" n:attr="checked => ($_REQUEST['invert'] ?? null) == '1'">
+                <svg class="choice_icon" aria-hidden="true" focusable="false"><use href="#choice-checkbox-15"/></svg>
                 <span>{_s_order_invert}</span>
             </label>
         </div>
@@ -402,6 +403,7 @@
             
             <label class="checkbox">
                 <input name="is_online" type="checkbox" n:attr="checked => ($_REQUEST['is_online'] ?? null) == '1'" form="real_search_form" value="1">
+                <svg class="choice_icon" aria-hidden="true" focusable="false"><use href="#choice-checkbox-15"/></svg>
                 <span>{_s_now_on_site}</span>
             </label>
         </div>
@@ -412,10 +414,10 @@
             {_pronouns}
         </div>
         <div class="search_option_content">
-            <label class="radio"><input type="radio" form="real_search_form" n:attr="checked => ($_REQUEST['gender'] ?? null) == 0 && ($_REQUEST['gender'] ?? null) !== null" name="gender" value="0"><span>{_male}</span></label>
-            <label class="radio"><input type="radio" form="real_search_form" n:attr="checked => ($_REQUEST['gender'] ?? null) == 1" name="gender" value="1"><span>{_female}</span></label>
-            <label class="radio"><input type="radio" form="real_search_form" n:attr="checked => ($_REQUEST['gender'] ?? null) == 2" name="gender" value="2"><span>{_neutral}</span></label>
-            <label class="radio"><input type="radio" form="real_search_form" n:attr="checked => !isset($_REQUEST['gender']) || $_REQUEST['gender'] == 3" name="gender" data-default='1' value="3"><span>{_s_any}</span></label>
+            <label class="radio"><input type="radio" form="real_search_form" n:attr="checked => ($_REQUEST['gender'] ?? null) == 0 && ($_REQUEST['gender'] ?? null) !== null" name="gender" value="0"><svg class="choice_icon" aria-hidden="true" focusable="false"><use href="#choice-radio-14"/></svg><span>{_male}</span></label>
+            <label class="radio"><input type="radio" form="real_search_form" n:attr="checked => ($_REQUEST['gender'] ?? null) == 1" name="gender" value="1"><svg class="choice_icon" aria-hidden="true" focusable="false"><use href="#choice-radio-14"/></svg><span>{_female}</span></label>
+            <label class="radio"><input type="radio" form="real_search_form" n:attr="checked => ($_REQUEST['gender'] ?? null) == 2" name="gender" value="2"><svg class="choice_icon" aria-hidden="true" focusable="false"><use href="#choice-radio-14"/></svg><span>{_neutral}</span></label>
+            <label class="radio"><input type="radio" form="real_search_form" n:attr="checked => !isset($_REQUEST['gender']) || $_REQUEST['gender'] == 3" name="gender" data-default='1' value="3"><svg class="choice_icon" aria-hidden="true" focusable="false"><use href="#choice-radio-14"/></svg><span>{_s_any}</span></label>
         </div>
     </div>
     <div n:if="$section == 'users'" n:class="search_option, !isset($_REQUEST['polit_views']) && !isset($_REQUEST['marital_status']) ? search_option_hidden">
@@ -447,7 +449,7 @@
         </div>
         <div class="search_option_content">
             <label class="checkbox">
-                <input type="checkbox" value='1' name="only_youtube" n:attr="checked => !empty($_REQUEST['only_youtube'])" form="real_search_form"><span>{_s_only_youtube}</span>
+                <input type="checkbox" value='1' name="only_youtube" n:attr="checked => !empty($_REQUEST['only_youtube'])" form="real_search_form"><svg class="choice_icon" aria-hidden="true" focusable="false"><use href="#choice-checkbox-15"/></svg><span>{_s_only_youtube}</span>
             </label>
         </div>
     </div>
@@ -469,10 +471,10 @@
         </div>
         <div class="search_option_content">
             <label class="checkbox">
-                <input type="checkbox" name="only_performers" n:attr="checked => !empty($_REQUEST['only_performers'])" form="real_search_form"><span>{_s_only_performers}</span>
+                <input type="checkbox" name="only_performers" n:attr="checked => !empty($_REQUEST['only_performers'])" form="real_search_form"><svg class="choice_icon" aria-hidden="true" focusable="false"><use href="#choice-checkbox-15"/></svg><span>{_s_only_performers}</span>
             </label>
             <label class="checkbox">
-                <input type="checkbox" name="with_lyrics" n:attr="checked => !empty($_REQUEST['with_lyrics'])" form="real_search_form"><span>{_s_with_lyrics}</span>
+                <input type="checkbox" name="with_lyrics" n:attr="checked => !empty($_REQUEST['with_lyrics'])" form="real_search_form"><svg class="choice_icon" aria-hidden="true" focusable="false"><use href="#choice-checkbox-15"/></svg><span>{_s_with_lyrics}</span>
             </label>
             <label class="field">
                 {_genre}

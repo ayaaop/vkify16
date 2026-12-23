@@ -1,0 +1,18 @@
+<svg width="14" height="14" viewBox="0 0 14 14" xmlns="http://www.w3.org/2000/svg">
+<style>
+    circle { color: #6e8caf; }
+    .surface { fill: #fff; }
+    :where(#hover:target) ~ .surface { fill: #ebedf2; color: #6f8db0; }
+    :where(#modern:target, #modern-hover:target) ~ circle { color: #5181b8; }
+    :where(#modern-hover:target) ~ .surface { fill: #f2f4f8; }
+    @media (prefers-color-scheme: dark) {
+        circle { color: #71aaeb; }
+        .surface { fill: #19191a; color: #71aaeb; }
+    }
+</style>
+<g id="hover"/>
+<g id="modern"/>
+<g id="modern-hover"/>
+<circle class="surface" cx="7" cy="7" r="6.5" stroke="currentColor"/>
+<circle cx="7" cy="7" r="3" fill="currentColor"/>
+</svg>

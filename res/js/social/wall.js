@@ -1,7 +1,5 @@
-// ovk-equiv: Web/static/js/al_wall.js (wall composer and post interactions)
+// ovk-equiv: Web/static/js/al_wall.js (wall composer, repost dialog, and post interactions)
 (() => {
-
-
 const tr = window.tr;
 const u = window.u;
 const LoaderUtils = window.LoaderUtils;
@@ -42,11 +40,15 @@ function renderEditMenuLayout(apiPost, type, postId) {
     const editFormId = `write-edit-form-${postId}`;
 
     const nsfwOpt = type === 'post'
-        ? `<label class="checkbox"><input type="checkbox" name="nsfw" ${apiPost.is_explicit ? 'checked' : ''} /><span>${tr('contains_nsfw')}</span></label>`
+        ? `<label class="checkbox"><input type="checkbox" name="nsfw" ${apiPost.is_explicit ? 'checked' : ''} />
+            <svg class="choice_icon" aria-hidden="true" focusable="false"><use href="#choice-checkbox-15"/></svg>
+            <span>${tr('contains_nsfw')}</span></label>`
         : '';
 
     const asGroupOpt = type === 'post' && apiPost.owner_id < 0
-        ? `<label class="checkbox"><input type="checkbox" name="as_group" ${apiPost.from_id < 0 ? 'checked' : ''} /><span>${tr('post_as_group')}</span></label>`
+        ? `<label class="checkbox"><input type="checkbox" name="as_group" ${apiPost.from_id < 0 ? 'checked' : ''} />
+            <svg class="choice_icon" aria-hidden="true" focusable="false"><use href="#choice-checkbox-15"/></svg>
+            <span>${tr('post_as_group')}</span></label>`
         : '';
 
     const sourceOpt = type === 'post'
@@ -56,9 +58,7 @@ function renderEditMenuLayout(apiPost, type, postId) {
     const postOptsItems = `${nsfwOpt}${asGroupOpt}${sourceOpt}`;
     const postOptsTrigger = type === 'post' && postOptsItems
         ? `<div class="post-opts-trigger ui_actions_menu_wrap" onclick="if (event.target.closest('.ui_actions_menu')) return; uiActionsMenu.toggle(this, null, {autopos: true});" onmouseover="uiActionsMenu.show(this);" onmouseout="uiActionsMenu.hide(this);">
-            <div class="post_settings" id="postOptsTrigger${postId}" role="button">
-                <div class="common_icon"></div>
-            </div>
+            <div class="post_settings" id="postOptsTrigger${postId}" role="button"></div>
             <div class="post-opts ui_actions_menu" id="postOptsTooltip${postId}">${postOptsItems}</div>
        </div>`
         : '';
@@ -154,6 +154,41 @@ function renderEditMenuLayout(apiPost, type, postId) {
         </div>`;
 }
 
+function renderChoiceRadio(name, value, label, checked = false) {
+    return `
+        <label class="radio">
+            <input type="radio" name="${name}" value="${value}"${checked ? ' checked' : ''}>
+            <svg class="choice_icon" aria-hidden="true" focusable="false"><use href="#choice-radio-14"/></svg>
+            <span>${label}</span>
+        </label>
+    `;
+}
+
+async function loadWriteableClubs() {
+    if (!window.openvk.writeableClubs) {
+        try {
+            window.openvk.writeableClubs = await window.OVKAPI.call('groups.get', { filter: 'admin', count: 100 });
+        } catch {
+            return { items: [] };
+        }
+    }
+    const clubs = window.openvk.writeableClubs;
+    return Array.isArray(clubs?.items) ? clubs : { items: [] };
+}
+
+function renderRepostTextarea() {
+    return `
+        <div class="edit-menu-textarea reply_form">
+            <div class="content-editable-wrap" style="position: relative; width: 100%;">
+                <textarea id="repostMsgInput" class="dark content-editable-fallback" placeholder="..." data-submit-on-enter="false" autocomplete="off" style="width: 100%; box-sizing: border-box; min-height: 60px; max-height: 200px; overflow-y: auto; resize: none;"></textarea>
+            </div>
+            <div class="emoji_picker_entrypoint emoji_smile" role="button" tabindex="0" data-stickers="0" aria-label="${escapeHtml(tr('smiles'))}">
+                <div class="emoji_smile_icon_vector emoji_smile_icon"></div>
+            </div>
+        </div>
+    `;
+}
+
 function renderRepostBottomLayout() {
     return `
             <div class="post-bottom-acts">
@@ -175,15 +210,17 @@ function renderRepostBottomLayout() {
                 </div>
                 <div class="post-bottom-buttons">
                     <div class="ui_actions_menu_wrap" onmouseover="uiActionsMenu.show(this, null, {autopos: true, align: 'right'});" onmouseout="uiActionsMenu.hide(this);">
-                        <div class="post_settings" id="__vkifyRepostOptsTrigger" role="button" style="display:none;">
-                            <div class="common_icon"></div>
-                        </div>
+                        <div class="post_settings" id="__vkifyRepostOptsTrigger" role="button" style="display:none;"></div>
                         <div class="post-opts ui_actions_menu" id="__vkifyRepostOptsTooltip">
                             <label class="checkbox">
-                                <input type="checkbox" name="asGroup" /><span>${tr('post_as_group')}</span>
+                                <input type="checkbox" name="asGroup" />
+                                <svg class="choice_icon" aria-hidden="true" focusable="false"><use href="#choice-checkbox-15"/></svg>
+                                <span>${tr('post_as_group')}</span>
                             </label>
                             <label class="checkbox" id="__vkifyRepostSignedOpt" style="display:none">
-                                <input type="checkbox" name="signed" /><span>${tr('add_signature')}</span>
+                                <input type="checkbox" name="signed" />
+                                <svg class="choice_icon" aria-hidden="true" focusable="false"><use href="#choice-checkbox-15"/></svg>
+                                <span>${tr('add_signature')}</span>
                             </label>
                         </div>
                     </div>
@@ -332,6 +369,7 @@ window.handleWallAsGroupClick = window.handleWallAsGroupClick || ((el) => {
             if (anonOpt) {
                 anonOpt.style.setProperty('display', el.checked ? 'none' : 'flex', 'important');
             }
+            window.uiActionsMenu?.syncPosition?.(wrap);
         }
 
         const form = resolveWallFormContext(el);
@@ -378,6 +416,7 @@ window.handleWallAnonClick = window.handleWallAnonClick || ((el) => {
             if (anonOpt) {
                 anonOpt.style.display = 'flex';
             }
+            window.uiActionsMenu?.syncPosition?.(wrap);
         } else if (asGroupInput) {
             asGroupInput.disabled = el.checked;
         }
@@ -1114,7 +1153,9 @@ function initSuggestionsAdapterOnce() {
         const sourceText = post?.querySelector('.really_text')?.dataset?.text || '';
         const body = `
             <textarea id="pooblish" style="max-height:500px;resize:vertical;min-height:54px;"></textarea>
-            <label class="checkbox"><input type="checkbox" id="signatr" checked><span>${tr('add_signature')}</span></label>
+            <label class="checkbox"><input type="checkbox" id="signatr" checked>
+                <svg class="choice_icon" aria-hidden="true" focusable="false"><use href="#choice-checkbox-15"/></svg>
+                <span>${tr('add_signature')}</span></label>
         `;
 
         MessageBox(tr('publishing_suggested_post'), body, [tr('publish'), tr('cancel')], [
@@ -1442,27 +1483,19 @@ vkify.once('shareAudioPlaylist', () => {
                     <div class="messagebox-content-header">
                         <vkifyloc name="playlist_share_explain"></vkifyloc>
                     </div>
-                    <div class='display_flex_column' style='margin-top: 10px;'>
+                    <div class="display_flex_column" style="margin-top: 10px;">
                         <b>${tr('auditory')}</b>
 
-                        <div class='display_flex_column' style="gap: 4px;padding-left: 1px;">
-                            <label class="radio">
-                                <input type="radio" name="repost_type" value="wall" checked>
-                                <span>${tr("in_wall")}</span>
-                            </label>
-
-                            <label class="radio">
-                                <input type="radio" name="repost_type" value="group">
-                                <span>${tr("in_group")}</span>
-                            </label>
-
-                            <select class="dark" name="selected_repost_club" style='display:none; margin-top: 5px; width: 100%;' data-vkify-dropdown></select>
+                        <div class="display_flex_column" style="gap: 4px;padding-left: 1px;">
+                            ${renderChoiceRadio('repost_type', 'wall', tr('in_wall'), true)}
+                            ${renderChoiceRadio('repost_type', 'group', tr('in_group'))}
+                            <select class="dark" name="selected_repost_club" style="display:none; margin-top: 5px; width: 100%;" data-vkify-dropdown></select>
                         </div>
 
                         <b style="margin-top: 12px; margin-bottom: 6px;">${tr('your_comment')}</b>
 
                         <div style="padding-left: 1px;">
-                            <textarea id='repostMsgInput' class="dark" placeholder='...' style="width: 100%; box-sizing: border-box; height: 60px; resize: none;"></textarea>
+                            ${renderRepostTextarea()}
                         </div>
                     </div>
                     <div class="post-buttons" style="display: block;">
@@ -1477,55 +1510,56 @@ vkify.once('shareAudioPlaylist', () => {
         }).addClass('ovk-msg-sheet');
 
         const node = msg.getNode();
-        u('.ovk-diag-body').attr('style', 'padding: 20px 25px;');
+        const body = node.find('.ovk-diag-body');
+        body.attr('style', 'padding: 20px 25px;');
+        const msgInput = node.find('#repostMsgInput').nodes[0];
+        window.ContentEditable?.enhance?.(msgInput);
+        const prevClose = msg.close.bind(msg);
+        msg.close = () => {
+            node.find('.emoji_picker_entrypoint').nodes[0]?._tippy?.hide?.();
+            return prevClose();
+        };
+
+        const clubSelect = node.find("select[name='selected_repost_club']");
+        const optsTrigger = node.find('#__vkifyRepostOptsTrigger');
 
         const updateAttachClub = () => {
             const type = node.find("input[name='repost_type']:checked").nodes[0]?.value;
             let clubId = 0;
             if (type === 'group') {
-                try {
-                    clubId = parseInt(node.find("select[name='selected_repost_club']").nodes[0]?.value, 10) || 0;
-                } catch(_e) {}
+                clubId = parseInt(clubSelect.nodes[0]?.value, 10) || 0;
             }
             node.find('#wallAttachmentMenu a').attr('data-club', clubId);
         };
 
-        u('.ovk-diag-body').on('change', "input[name='repost_type']", (e) => {
+        body.on('change', "input[name='repost_type']", (e) => {
             const value = e.target.value;
-            const hasClubs = window.openvk.writeableClubs && window.openvk.writeableClubs.items.length > 0;
-            switch(value) {
-                case 'wall':
-                    u('#__vkifyRepostOptsTrigger').attr('style', 'display:none');
-                    u("select[name='selected_repost_club']").attr('style', 'display:none');
-                    break;
-                case 'group':
-                    if (hasClubs) {
-                        u('#__vkifyRepostOptsTrigger').attr('style', 'display:block');
-                        u("select[name='selected_repost_club']").attr('style', 'display:block');
-                    }
-                    break;
+            const hasClubs = Boolean(window.openvk.writeableClubs?.items?.length);
+            if (value === 'group' && hasClubs) {
+                optsTrigger.attr('style', 'display:block');
+                clubSelect.attr('style', 'display:block; margin-top: 5px; width: 100%;');
+            } else {
+                optsTrigger.attr('style', 'display:none');
+                clubSelect.attr('style', 'display:none; margin-top: 5px; width: 100%;');
             }
             updateAttachClub();
         });
 
-        u('.ovk-diag-body').on('change', "select[name='selected_repost_club']", () => {
-            updateAttachClub();
-        });
+        body.on('change', "select[name='selected_repost_club']", updateAttachClub);
 
         node.find('#__vkifyRepostOptsTooltip input[name="asGroup"]').on('change', (e) => {
             node.find('#__vkifyRepostSignedOpt').attr('style', e.target.checked ? '' : 'display:none');
+            window.uiActionsMenu?.syncPosition?.(e.target);
         });
 
+        let sending = false;
         node.find('#__vkifyRepostSend').on('click', async () => {
-            const message = node.find('#repostMsgInput').nodes[0].value;
-            const type = node.find("input[name='repost_type']:checked").nodes[0].value;
-            let club_id = 0;
-            try {
-                club_id = parseInt(node.find("select[name='selected_repost_club']").nodes[0].selectedOptions[0].value, 10);
-            } catch(_e) {}
-
-            const as_group = node.find('#__vkifyRepostOptsTooltip input[name="asGroup"]').nodes[0]?.checked;
-            const signed = node.find('#__vkifyRepostOptsTooltip input[name="signed"]').nodes[0]?.checked;
+            if (sending) return;
+            const message = msgInput?._contentEditable?.getText?.() ?? msgInput?.value ?? '';
+            const type = node.find("input[name='repost_type']:checked").nodes[0]?.value || 'wall';
+            const club_id = parseInt(clubSelect.nodes[0]?.selectedOptions?.[0]?.value, 10) || 0;
+            const as_group = type === 'group' && Boolean(node.find('#__vkifyRepostOptsTooltip input[name="asGroup"]').nodes[0]?.checked);
+            const signed = type === 'group' && as_group && Boolean(node.find('#__vkifyRepostOptsTooltip input[name="signed"]').nodes[0]?.checked);
             const attachments = collect_attachments(node.find('.post-buttons')).join(',');
 
             const playlistUrl = `${window.location.origin}/playlist${owner_id}_${playlist_id}`;
@@ -1541,6 +1575,7 @@ vkify.once('shareAudioPlaylist', () => {
             if (attachments) params.attachments = attachments;
 
             const sendBtn = node.find('#__vkifyRepostSend').nodes[0];
+            sending = true;
             LoaderUtils.showInButton(sendBtn);
 
             try {
@@ -1553,23 +1588,25 @@ vkify.once('shareAudioPlaylist', () => {
                 console.error(e);
                 fastError(e.message);
             } finally {
+                sending = false;
                 LoaderUtils.restoreButton(sendBtn);
             }
         });
 
-        if(!window.openvk.writeableClubs) {
-            window.openvk.writeableClubs = await window.OVKAPI.call('groups.get', {'filter': 'admin', 'count': 100});
-        }
+        const clubs = await loadWriteableClubs();
+        if (!node.first()?.isConnected) return;
 
-        window.openvk.writeableClubs.items.forEach(club => {
-            u("select[name='selected_repost_club']").append(`<option value='${club.id}'>${ovk_proc_strtr(escapeHtml(club.name), 100)}</option>`);
+        clubs.items.forEach(club => {
+            clubSelect.append(`<option value="${club.id}">${ovk_proc_strtr(escapeHtml(club.name), 100)}</option>`);
         });
 
-        if(window.openvk.writeableClubs.items.length < 1) {
-            u("input[name='repost_type'][value='group']").attr('disabled', 'disabled');
-            u("input[name='repost_type'][value='group']").closest("label").addClass("lagged");
+        if (clubs.items.length < 1) {
+            const groupRadio = node.find("input[name='repost_type'][value='group']");
+            groupRadio.attr('disabled', 'disabled');
+            groupRadio.closest('label').addClass('lagged');
+        } else {
+            updateAttachClub();
         }
-
     };
 });
 
@@ -1634,54 +1671,230 @@ function bindWallSearchOnce() {
 
 bindWallSearchOnce();
 
-vkify.once('repostModalLayout', () => {
-    vkify.hook(window, 'repost', (_id, _repost_type) => {
-        const dialogBody = u('.ovk-diag-body');
-        if (!dialogBody.length) return;
+// ovk-equiv: Web/static/js/al_wall.js (repost)
+vkify.once('repostModal', () => {
+    window.repost = async function repost(id, repost_type = 'post') {
+        const repostsCount = u(`#repostsCount${id}`);
+        const previousVal = repostsCount.length > 0 ? (Number(repostsCount.html()) || 0) : 0;
 
-        const dialog = dialogBody.closest('.ovk-diag-cont');
-        dialog.addClass('ovk-msg-sheet');
-        const footer = dialog.find('.ovk-diag-action');
-        const originalSendBtn = footer.find('button').first();
+        const msg = new CMessageBox({
+            title: tr('share'),
+            unique_name: 'repost_modal',
+            body: `
+                <form class="display_flex_column" style="gap: 5px;">
+                    <b>${tr('auditory')}</b>
 
-        footer.attr('style', 'display:none');
+                    <div class="display_flex_column" style="gap: 4px;padding-left: 1px;">
+                        ${renderChoiceRadio('repost_type', 'wall', tr('in_wall'), true)}
+                        ${renderChoiceRadio('repost_type', 'group', tr('in_group'))}
+                        <select class="dark" name="selected_repost_club" style="display:none; margin-top: 5px; width: 100%;" data-vkify-dropdown></select>
+                        ${renderChoiceRadio('repost_type', 'chat', tr('in_chat'))}
+                        <select class="dark" name="selected_repost_chat" style="display:none; margin-top: 5px; width: 100%;" data-vkify-dropdown></select>
+                    </div>
 
-        const editMenuButtons = dialogBody.find('.edit_menu_buttons');
-        if (!editMenuButtons.length) return;
+                    <b style="margin-top: 7px;">${tr('your_comment')}</b>
 
-        const repostSignsEl = dialogBody.find('#repost_signs');
-        const hasGroupOpts = repostSignsEl.length > 0;
+                    <div style="padding-left: 1px;">
+                        ${renderRepostTextarea()}
 
-        const newLayoutHtml = renderRepostBottomLayout();
+                        <div class="post-buttons" style="display: block;">
+                            <div class="post-horizontal"></div>
+                            <div class="post-vertical"></div>
+                            ${renderRepostBottomLayout()}
+                        </div>
+                    </div>
+                </form>
+            `,
+            buttons: [],
+            callbacks: []
+        }).addClass('ovk-msg-sheet');
 
-        editMenuButtons.replace(newLayoutHtml);
-        dialogBody.find('.post-buttons').attr('style', 'display:block');
+        const node = msg.getNode();
+        const body = node.find('.ovk-diag-body');
+        body.attr('style', 'padding: 18px;');
+        const msgInput = node.find('#repostMsgInput').nodes[0];
+        window.ContentEditable?.enhance?.(msgInput);
+        const prevClose = msg.close.bind(msg);
+        msg.close = () => {
+            node.find('.emoji_picker_entrypoint').nodes[0]?._tippy?.hide?.();
+            return prevClose();
+        };
 
-        if (hasGroupOpts) {
-            const optsTrigger = dialogBody.find('#__vkifyRepostOptsTrigger');
+        const clubSelect = node.find("select[name='selected_repost_club']");
+        const chatSelect = node.find("select[name='selected_repost_chat']");
+        const optsTrigger = node.find('#__vkifyRepostOptsTrigger');
 
-            const origAsGroup = repostSignsEl.find('input[name="asGroup"]');
-            const origSigned = repostSignsEl.find('input[name="signed"]');
+        const updateAttachClub = () => {
+            const type = node.find("input[name='repost_type']:checked").nodes[0]?.value;
+            const clubId = type === 'group' ? (parseInt(clubSelect.nodes[0]?.value, 10) || 0) : 0;
+            node.find('#wallAttachmentMenu a').attr('data-club', clubId);
+        };
 
-            const signedOpt = dialogBody.find('#__vkifyRepostSignedOpt');
-            dialogBody.find('#__vkifyRepostOptsTooltip input[name="asGroup"]').on('change', (e) => {
-                if (origAsGroup.nodes[0]) origAsGroup.nodes[0].checked = e.target.checked;
-                signedOpt.attr('style', e.target.checked ? '' : 'display:none');
+        let lastChatValue = String(window.openvk?.current_id || '');
+
+        function loadConvVariants() {
+            const selectEl = chatSelect.nodes[0];
+            if (!selectEl) return;
+            const currentId = String(window.openvk?.current_id || '');
+            chatSelect.html('');
+            chatSelect.append(`<option value="${currentId}">${tr('saved_messages')}</option>`);
+
+            const conversations = window.im_variants?.getCurrentUser?.()?.conversations;
+            const convs = Array.isArray(conversations?.convs) ? conversations.convs : [];
+            convs.forEach(conv => {
+                const peer = conv?.peer;
+                if (!peer || String(peer.id) === currentId) return;
+                chatSelect.append(`<option value="${peer.id}">${ovk_proc_strtr(escapeHtml(peer.getName()), 100)}</option>`);
             });
-            dialogBody.find('#__vkifyRepostOptsTooltip input[name="signed"]').on('change', (e) => {
-                if (origSigned.nodes[0]) origSigned.nodes[0].checked = e.target.checked;
-            });
 
-            dialogBody.on('change', `input[name='repost_type']`, (e) => {
-                optsTrigger.attr('style', e.target.value === 'group' ? '' : 'display:none');
-            });
+            if (conversations && convs.length < conversations.total_convs) {
+                chatSelect.append(`<option value="loadmore">${tr('show_next')}</option>`);
+            }
+
+            if (Array.from(selectEl.options).some(opt => opt.value === lastChatValue)) {
+                selectEl.value = lastChatValue;
+            }
         }
 
-        dialogBody.find('#__vkifyRepostSend').on('click', () => {
-            if (originalSendBtn) originalSendBtn.click();
+        body.on('change', "input[name='repost_type']", (e) => {
+            const value = e.target.value;
+            clubSelect.attr('style', 'display:none; margin-top: 5px; width: 100%;');
+            chatSelect.attr('style', 'display:none; margin-top: 5px; width: 100%;');
+            optsTrigger.attr('style', 'display:none');
+
+            if (value === 'group') {
+                optsTrigger.attr('style', '');
+                clubSelect.attr('style', 'display:block; margin-top: 5px; width: 100%;');
+            } else if (value === 'chat') {
+                chatSelect.attr('style', 'display:block; margin-top: 5px; width: 100%;');
+            }
+            updateAttachClub();
         });
 
-    }, 'then');
+        body.on('change', "select[name='selected_repost_club']", updateAttachClub);
+
+        body.on('change', "select[name='selected_repost_chat']", async (e) => {
+            const chatEl = e.target;
+            if (chatEl.value === 'loadmore') {
+                const conversations = window.im_variants?.getCurrentUser?.()?.conversations;
+                if (!conversations?.loadNext) return;
+                chatEl.disabled = true;
+                try {
+                    await conversations.loadNext();
+                    if (node.first()?.isConnected) loadConvVariants();
+                } finally {
+                    chatEl.disabled = false;
+                }
+            } else {
+                lastChatValue = chatEl.value;
+            }
+        });
+
+        node.find('#__vkifyRepostOptsTooltip input[name="asGroup"]').on('change', (e) => {
+            node.find('#__vkifyRepostSignedOpt').attr('style', e.target.checked ? '' : 'display:none');
+            window.uiActionsMenu?.syncPosition?.(e.target);
+        });
+
+        let sending = false;
+        node.find('#__vkifyRepostSend').on('click', async () => {
+            if (sending) return;
+            const message = msgInput?._contentEditable?.getText?.() ?? msgInput?.value ?? '';
+            const type = node.find("input[name='repost_type']:checked").nodes[0]?.value || 'wall';
+            const club_id = parseInt(clubSelect.nodes[0]?.selectedOptions?.[0]?.value, 10) || 0;
+            const as_group = type === 'group' && Boolean(node.find('#__vkifyRepostOptsTooltip input[name="asGroup"]').nodes[0]?.checked);
+            const signed = type === 'group' && as_group && Boolean(node.find('#__vkifyRepostOptsTooltip input[name="signed"]').nodes[0]?.checked);
+            const attachments = collect_attachments(node.find('.post-buttons')).join(',');
+
+            const params = {};
+            switch (repost_type) {
+                case 'post':
+                    params.object = `wall${id}`;
+                    break;
+                case 'photo':
+                    params.object = `photo${id}`;
+                    break;
+                case 'video':
+                    params.object = `video${id}`;
+                    break;
+            }
+
+            params.message = message;
+            if (type === 'group' && club_id !== 0) params.group_id = club_id;
+            if (as_group) params.as_group = 1;
+            if (signed) params.signed = 1;
+            if (attachments) params.attachments = attachments;
+
+            const sendBtn = node.find('#__vkifyRepostSend').nodes[0];
+            sending = true;
+            LoaderUtils.showInButton(sendBtn);
+
+            try {
+                let res;
+                if (type === 'chat') {
+                    params.peer_id = chatSelect.nodes[0]?.value || lastChatValue;
+                    params.attachment = params.object + (params.attachments ? `,${params.attachments}` : '');
+                    delete params.attachments;
+                    res = await window.OVKAPI.call('messages.send', params);
+                } else {
+                    res = await window.OVKAPI.call('wall.repost', params);
+                }
+
+                msg.close();
+
+                const repostAnchor = document.getElementById(`reposts${id}`);
+                if (repostAnchor) {
+                    const counter = document.getElementById(`repostsCount${id}`);
+                    if (counter) {
+                        u(counter).html(previousVal + 1);
+                    } else {
+                        const span = document.createElement('span');
+                        span.className = 'action_count';
+                        span.id = `repostsCount${id}`;
+                        span.setAttribute('data-count', '1');
+                        repostAnchor.appendChild(span);
+                        if (typeof window.vkifyAnimateActionCount === 'function') {
+                            window.vkifyAnimateActionCount(span, 1);
+                        } else {
+                            span.textContent = '1';
+                        }
+                    }
+                }
+
+                if (type === 'chat') {
+                    NewNotification(tr('information_-1'), tr('shared_succ'), null, () => {
+                        window.router.route(`/im?sel=${params.peer_id}`);
+                    });
+                } else {
+                    NewNotification(tr('information_-1'), tr('shared_succ'), null, () => {
+                        window.router.route(`/wall${res.pretty_id}`);
+                    });
+                }
+            } catch (e) {
+                console.error(e);
+                fastError(e.message);
+            } finally {
+                sending = false;
+                LoaderUtils.restoreButton(sendBtn);
+            }
+        });
+
+        loadConvVariants();
+
+        const clubs = await loadWriteableClubs();
+        if (!node.first()?.isConnected) return;
+
+        clubs.items.forEach(club => {
+            clubSelect.append(`<option value="${club.id}">${ovk_proc_strtr(escapeHtml(club.name), 100)}</option>`);
+        });
+
+        if (clubs.items.length < 1) {
+            const groupRadio = node.find("input[name='repost_type'][value='group']");
+            groupRadio.attr('disabled', 'disabled');
+            groupRadio.closest('label').addClass('lagged');
+        } else {
+            updateAttachClub();
+        }
+    };
 });
 
 // Post template from post-template.js

@@ -187,25 +187,26 @@
 
                 <div class="post-bottom-buttons">
                         <div class="ui_actions_menu_wrap" onmouseover="{='uiActionsMenu.show(this);'|noescape}" onmouseout="uiActionsMenu.hide(this);">
-                            <div class="post_settings" id="postOptsTrigger{$textAreaId}" role="button">
-                                <div class="common_icon"></div>
-                            </div>
+                            <div class="post_settings" id="postOptsTrigger{$textAreaId}" role="button"></div>
                             <div class="post-opts ui_actions_menu" id="postOptsTooltip{$textAreaId}">
                             {if $showGroupPostOpts}
                                 <input type="hidden" name="as_group" value="on" form="write-form-{$textAreaId}" />
                                 <label class="checkbox" id="forceSignOpt">
                                     <input type="checkbox" name="force_sign" form="write-form-{$textAreaId}" />
+                                    <svg class="choice_icon" aria-hidden="true" focusable="false"><use href="#choice-checkbox-15"/></svg>
                                     <span>{_add_signature}</span>
                                 </label>
                             {/if}
 
                             <label n:if="$anonEnabled" class="checkbox" id="octoberAnonOpt" n:attr="style => $anonHide ? 'display: none;' : null">
                                 <input type="checkbox" name="anon" form="write-form-{$textAreaId}" onchange="window.handleWallAnonClick(this)" />
+                                <svg class="choice_icon" aria-hidden="true" focusable="false"><use href="#choice-checkbox-15"/></svg>
                                 <span>{_as_anonymous}</span>
                             </label>
 
                             <label class="checkbox">
                                 <input type="checkbox" name="nsfw" form="write-form-{$textAreaId}" />
+                                <svg class="choice_icon" aria-hidden="true" focusable="false"><use href="#choice-checkbox-15"/></svg>
                                 <span>{_contains_nsfw}</span>
                             </label>
 

@@ -2153,10 +2153,21 @@ vkify.once('photoEditor', function () {
                     </button>
                 </div>
                 <div class="pe_text_fonts">
-                    <div class="pe_label">${vtr('pe_font', 'Font')}</div>
-                    <div class="radiobtn on _pe_text_font_rdbtn" id="pe_font_roboto" data-font="Roboto, sans-serif">Roboto</div>
-                    <div class="radiobtn _pe_text_font_rdbtn" id="pe_font_lobster" data-font="'Lobster', cursive">Lobster</div>
-                    <div class="radiobtn _pe_text_font_rdbtn" id="pe_font_impact" data-font="Impact, 'Arial Black', sans-serif">Impact</div>
+                    <div class="pe_label" id="pe_font_label">${vtr('pe_font', 'Font')}</div>
+                    <div role="radiogroup" aria-labelledby="pe_font_label">
+                        <div class="radiobtn on _pe_text_font_rdbtn" id="pe_font_roboto" data-font="Roboto, sans-serif" role="radio" aria-checked="true" tabindex="0">
+                            <svg class="choice_icon" aria-hidden="true" focusable="false"><use href="#choice-radio-14"/></svg>
+                            <div class="radiobtn_label">Roboto</div>
+                        </div>
+                        <div class="radiobtn _pe_text_font_rdbtn" id="pe_font_lobster" data-font="'Lobster', cursive" role="radio" aria-checked="false" tabindex="-1">
+                            <svg class="choice_icon" aria-hidden="true" focusable="false"><use href="#choice-radio-14"/></svg>
+                            <div class="radiobtn_label">Lobster</div>
+                        </div>
+                        <div class="radiobtn _pe_text_font_rdbtn" id="pe_font_impact" data-font="Impact, 'Arial Black', sans-serif" role="radio" aria-checked="false" tabindex="-1">
+                            <svg class="choice_icon" aria-hidden="true" focusable="false"><use href="#choice-radio-14"/></svg>
+                            <div class="radiobtn_label">Impact</div>
+                        </div>
+                    </div>
                 </div>
                 <div class="pe_text_slider_wrap">
                     <div class="pe_label">${vtr('pe_size', 'Size')}</div>
@@ -2841,13 +2852,20 @@ vkify.once('photoEditor', function () {
             },
         });
 
-        pePanel.querySelectorAll('._pe_text_font_rdbtn').forEach((rb) => {
+        const textFonts = { els: Array.from(geByClass('_pe_text_font_rdbtn', pePanel)) };
+        textFonts.els.forEach((rb, index) => {
             rb.addEventListener('click', () => {
                 if (selectedLayerEl && !activeTextareaEl) pushSpeUndo();
-                pePanel.querySelectorAll('._pe_text_font_rdbtn').forEach((r) => r.classList.remove('on'));
-                rb.classList.add('on');
-                currentTextFont = rb.dataset.font || 'Roboto, sans-serif';
+                currentTextFont = vkify.radiobtn(rb, rb.dataset.font || 'Roboto, sans-serif', textFonts);
                 syncSelectedTextStyle();
+            });
+            rb.addEventListener('keydown', (event) => {
+                const step = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[event.key];
+                if (!step && event.key !== ' ') return;
+                event.preventDefault();
+                const next = textFonts.els[(index + (step || 0) + textFonts.els.length) % textFonts.els.length];
+                next.focus();
+                next.click();
             });
         });
 

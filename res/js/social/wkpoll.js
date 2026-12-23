@@ -88,11 +88,13 @@
         settings.className = 'medadd_c_pollsettings';
         function setting(name, text) {
             const wrap = document.createElement('label');
-            wrap.className = 'medadd_c_pollcb medadd_poll_cb';
+            wrap.className = 'checkbox medadd_c_pollcb medadd_poll_cb';
             const checkbox = document.createElement('input');
             checkbox.type = 'checkbox';
             checkbox.name = name;
-            wrap.append(checkbox, document.createTextNode(` ${text}`));
+            const caption = document.createElement('span');
+            caption.textContent = text;
+            wrap.append(checkbox, se('<svg class="choice_icon" aria-hidden="true" focusable="false"><use href="#choice-checkbox-15"/></svg>'), caption);
             settings.append(wrap);
             return checkbox;
         }

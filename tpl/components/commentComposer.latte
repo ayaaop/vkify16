@@ -90,12 +90,11 @@
                     <div n:if="$canCommentAsClub" class="post-opts-trigger ui_actions_menu_wrap" data-align="left"
                         onmouseover="if (!window.isMobile?.()) uiActionsMenu.show(this);"
                         onmouseout="if (!window.isMobile?.()) uiActionsMenu.hide(this);">
-                        <button type="button" class="post_settings" id="postOptsTrigger{$textAreaId}" aria-label="{_comment_as_group}">
-                            <span class="common_icon"></span>
-                        </button>
+                        <button type="button" class="post_settings" id="postOptsTrigger{$textAreaId}" aria-label="{_comment_as_group}"></button>
                         <div class="post-opts ui_actions_menu" id="postOptsTooltip{$textAreaId}">
                             <label class="checkbox">
                                 <input type="checkbox" name="as_group" onchange="window.handleWallAsGroupClick(this)" />
+                                <svg class="choice_icon" aria-hidden="true" focusable="false"><use href="#choice-checkbox-15"/></svg>
                                 <span>{_comment_as_group}</span>
                             </label>
                         </div>

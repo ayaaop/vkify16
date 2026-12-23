@@ -669,7 +669,7 @@
         }
     }
 
-    const selectBridge = 'select[data-vkify-dropdown], .ovk-msg-all select[name="selected_repost_club"], .ovk-msg-all select[name="selected_repost_chat"]';
+    const selectBridge = 'select[data-vkify-dropdown]';
     const searchableThreshold = 12;
     const selectInstances = new Map();
 

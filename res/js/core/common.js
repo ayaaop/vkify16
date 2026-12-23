@@ -540,10 +540,48 @@
         return false;
     }
 
+    function isChecked(el) {
+        el = ge(el);
+        return (el?.control ? el.control.checked : hasClass(el, 'on')) ? 1 : '';
+    }
+
+    function checkbox(el, v) {
+        el = ge(el);
+        const input = el?.control;
+        if (input ? input.matches(':disabled') : !el || hasClass(el, 'disabled')) return;
+        if (v === undefined) v = !isChecked(el);
+
+        if (input) {
+            if (input.checked !== !!v) input.click();
+        } else {
+            toggleClass(el, 'on', v);
+            el.setAttribute('aria-checked', v ? 'true' : 'false');
+        }
+        return false;
+    }
+
+    function radiobtn(el, v, group) {
+        el = ge(el);
+        if (el?.control) {
+            if (!el.control.matches(':disabled')) el.control.click();
+            return;
+        }
+        if (!group || hasClass(el, 'disabled')) return;
+        each(group.els, function (_, radio) {
+            const checked = radio === el;
+            toggleClass(radio, 'on', checked);
+            radio.setAttribute('aria-checked', checked ? 'true' : 'false');
+            radio.tabIndex = checked ? 0 : -1;
+        });
+        return group.val = v;
+    }
+
     window.vkify = {
         onPage: onPage,
         onPageLifecycle: onPageLifecycle,
         runPageLifecycle: runPageLifecycle,
+        checkbox,
+        radiobtn,
 
         hook: hookFunc,
         unhook: unhookFunc,

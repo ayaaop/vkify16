@@ -30,22 +30,25 @@ window.vkifyDocEdit = async function (e) {
             <p><b>${tr("info_name")}</b></p>
             <input maxlength="128" type="text" name="doc_name" value="${escapeHtml(doc.title)}" placeholder="...">
 
-            <label>
+            <label class="radio">
                 <input value="0" type="radio" name="doc_access" ${doc.folder_id != 3 ? "checked" : ''}>
-                ${tr("private_document")}
+                <svg class="choice_icon" aria-hidden="true" focusable="false"><use href="#choice-radio-14"/></svg>
+                <span>${tr("private_document")}</span>
             </label>
             <br>
-            <label>
+            <label class="radio">
                 <input value="3" type="radio" name="doc_access" ${doc.folder_id == 3 ? "checked" : ''}>
-                ${tr("public_document")}
+                <svg class="choice_icon" aria-hidden="true" focusable="false"><use href="#choice-radio-14"/></svg>
+                <span>${tr("public_document")}</span>
             </label>
 
             <p><b>${tr("tags")}</b></p>
             <input maxlength="256" type="text" name="doc_tags" value="${escapeHtml(doc.tags.join(','))}" placeholder="...">
             <br>
-            <label>
+            <label class="checkbox">
                 <input type="checkbox" name="doc_owner" ${doc.is_hidden ? "checked" : ''}>
-                ${tr("owner_is_hidden")}
+                <svg class="choice_icon" aria-hidden="true" focusable="false"><use href="#choice-checkbox-15"/></svg>
+                <span>${tr("owner_is_hidden")}</span>
             </label>
         `,
         buttons: [tr('save'), tr('cancel')],
