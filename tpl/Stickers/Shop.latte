@@ -4,160 +4,136 @@
     {_stickers}
 {/block}
 
+{block headIncludes}
+    <meta name="vkify-route-files" content="js/media/stickers.js" />
+{/block}
+
 {block content}
-    {if $act === 'shop'}
-        {var $menuItems = [
-            ['url' => '/stickers?act=shop&section=popular', 'title' => 'stickers_tab_popular', 'active' => $section === 'popular'],
-            ['url' => '/stickers?act=shop&section=free', 'title' => 'stickers_tab_free', 'active' => $section === 'free'],
-            ['url' => '/stickers?act=shop&section=all', 'title' => 'stickers_tab_all', 'active' => $section === 'all']
-        ]}
-    {/if}
-
-    <div class="wide_column_left">
-        <div class="narrow_column_wrap">
-            <div class="narrow_column">
-                {include "Tabs.latte", act => $act}
-            </div>
-        </div>
-
-        <div class="wide_column_wrap">
-            <div class="wide_column">
-                <div class="page_block stickers_shop_page">
-                    {if $act === 'shop'}
-                        {var $banner = \OPENVK_ROOT_CONF['openvk']['preferences']['stickersBanner'] ?? null}
-                        {if $banner && !empty($banner['enable']) && !empty($banner['src'])}
-                            <div class="stickers_shop_banner">
-                                <a href="{$banner['link'] ?: '/stickers'}" class="stickers_shop_banner_link">
-                                    <img src="{$banner['src']}" alt="{$banner['caption'] ?? ''}" class="stickers_shop_banner_img" />
-                                </a>
-                            </div>
-                        {/if}
-                        {include "../components/page_tabs_header.latte", tabs => $menuItems, white => true}
-                        <div class="stickers_search_bar">
-                            {include "../components/search_bar.latte",
-                                id => 'stickers_search',
-                                action => '/stickers',
-                                placeholder => tr('stickers_search_placeholder'),
-                                input_name => 'q',
-                                input_value => $q,
-                                hidden_fields => ['act' => 'shop', 'section' => $section]
-                            }
-                        </div>
-                    {/if}
-
-                    {if sizeof($packs) > 0}
-                        <div class="stickers_packs_grid">
-                            {foreach $packs as $pack}
-                                {var $isInstalled = in_array($pack->getId(), $installedPackIds ?? ($purchasedPackIds ?? []), true)}
-                                {var $isBought = in_array($pack->getId(), $boughtPackIds ?? [], true)}
-                                {var $cardUrl = $act === 'author' ? ('/stickers/edit/' . $pack->getId()) : ('/stickers/' . $pack->getSlug())}
-                                <div class="stickers_pack_card">
-                                    <a href="{$cardUrl}" class="stickers_pack_thumb" {if $act !== 'author'}onclick="openStickerPackModal({$pack->getSlug()}, event); return false;"{/if} data-no-ajax="1">
-                                        {if $pack->getMainSticker()}
-                                            {if $pack->getMainSticker()->getFormat($pack->getId()) === 'lottie'}
-                                                <div class="stickers_pack_thumb_lottie" data-anim-url="{$pack->getMainSticker()->getAnimationUrl($pack->getId())}"></div>
-                                            {else}
-                                                <img src="{$pack->getMainSticker()->getImageUrl(512)}" alt="{$pack->getName()}" />
-                                            {/if}
-                                        {else}
-                                            <div class="stickers_modal_cover_placeholder"></div>
-                                        {/if}
-                                    </a>
-
-                                    <div class="stickers_pack_name">
-                                        <a href="{$cardUrl}" title="{$pack->getName()}" {if $act !== 'author'}onclick="openStickerPackModal({$pack->getSlug()}, event); return false;"{/if} data-no-ajax="1">{$pack->getName()}</a>
-                                    </div>
-
-                                    <div class="stickers_pack_author" n:if="$pack->getAuthor() || $pack->getAuthorUrl()">
-                                        {if $pack->getAuthorUrl()}
-                                            <a href="{$pack->getAuthorUrl()}" target="_blank" rel="noopener noreferrer" title="{$pack->getAuthor() ?: $pack->getAuthorUrl()}">{$pack->getAuthor() ?: $pack->getAuthorUrl()}</a>
-                                        {else}
-                                            {$pack->getAuthor()}
-                                        {/if}
-                                    </div>
-
-                                    <div class="stickers_pack_desc" n:if="$pack->getDescription()">
-                                        {$pack->getDescription()|truncate:70}
-                                    </div>
-                                    <div n:if="!$pack->getDescription()" class="stickers_pack_desc_empty"></div>
-
-                                    <div class="stickers_pack_footer">
-                                        {if $act === 'author'}
-                                            <div>
-                                                <a href="{$cardUrl}" class="stickers_pack_price_paid" data-no-ajax="1">
-                                                    {_edit}
-                                                </a>
-                                            </div>
-                                            <div class="stickers_pack_author_balance">
-                                                {_stickers_pack_balance}: <b class="stickers_pack_balance_val">{tr('coins', (int) round($pack->getBalance()))}</b>
-                                                {if $pack->getBalance() > 0}
-                                                    (<a href="javascript:withdrawStickers({$pack->getId()}, {$pack->getBalance()})">{_stickers_withdrawal_q}</a>)
-                                                {/if}
-                                            </div>
-                                        {else}
-                                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
-                                                {if $isInstalled}
-                                                    <a href="/stickers/{$pack->getSlug()}" class="stickers_pack_status_purchased" onclick="openStickerPackModal({$pack->getSlug()}, event); return false;" data-no-ajax="1">
-                                                        {_stickers_purchased_label}
-                                                    </a>
-                                                {elseif $isBought}
-                                                    <a href="/stickers/{$pack->getSlug()}" class="stickers_pack_price_free" onclick="openStickerPackModal({$pack->getSlug()}, event); return false;" data-no-ajax="1">
-                                                        {_add}
-                                                    </a>
-                                                {elseif $pack->getPrice() > 0}
-                                                    <a href="/stickers/{$pack->getSlug()}" class="stickers_pack_price_paid" onclick="openStickerPackModal({$pack->getSlug()}, event); return false;" data-no-ajax="1">
-                                                        {tr('coins', $pack->getPrice())}
-                                                    </a>
-                                                {else}
-                                                    <a href="/stickers/{$pack->getSlug()}" class="stickers_pack_price_free" onclick="openStickerPackModal({$pack->getSlug()}, event); return false;" data-no-ajax="1">
-                                                        {_stickers_free}
-                                                    </a>
-                                                {/if}
-                                            </div>
-                                        {/if}
-
-                                        {if $act === 'settings'}
-                                            <div class="stickers_pack_uninstall_wrap">
-                                                <form method="POST" action="/stickers?act=settings" style="margin: 0;">
-                                                    <input type="hidden" name="hash" value="{$csrfToken}" />
-                                                    <input type="hidden" name="pack_id" value="{$pack->getId()}" />
-                                                    <input type="hidden" name="action" value="uninstall" />
-                                                    <button type="button" class="button stickers_pack_uninstall_btn" onclick="confirmUninstallPack(this.form);">
-                                                        {_stickers_uninstall_pack}
-                                                    </button>
-                                                </form>
-                                            </div>
-                                        {/if}
-                                    </div>
-                                </div>
-                            {/foreach}
-                        </div>
-                    {else}
-                        {include "../components/nothing.latte"}
-                    {/if}
-
-                    <script>
-                        window.stickersWithdrawTax = {floatval($withdrawTax ?? 0)};
-                    </script>
-                    {if !empty($autoOpenPack)}
-                        <script>
-                            (function() {
-                                const packToOpen = {$autoOpenPack};
-                                const doOpen = () => {
-                                    if (typeof openStickerPackModal === 'function') {
-                                        openStickerPackModal(packToOpen);
-                                    }
-                                };
-                                if (document.readyState === 'loading') {
-                                    document.addEventListener('DOMContentLoaded', doOpen);
-                                } else {
-                                    doOpen();
-                                }
-                            })();
-                        </script>
-                    {/if}
+    <div class="page_block stickers_shop_page">
+        {if $act === 'shop'}
+            {var $banner = \OPENVK_ROOT_CONF['openvk']['preferences']['stickersBanner'] ?? null}
+            {if $banner && !empty($banner['enable']) && !empty($banner['src'])}
+                <div class="stickers_shop_banner">
+                    <a href="{$banner['link'] ?: '/stickers'}" class="stickers_shop_banner_link">
+                        <img src="{$banner['src']}" alt="{$banner['caption'] ?? ''}" class="stickers_shop_banner_img" />
+                    </a>
                 </div>
+            {/if}
+        {/if}
+        {include "Tabs.latte", act => $act, section => $section}
+        {if $act === 'shop'}
+            <div class="stickers_search_bar">
+                {include "../components/search_bar.latte",
+                    id => 'stickers_search',
+                    action => '/stickers',
+                    placeholder => tr('stickers_search_placeholder'),
+                    input_name => 'q',
+                    input_value => $q,
+                    hidden_fields => ['act' => 'shop', 'section' => $section]
+                }
             </div>
-        </div>
+        {/if}
+
+        {if sizeof($packs) > 0}
+            <div class="stickers_packs_grid" onclick="
+                const link = event.target.closest('a[data-sticker-pack]');
+                if (link && !event.defaultPrevented && !checkEvent(event)) {
+                    event.preventDefault();
+                    stManager.add('js/media/stickers.js').then(() => vkify.openShopStickerPack(link)).catch(error => {
+                        vkify.warn(error);
+                        if (link.isConnected) window.makeError?.(tr('error'));
+                    });
+                }
+            ">
+                {foreach $packs as $pack}
+                    {var $isInstalled = in_array($pack->getId(), $installedPackIds ?? ($purchasedPackIds ?? []), true)}
+                    {var $isBought = in_array($pack->getId(), $boughtPackIds ?? [], true)}
+                    {var $price = $pack->getPrice()}
+                    {var $balance = $act === 'author' ? $pack->getBalance() : null}
+                    {var $cardUrl = $act === 'author' ? ('/stickers/edit/' . $pack->getId()) : ('/stickers/' . $pack->getSlug())}
+                    {var $mainSticker = $pack->getMainSticker()}
+                    {var $pattern = $mainSticker ? [$mainSticker->getImageUrl(64)] : []}
+                    {foreach $pack->getStickers(1, 4) as $sticker}
+                        {if !$mainSticker || $sticker->getId() !== $mainSticker->getId()}
+                            {do $pattern[] = $sticker->getImageUrl(64)}
+                        {/if}
+                    {/foreach}
+                    {do shuffle($pattern)}
+                    <article class="stickers_pack_card" aria-labelledby="stickers_pack_name_{$pack->getId()}">
+                        <div class="stickers_pack_cover">
+                            <a href="{$cardUrl}" class="stickers_pack_preview" tabindex="-1" aria-labelledby="stickers_pack_name_{$pack->getId()}" n:attr="data-sticker-pack => $act === 'author' ? null : $pack->getSlug()" data-no-ajax="1">
+                                <div class="stickers_pack_thumb" aria-hidden="true">
+                                    {if $pattern}
+                                        <div class="stickers_pack_pattern">
+                                            {for $i = 0; $i < 8; $i++}
+                                                <img src="{$pattern[$i % count($pattern)]}" alt="" loading="lazy" decoding="async"
+                                                     style="--sticker-x: {mt_rand(-9, 9)}%; --sticker-y: {mt_rand(-10, 10)}%; --sticker-angle: {mt_rand(-42, 42)}deg; --sticker-size: {mt_rand(19, 35)}%;" />
+                                            {/for}
+                                        </div>
+                                    {/if}
+                                    {if !$mainSticker}
+                                        <div class="stickers_pack_thumb_empty"></div>
+                                    {elseif $mainSticker->getFormat($pack->getId()) === 'lottie'}
+                                        <div class="stickers_pack_thumb_lottie" data-anim-url="{$mainSticker->getAnimationUrl($pack->getId())}"></div>
+                                    {else}
+                                        <img src="{$mainSticker->getImageUrl(512)}" alt="" loading="lazy" decoding="async" />
+                                    {/if}
+                                </div>
+                            </a>
+                            <div n:if="$act === 'settings' || $balance !== null" class="stickers_pack_badges">
+                                <span n:if="$balance !== null" class="stickers_pack_badge">
+                                    {_stickers_pack_balance}: <strong>{tr('coins', (int) round($balance))}</strong>
+                                </span>
+                                <span n:if="$act === 'settings'" class="stickers_pack_badge">
+                                    <strong>{if $price > 0}{tr('coins', $price)}{else}{_stickers_free}{/if}</strong>
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="stickers_pack_info">
+                            <h3 class="stickers_pack_name" id="stickers_pack_name_{$pack->getId()}">
+                                <a href="{$cardUrl}" n:attr="data-sticker-pack => $act === 'author' ? null : $pack->getSlug()" data-no-ajax="1">{$pack->getName()}</a>
+                            </h3>
+                            <div class="stickers_pack_author" n:if="$pack->getAuthor() || $pack->getAuthorUrl()">
+                                {if $pack->getAuthorUrl()}
+                                    <a href="{$pack->getAuthorUrl()}" target="_blank" rel="noopener noreferrer" title="{$pack->getAuthor() ?: $pack->getAuthorUrl()}">{$pack->getAuthor() ?: $pack->getAuthorUrl()}</a>
+                                {else}
+                                    {$pack->getAuthor()}
+                                {/if}
+                            </div>
+                        </div>
+                        <div n:class="stickers_pack_actions, $act === 'shop' ? stickers_pack_footer">
+                            {if $act === 'author'}
+                                <button n:if="$balance > 0" type="button" class="button button_gray" onclick="withdrawStickers({$pack->getId()}, {$balance});">
+                                    {_stickers_withdrawal_q}
+                                </button>
+                                <a href="{$cardUrl}" class="button button_gray" aria-describedby="stickers_pack_name_{$pack->getId()}" data-no-ajax="1">{_edit}</a>
+                            {elseif $act === 'settings'}
+                                <form class="stickers_pack_uninstall_wrap" method="POST" action="/stickers?act=settings">
+                                    <input type="hidden" name="hash" value="{$csrfToken}" />
+                                    <input type="hidden" name="pack_id" value="{$pack->getId()}" />
+                                    <input type="hidden" name="action" value="uninstall" />
+                                    <button type="button" class="button button_gray stickers_pack_uninstall_btn" aria-describedby="stickers_pack_name_{$pack->getId()}" onclick="confirmUninstallPack(this.form);">
+                                        {_stickers_uninstall_pack}
+                                    </button>
+                                </form>
+                            {else}
+                                <a href="{$cardUrl}" n:class="button, $isInstalled ? button_gray" aria-describedby="stickers_pack_name_{$pack->getId()}" data-sticker-pack="{$pack->getSlug()}" data-no-ajax="1">
+                                    {if $isInstalled}
+                                        {_stickers_purchased_label}
+                                    {elseif $price > 0 && !$isBought}
+                                        {tr('coins', $price)}
+                                    {else}
+                                        {=vkifyTr('stickers_get_pack')}
+                                    {/if}
+                                </a>
+                            {/if}
+                        </div>
+                    </article>
+                {/foreach}
+            </div>
+        {else}
+            {include "../components/nothing.latte"}
+        {/if}
     </div>
 {/block}

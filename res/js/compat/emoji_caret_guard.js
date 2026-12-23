@@ -24,6 +24,20 @@
             }
         }, true);
 
+        // Stock stickers.js uses tippy.delegate('body', { interactive: true }) without
+        // appendTo, which mounts the picker inside .ovk-diag-body (overflow-y: auto)
+        // and clips it behind .dimmer. Portal modal pickers onto document.body instead.
+        document.addEventListener('click', (event) => {
+            const trigger = event.target.closest?.('.ovk-diag-body .emoji_picker_entrypoint');
+            const instance = trigger?._tippy;
+            if (!instance) return;
+            instance.setProps({ appendTo: () => document.body });
+            if (instance.popper?.parentNode && instance.popper.parentNode !== document.body) {
+                document.body.appendChild(instance.popper);
+                instance.popperInstance?.update?.();
+            }
+        });
+
         const CE = window.ContentEditable;
         if (!CE?.prototype || typeof CE.prototype.insertHTML !== 'function' || CE.prototype.insertHTML._vkifyCaretGuarded) {
             return;
