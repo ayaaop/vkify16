@@ -1,0 +1,14 @@
+.home_button .home_button_bg {
+    background: url("./../../icons/vk_new_year.svg") no-repeat left center / contain;
+    width: 46px;
+    height: 23px;
+    margin: 6.5px 0;
+}
+
+.ovkhat .home_button .home_button_bg {
+    background-image: url("./../../icons/openvk_new_year.svg");
+    background-position: left center;
+    width: 108px;
+    height: 27px;
+    margin: 6.5px 0;
+}

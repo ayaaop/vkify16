@@ -1,6 +1,7 @@
 {php if (!function_exists('vkifyTr')) require_once \OPENVK_ROOT . '/themepacks/vkify16/res/php/vkify_i18n.php';}
 {php if (!function_exists('vkifyFormatCount')) require_once \OPENVK_ROOT . '/themepacks/vkify16/res/php/vkify_helpers.php';}
 {var $instance_name = \OPENVK_ROOT_CONF['openvk']['appearance']['name']}
+{var $headerInstanceName = $isXmas ? \OPENVK_DEFAULT_INSTANCE_NAME : $instance_name}
 {var $darkModeEnabled = ($_COOKIE['vkify16_darkmode'] ?? '0') === '1'}
 {var $mode2018Enabled = ($_COOKIE['vkify16_2018mode'] ?? '0') === '1'}
 {var $ovkHatEnabled = ($_COOKIE['ovkhat'] ?? '1') === '1'}
@@ -16,7 +17,9 @@
         <meta charset="utf-8" />
         <meta name="vkify-router" content="vkify16" />
         <link rel="shortcut icon" href="/themepack/vkify16/{$theme->getVersion()}/resource/icons/{= $ovkHatEnabled ? 'ovk.ico' : 'default.ico'}" />
+        <link rel="apple-touch-icon" sizes="180x180" href="/themepack/vkify16/{$theme->getVersion()}/resource/icons/{= $ovkHatEnabled ? 'ovk_touch.png' : 'default_touch.png'}" />
         <meta name="application-name" content="{$instance_name}" />
+        <meta property="og:site_name" content="{$instance_name}" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content, viewport-fit=cover" />
         <meta n:ifset="$csrfToken" name="csrf" value="{$csrfToken}" />
 
@@ -97,9 +100,9 @@
             </div>
             <div class="page_header">
                 <div class="page_header_inner">
-                    <a href="/" class="home_button" title="{$instance_name}">
+                    <a href="/" class="home_button" title="{$headerInstanceName}">
                         <span class="home_button_bg"></span>
-                        <span n:if="$instance_name != \OPENVK_DEFAULT_INSTANCE_NAME && !$ovkHatEnabled" class="instance_name">{$instance_name}</span>
+                        <span n:if="$headerInstanceName != \OPENVK_DEFAULT_INSTANCE_NAME && !$ovkHatEnabled" class="instance_name">{$headerInstanceName}</span>
                     </a>
                     {if !isset($thisUser) || (!$thisUser->isBanned() && $thisUser->isActivated())}
                         <div class="home_search" id="search_box">
@@ -230,9 +233,9 @@
                             </div>
                         </div>
                     {else}
-                        <a href="/" class="home_button mobileonly" title="{$instance_name}">
+                        <a href="/" class="home_button mobileonly" title="{$headerInstanceName}">
                             <span class="home_button_bg"></span>
-                            <span n:if="$instance_name != \OPENVK_DEFAULT_INSTANCE_NAME && !$ovkHatEnabled" class="instance_name">{$instance_name}</span>
+                            <span n:if="$headerInstanceName != \OPENVK_DEFAULT_INSTANCE_NAME && !$ovkHatEnabled" class="instance_name">{$headerInstanceName}</span>
                         </a>
                         <form id="fastLogin" action="/login" method="POST" enctype="multipart/form-data">
                             <label class="field" for="login"><span>{_email}:</span></label>

@@ -81,6 +81,11 @@
 
         u(body).toggleClass('ovkhat', enabled);
 
+        const touchIcon = document.querySelector('link[rel="apple-touch-icon"]');
+        if (touchIcon) {
+            touchIcon.href = vkify.resourceUrl('icons/' + (enabled ? 'ovk_touch.png' : 'default_touch.png'));
+        }
+
         if (window.Favicon && typeof window.Favicon.update === 'function') {
             window.Favicon.update();
         } else {
