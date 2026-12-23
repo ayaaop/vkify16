@@ -6,6 +6,63 @@
     text-decoration: none !important;
 }
 
+.feed_settings_box_layer.ovk-diag-cont {
+    width: min(505px, 94vw);
+}
+.feed_settings_box_layer .ovk-diag-body {
+    padding: 0!important;
+}
+.feed_settings_box .ui_tabs {
+    padding-inline: 20px;
+}
+.feed_settings_box button.ui_tab {
+    appearance: none;
+    background: none;
+    border-width: 0 0 2px;
+    border-style: solid;
+    border-color: transparent;
+    padding-bottom: 13px;
+    font: inherit;
+}
+.feed_settings_box button.ui_tab:hover {
+    border-bottom-color: var(--border-color--quaternary);
+}
+.feed_settings_box button.ui_tab_sel {
+    border-bottom-color: var(--accent-color--tertiary);
+}
+.feed_settings_box button.ui_tab:focus-visible {
+    outline: 1px solid var(--accent-color--secondary);
+    outline-offset: -2px;
+}
+.feed_settings_box [hidden],
+.feed_settings_box_layer .ovk-diag-head-apply[hidden] {
+    display: none;
+}
+.feed_settings_box .olist_item_wrap:last-child {
+    border-bottom: 0;
+}
+.feed_settings_box .olist_item {
+    padding-inline: 25px;
+}
+.feed_settings_box .information {
+    margin: 15px;
+}
+.feed_settings_box .information:empty {
+    display: none;
+}
+.feed_settings_box .information .button {
+    margin-left: 10px;
+}
+
+@media (max-width: 768px) {
+    .feed_settings_box_layer.ovk-msg-sheet .ovk-diag-body {
+        padding: 0 !important;
+    }
+    .feed_settings_box_layer .feed_settings_footer_apply {
+        display: none;
+    }
+}
+
 .feed_container.feed_photos {
     box-sizing: border-box;
     max-width: 100%;
