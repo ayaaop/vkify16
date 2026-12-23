@@ -1,3 +1,46 @@
+/* olist */
+.olist > .olist_item_wrap {
+    display: block;
+    position: relative;
+    margin: 0;
+    padding: 0;
+    border-bottom: 1px solid var(--border-color);
+}
+.olist > .olist_item_wrap[hidden] {
+    display: none;
+}
+.olist > .olist_item_wrap:hover {
+    background: var(--page-header-background-color);
+}
+.olist_item {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 20px;
+}
+.olist_item_photo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    overflow: hidden;
+    border-radius: 50%;
+    object-fit: cover;
+}
+.olist_item_photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.olist_item_name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 500;
+}
+
 /* ui tabs */
 h2.page_block_h2.tabs_header {
     min-height: fit-content;
@@ -1004,6 +1047,8 @@ body .ui_search_field_empty .ui_search_reset {
     flex: 0 0 16px;
     height: 16px;
     background: url(../../icons/alert.svg) center / contain no-repeat;
+    align-self: start;
+    margin-top: 6px;
 }
 
 .site-notice .text {

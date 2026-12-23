@@ -47,16 +47,43 @@ function moveTabSlider(container, tabAnchor, animate = true) {
     const slider = container?.querySelector('.ui_tabs_slider');
     if (!slider || !tabAnchor) return;
 
-    const { offsetLeft, offsetWidth } = tabAnchor;
+    if (!container._tabSliderState) {
+        container._tabSliderState = {
+            isAnimating: false,
+            pendingTab: null,
+            animationTimeout: null,
+            transitionEndHandler: null
+        };
+    }
+    const state = container._tabSliderState;
+
+    if (!state.sliderBaseReady) {
+        const activeTab = container.querySelector('.ui_tab_sel') || tabAnchor;
+        slider.style.marginLeft = `${activeTab.offsetLeft}px`;
+        slider.style.width = `${activeTab.offsetWidth}px`;
+        slider.style.transform = 'translateX(0px)';
+        state.sliderBaseReady = true;
+    }
+
+    if (state.slidingTimeout) {
+        clearTimeout(state.slidingTimeout);
+        state.slidingTimeout = null;
+    }
 
     if (animate) {
+        const baseLeft = parseFloat(slider.style.marginLeft) || 0;
         container.classList.add('ui_tabs_sliding');
-        slider.style.transform = `translateX(${offsetLeft}px)`;
-        slider.style.width = `${offsetWidth}px`;
+        slider.style.width = `${tabAnchor.offsetWidth}px`;
+        slider.style.transform = `translateX(${tabAnchor.offsetLeft - baseLeft}px)`;
+        state.slidingTimeout = setTimeout(() => {
+            container.classList.remove('ui_tabs_sliding');
+            state.slidingTimeout = null;
+        }, 300);
     } else {
         container.classList.remove('ui_tabs_sliding');
-        slider.style.transform = `translateX(${offsetLeft}px)`;
-        slider.style.width = `${offsetWidth}px`;
+        slider.style.marginLeft = `${tabAnchor.offsetLeft}px`;
+        slider.style.width = `${tabAnchor.offsetWidth}px`;
+        slider.style.transform = 'translateX(0px)';
     }
 
     scrollActiveTabIntoView(container, tabAnchor, animate);
@@ -154,10 +181,6 @@ vkify.initTabSliderSafe = vkify.initTabSliderSafe || function (root = document) 
 
             state.isAnimating = false;
             state.pendingTab = null;
-
-            setTimeout(() => {
-                container.classList.remove('ui_tabs_sliding');
-            }, 50);
         }
 
         container.addEventListener('click', function (e) {
@@ -1160,6 +1183,17 @@ vkify.once('uiActionsMenu', function () {
 
   const topLayerModalObserver = new MutationObserver(() => window.uiActionsMenu.syncTopLayer());
 
+  const topLayerResizeObserver = typeof ResizeObserver === 'function'
+    ? new ResizeObserver(entries => {
+        for (const entry of entries) {
+          const menu = entry.target;
+          const wrap = menu.closest('.ui_actions_menu_wrap');
+          const state = wrap && topLayerMenus.get(wrap);
+          if (state && state.menu === menu) positionTopLayer(wrap, state);
+        }
+      })
+    : null;
+
   function showTopLayer(wrap, menu, align) {
     if (!topLayerMenus.has(wrap)) {
       const preferAbove = hasClass(wrap, 'ui_actions_menu_top');
@@ -1167,6 +1201,7 @@ vkify.once('uiActionsMenu', function () {
       menu.showPopover();
       const trigger = firstNonMenuChild(wrap) || wrap;
       topLayerTriggerObserver.observe(trigger);
+      topLayerResizeObserver?.observe(menu);
       if (!topLayerMenus.size) topLayerModalObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
       topLayerMenus.set(wrap, { menu, trigger, align, preferAbove });
       addClass(wrap, 'ui_actions_menu_top_layer');
@@ -1188,10 +1223,31 @@ vkify.once('uiActionsMenu', function () {
       entry.menu.style.removeProperty('--ui-actions-menu-available-height');
     }
     topLayerTriggerObserver.unobserve(entry.trigger);
+    topLayerResizeObserver?.unobserve(entry.menu);
     topLayerMenus.delete(wrap);
     removeClass(wrap, 'ui_actions_menu_top_layer');
     toggleClass(wrap, 'ui_actions_menu_top', entry.preferAbove);
     if (!topLayerMenus.size) topLayerModalObserver.disconnect();
+  }
+
+  function repositionWrap(wrap) {
+    if (!wrap || !hasClass(wrap, 'shown')) return;
+    const entry = topLayerMenus.get(wrap);
+    if (entry) {
+      positionTopLayer(wrap, entry);
+      return;
+    }
+    const dummy = data(wrap, 'dummyMenu');
+    if (dummy) positionDummyMenu(dummy);
+
+    const autoposOptions = data(wrap, 'autoposOptions');
+    const menu = geByClass1('ui_actions_menu', wrap);
+    if (autoposOptions && menu) {
+      positionAutopos(wrap, autoposOptions, menu);
+      positionArrow(wrap, autoposOptions);
+    } else if (menu) {
+      positionArrow(wrap, { align: data(wrap, 'uiActionsMenuAlign') });
+    }
   }
 
   // ——— public API ———
@@ -1401,6 +1457,12 @@ vkify.once('uiActionsMenu', function () {
       }
     },
 
+    syncPosition(el) {
+      const wrap = el?.closest?.('.ui_actions_menu_wrap') || el;
+      if (wrap) repositionWrap(wrap);
+      else this.syncTopLayer();
+    },
+
     closeAll() {
       if (window.__uiActionsMenuShowTimeout) {
         clearTimeout(window.__uiActionsMenuShowTimeout);
@@ -1446,18 +1508,7 @@ vkify.once('uiActionsMenu', function () {
   window.addEventListener('resize', () => {
     uiActionsMenu.syncTopLayer();
     document.querySelectorAll('.ui_actions_menu_wrap.shown').forEach(wrap => {
-      if (topLayerMenus.has(wrap)) return;
-      const dummy = data(wrap, 'dummyMenu');
-      if (dummy) positionDummyMenu(dummy);
-
-      const autoposOptions = data(wrap, 'autoposOptions');
-      const menu = geByClass1('ui_actions_menu', wrap);
-      if (autoposOptions && menu) {
-        positionAutopos(wrap, autoposOptions, menu);
-        positionArrow(wrap, autoposOptions);
-      } else if (menu) {
-        positionArrow(wrap, { align: data(wrap, 'uiActionsMenuAlign') });
-      }
+      if (!topLayerMenus.has(wrap)) repositionWrap(wrap);
     });
   }, { passive: true });
 
