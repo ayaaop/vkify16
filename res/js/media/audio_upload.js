@@ -191,62 +191,6 @@ window.showAudioUploadPopup = function (options = {}) {
     return box;
 };
 
-// Playlist comments load on demand into a dialog; the page itself only
-// renders them for ?act=comments, which doubles as the fetch source.
-window.openPlaylistComments = vkify.once('openPlaylistComments', () => async (playlistPrettyId) => {
-    const existing = window.messagebox_stack?.find(box => box.unique_name === 'playlist_comments');
-    if (existing) {
-        if (existing.hidden) existing.reveal();
-        return existing;
-    }
-
-    const modal = new CMessageBox({
-        title: tr('comments'),
-        body: '<div class="playlist_comments_mount"></div>',
-        unique_name: 'playlist_comments'
-    });
-    const node = modal.getNode().nodes[0];
-    node.classList.add('playlist_comments', 'ovk-msg-sheet');
-    // ajax_posting() reaches into msg._viewer after a comment is posted
-    modal._viewer = { _removeCacheForCurrentEntry: Function.noop };
-
-    const mount = node.querySelector('.playlist_comments_mount');
-    const commentsPath = `/playlist${playlistPrettyId}`;
-    const load = async (url) => {
-        LoaderUtils.show(mount);
-        try {
-            const fragment = await ContentFetcher.fetchPageContent(url, '.AudioPlaylistSnippet__comments');
-            mount.innerHTML = fragment.innerHTML;
-            try { bsdnHydrate(); } catch (e) { }
-        } catch (err) {
-            vkify.warn(err);
-            NewNotification(tr('error'), tr('error_occured'), null);
-            mount.textContent = '';
-        } finally {
-            LoaderUtils.hide(mount);
-        }
-    };
-
-    node.addEventListener('click', (e) => {
-        const link = e.target.closest?.('a[href]');
-        if (!link || !mount.contains(link) || link.closest('.vkify-paginator')) return;
-        const url = new URL(link.href, location.origin);
-        if (link.classList.contains('sort_link')) {
-            e.preventDefault();
-            e.stopPropagation();
-            load(`${url.pathname}${url.search}`);
-            return;
-        }
-        if (url.pathname !== commentsPath) return;
-        e.preventDefault();
-        e.stopPropagation();
-        if (url.hash) node.querySelector(url.hash)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    });
-
-    load(`${commentsPath}?act=comments`);
-    return modal;
-});
-
 const mounted = new WeakSet();
 vkify.onPage(() => {
     for (const root of document.querySelectorAll('[data-audio-upload-page]')) {

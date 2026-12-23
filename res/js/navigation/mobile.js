@@ -641,7 +641,10 @@
                     }, 80);
                 }
 
-                sidebarPlayer.classList.toggle('sidebar_audio_player_playing', !window.player.audioPlayer.paused);
+                const playing = typeof window.player.isPlaying === 'function'
+                    ? window.player.isPlaying()
+                    : !window.player.audioPlayer?.paused;
+                sidebarPlayer.classList.toggle('sidebar_audio_player_playing', playing);
             } else {
                 sidebarPlayer.classList.remove('sidebar_audio_player_active', 'sidebar_audio_player_playing');
                 sidebarPlayer.dataset.currentTrackId = '';
@@ -652,34 +655,18 @@
 
         vkify.musicPopup.updateSidebarPlayer = updateSidebarPlayer;
 
-        function attachAudioListeners() {
-            if (!window.player?.audioPlayer) return;
-            window.player.audioPlayer.addEventListener('play', updateSidebarPlayer);
-            window.player.audioPlayer.addEventListener('pause', updateSidebarPlayer);
-        }
-
-        const tryWrapUpdateFace = () => {
-            if (!window.player || typeof window.player.__updateFace !== 'function') return false;
-            if (window.player.__vkifyMusicPopupWrappedUpdateFaceSidebar) return true;
-            window.player.__vkifyMusicPopupWrappedUpdateFaceSidebar = true;
-            vkify.hook(window.player, '__updateFace', updateSidebarPlayer, 'after');
-            return true;
+        const bindSubscription = () => {
+            if (typeof window.player?.on === 'function') {
+                window.player.on('sidebarPlayer', 'start pause stop curr update queue', updateSidebarPlayer);
+                return true;
+            }
+            return false;
         };
 
-        if (window.player && typeof window.player.initEvents === 'function' && !window.player.__vkifySidebarPatchedInitEvents) {
-            window.player.__vkifySidebarPatchedInitEvents = true;
-            vkify.hook(window.player, 'initEvents', function() {
-                attachAudioListeners();
-                tryWrapUpdateFace();
-                updateSidebarPlayer();
-            }, 'after');
-        }
-
-        attachAudioListeners();
-        tryWrapUpdateFace();
+        bindSubscription();
         updateSidebarPlayer();
 
-        vkify.musicPopup.tryWrapUpdateFaceSidebar = tryWrapUpdateFace;
+        vkify.musicPopup.tryWrapUpdateFaceSidebar = bindSubscription;
     }
 
     function bindSidebarPlayerDOM() {
@@ -700,9 +687,7 @@
                 } else {
                     window.player.pause();
                 }
-                if (typeof vkify.musicPopup.updateSidebarPlayer === 'function') {
-                    vkify.musicPopup.updateSidebarPlayer();
-                }
+                vkify.musicPopup.updateSidebarPlayer?.();
             });
         }
 
@@ -714,20 +699,7 @@
                 if (window.player.audioPlayer && !window.player.audioPlayer.paused) {
                     window.player.playNextTrack();
                 } else {
-                    if (typeof window.player.__resetContext === 'function') {
-                        window.player.__resetContext();
-                    }
-                    window.player.current_track_id = null;
-                    window.player.pause();
-                    if (typeof vkify.musicPopup.updateSidebarPlayer === 'function') {
-                        vkify.musicPopup.updateSidebarPlayer();
-                    }
-                    if (typeof vkify.musicPopup.updateTopPlayer === 'function') {
-                        vkify.musicPopup.updateTopPlayer();
-                    }
-                    if (typeof window.player.__updateFace === 'function') {
-                        window.player.__updateFace();
-                    }
+                    window.player.clearQueue?.();
                 }
             });
         }
@@ -748,12 +720,8 @@
             });
         }
 
-        if (typeof vkify.musicPopup.updateSidebarPlayer === 'function') {
-            vkify.musicPopup.updateSidebarPlayer();
-        }
-        if (typeof vkify.musicPopup.tryWrapUpdateFaceSidebar === 'function') {
-            vkify.musicPopup.tryWrapUpdateFaceSidebar();
-        }
+        vkify.musicPopup.tryWrapUpdateFaceSidebar?.();
+        vkify.musicPopup.updateSidebarPlayer?.();
     }
 
     // Material Design 2 touch ripples, mobile layout only. A single delegated

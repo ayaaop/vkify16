@@ -67,3 +67,8 @@
 .notesInsert > .ui_load_more_btn_wrap {
   margin-top: 8px;
 }
+
+.audio_attachment_header .media_check_btn_wrap,
+.notesInsert .media_check_btn_wrap {
+  display: none;
+}

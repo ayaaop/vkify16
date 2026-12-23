@@ -6,20 +6,20 @@
 {/block}
 
 {block headIncludes}
-    <meta property="og:type" content="music.album">
-    <meta property="og:title" content="{$playlist->getName()}">
-    <meta property="og:url" content="{$playlist->getURL()}">
-    <meta property="og:description" content="{$playlist->getDescription()}">
-    <meta property="og:image" content="{$cover_url}">
-    
-    <script type="application/ld+json">
-        {
-            "@context": "http://schema.org/",
-            "type": "MusicAlbum",
-            "name": {$playlist->getName()},
-            "url": {$playlist->getURL()}
-        }
-    </script>
+    {if !$playlist->isUnlisted() && !$owner->isDeleted() && !$owner->isBanned() && $owner->canBeViewedBy(null)
+        && !($owner instanceof \openvk\Web\Models\Entities\User && !$owner->getPrivacyPermission('audios.read', null, false))}
+        {include "../components/share_preview.latte", baseUrl: $baseUrl, type: 'music.album',
+            title: $playlist->getName() . " — $instance_name", url: $playlist->getURL(),
+            description: $playlist->getDescription(), image: vkifySharePhoto($cover) ?? '/assets/packages/static/openvk/img/song.jpg'}
+        <script type="application/ld+json">
+            {
+                "@context": "http://schema.org/",
+                "type": "MusicAlbum",
+                "name": {$playlist->getName()},
+                "url": {$baseUrl . $playlist->getURL()}
+            }
+        </script>
+    {/if}
     <link rel="stylesheet" href="/themepack/{$theme->getId()}/{$theme->getVersion()}/resource/css/media/playlist.css" data-vkify-route-style="playlist" />
 {/block}
 
@@ -159,72 +159,4 @@
                 model => "audio_playlists", parent => $playlist, sort => $playlistSort, readOnly => ($readOnly ?? false)}
         </div>
     {/if}
-
-    <script>
-        (function() {
-            function updateCoversState() {
-                const covers = document.querySelector('.AudioPlaylistSnippet__covers');
-                if (!covers) return;
-                const isCurrentPlaylist = window.player && window.player.context && window.player.context.object &&
-                    (window.player.context.object.url === window.location.pathname || 
-                     window.player.context.object.id === window.__current_page_audio_context.entity_id);
-                const isPlaying = isCurrentPlaylist && window.player.audioPlayer && !window.player.audioPlayer.paused;
-                covers.classList.toggle('AudioPlaylistSnippet__covers--playing', isPlaying);
-            }
-
-            function bindPlayerEvents() {
-                if (window.player && window.player.audioPlayer) {
-                    window.player.audioPlayer.removeEventListener('play', updateCoversState);
-                    window.player.audioPlayer.removeEventListener('pause', updateCoversState);
-                    window.player.audioPlayer.addEventListener('play', updateCoversState);
-                    window.player.audioPlayer.addEventListener('pause', updateCoversState);
-                    updateCoversState();
-                } else {
-                    setTimeout(bindPlayerEvents, 500);
-                }
-            }
-
-            document.addEventListener('click', async function(e) {
-                if (e.target.closest('.AudioPlaylistSnippet__play')) {
-                    const isCurrentPlaylist = window.player && window.player.context && window.player.context.object &&
-                        (window.player.context.object.url === window.location.pathname || 
-                         window.player.context.object.id === window.__current_page_audio_context.entity_id);
-                    if (isCurrentPlaylist) {
-                        window.player.play();
-                    } else {
-                        const firstPlayBtn = document.querySelector('.audiosContainer .audioEmbed .playerButton .playIcon');
-                        if (firstPlayBtn) firstPlayBtn.click();
-                    }
-                    setTimeout(updateCoversState, 100);
-                }
-
-                if (e.target.closest('.AudioPlaylistSnippet__stop')) {
-                    if (window.player) window.player.pause();
-                    setTimeout(updateCoversState, 100);
-                }
-
-                if (e.target.closest('#playlistShuffleBtn')) {
-                    e.preventDefault();
-                    if (!window.player) return;
-                    const isCurrentPlaylist = window.player.context && window.player.context.object &&
-                        (window.player.context.object.url === window.location.pathname || 
-                         window.player.context.object.id === window.__current_page_audio_context.entity_id);
-                    if (isCurrentPlaylist) {
-                        await window.player.shuffle();
-                    } else {
-                        window.player.__renewContext();
-                        await window.player.loadContext(window.__current_page_audio_context.page ?? 1);
-                        await window.player.shuffle();
-                    }
-                    setTimeout(updateCoversState, 100);
-                }
-            });
-
-            if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', bindPlayerEvents);
-            } else {
-                bindPlayerEvents();
-            }
-        })();
-    </script>
 {/block}
